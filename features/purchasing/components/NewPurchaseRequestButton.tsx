@@ -7,23 +7,24 @@ import { PurchaseRequestDialog, type PlannedLineOption } from "@/features/purcha
 import type { PersonOption } from "@/types/app";
 
 export function NewPurchaseRequestButton({
-  projectId, plannedLines, purchasers,
+  projectId, projectName, plannedLines, purchasers,
 }: {
   projectId: string;
+  projectName?: string;
   plannedLines: PlannedLineOption[];
   purchasers: PersonOption[];
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button size="lg" className="h-11" onClick={() => setOpen(true)}>
         <Plus /> New purchase request
       </Button>
       {open ? (
         <PurchaseRequestDialog
           open
           onOpenChange={setOpen}
-          mode={{ kind: "create", projectId, plannedLines }}
+          mode={{ kind: "create", projectId, projectName, plannedLines }}
           purchasers={purchasers}
         />
       ) : null}

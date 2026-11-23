@@ -1,93 +1,56 @@
-import { Fragment } from "react";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Notice, Stat } from "@/components/app/PageHeader";
-import { formatPeso, formatQuantity } from "@/lib/money";
-import { buildCostSummary, type CostLine } from "@/features/costs/utils/costSummary";
+import { formatPeso } from "@/lib/money";
+import { buildCostSummary } from "@/features/costs/utils/costSummary";
+import { scopeRows } from "@/features/costs/utils/scopeSummary";
+import { CostsByScope } from "@/features/costs/components/CostsByScope";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
-
-function groupByBoq(lines: CostLine[]) {
-  const groups: { label: string; lines: CostLine[] }[] = [];
-  for (const line of lines) {
-    const label = line.boqLabel ?? "Outside the estimate";
-    let group = groups.find((entry) => entry.label === label);
-    if (!group) groups.push((group = { label, lines: [] }));
-    group.lines.push(line);
-  }
-  return groups;
-}
 
 export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
   const summary = buildCostSummary(workspace.project, workspace.approvedEstimate, workspace.purchases);
-  const spent = summary.committedCents + summary.actualCents;
-  const overBaseline = summary.baselineCents > 0 && spent > summary.baselineCents;
+  const base = summary.baselineCents || summary.ceilingCents;
+  const leftUnder = base - summary.actualCents - summary.committedCents;
+  const free = leftUnder - summary.pendingCents;
+  const share = (cents: number) => (base > 0 ? (cents / base) * 100 : 0);
+  const rows = scopeRows(summary.lines);
+  const used = summary.actualCents + summary.committedCents + summary.pendingCents;
+
+  const parts = [
+    { key: "actual", label: "Actual — delivered", cents: summary.actualCents, note: `${Math.round(share(summary.actualCents))}% of estimate`, swatch: "bg-brand-deep" },
+    { key: "committed", label: "Committed — approved, not delivered", cents: summary.committedCents, note: `${Math.round(share(summary.committedCents))}%`, swatch: "bg-primary" },
+    { key: "pending", label: "Pending — waiting for approval", cents: summary.pendingCents, note: `${Math.round(share(summary.pendingCents))}% (estimated)`, swatch: "bg-chart-2" },
+    { key: "free", label: "Free", cents: free, note: "after pending", swatch: "bg-border" },
+  ];
 
   return (
-    <div className="grid gap-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
-        <Stat label="Budget ceiling" value={formatPeso(summary.ceilingCents)} />
-        <Stat label="Approved estimate" value={formatPeso(summary.baselineCents)} />
-        <Stat label="Pending" value={formatPeso(summary.pendingCents)} hint="Awaiting approval or not yet ordered (estimated)" />
-        <Stat label="Committed" value={formatPeso(summary.committedCents)} hint="Approved orders not yet delivered" />
-        <Stat label="Actual" value={formatPeso(summary.actualCents)} hint="Delivered to site" />
-      </div>
-      <Notice tone={summary.remainingCents < 0 ? "danger" : overBaseline ? "warning" : "info"}>
-        Remaining under the ceiling after committed and actual costs: <strong>{formatPeso(summary.remainingCents)}</strong>
-        {overBaseline ? " · Committed and actual costs are above the approved estimate." : ""}
-      </Notice>
-      <p className="text-xs text-muted-foreground">
-        Purchasing covers materials and equipment. Labor and subcontract lines show their planned amounts only until expenses are added.
-      </p>
-      <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Estimate line</TableHead>
-              <TableHead className="text-right">Planned qty</TableHead>
-              <TableHead className="text-right">Requested</TableHead>
-              <TableHead className="text-right">Received</TableHead>
-              <TableHead className="text-right">Planned</TableHead>
-              <TableHead className="text-right">Pending</TableHead>
-              <TableHead className="text-right">Committed</TableHead>
-              <TableHead className="text-right">Actual</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {groupByBoq(summary.lines).map((group) => (
-              <Fragment key={group.label}>
-                <TableRow className="bg-brand-soft hover:bg-brand-soft">
-                  <TableCell colSpan={8} className="font-medium">{group.label}</TableCell>
-                </TableRow>
-                {group.lines.map((line) => {
-                  const over = line.plannedQuantity !== null && line.committedCents + line.actualCents > line.plannedCents;
-                  return (
-                    <TableRow key={line.key}>
-                      <TableCell>{line.label}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {line.plannedQuantity === null ? "—" : `${formatQuantity(line.plannedQuantity)} ${line.unit ?? ""}`}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{formatQuantity(line.requestedQuantity)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatQuantity(line.receivedQuantity)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{line.plannedQuantity === null ? "—" : formatPeso(line.plannedCents)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatPeso(line.pendingCents)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatPeso(line.committedCents)}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${over ? "font-semibold text-danger" : ""}`}>{formatPeso(line.actualCents)}</TableCell>
-                    </TableRow>
-                  );
-                })}
-              </Fragment>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={4}>Total</TableCell>
-              <TableCell className="text-right tabular-nums">{formatPeso(summary.baselineCents)}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatPeso(summary.pendingCents)}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatPeso(summary.committedCents)}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatPeso(summary.actualCents)}</TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
-      </div>
+    <div className="grid gap-4">
+      <section aria-labelledby="stands-heading" className="grid gap-4 rounded-xl border bg-card p-4 shadow-xs">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="stands-heading" className="text-lg font-semibold text-brand-deep">Where the estimate stands</h2>
+            <p className="text-sm text-muted-foreground">
+              {summary.baselineCents ? `Approved estimate ${formatPeso(summary.baselineCents)} · ` : "No approved estimate yet · "}budget ceiling {formatPeso(summary.ceilingCents)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-sm text-muted-foreground">Left under the {summary.baselineCents ? "estimate" : "ceiling"}</p>
+            <p className={`font-heading text-2xl font-bold tabular-nums sm:text-3xl ${leftUnder < 0 ? "text-danger" : "text-success"}`}>{formatPeso(leftUnder)}</p>
+          </div>
+        </div>
+        <div aria-hidden className="flex h-4 overflow-hidden rounded-md bg-border">
+          {parts.slice(0, 3).map((part) => <span key={part.key} className={part.swatch} style={{ width: `${Math.min(100, share(part.cents))}%` }} />)}
+        </div>
+        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {parts.map((part) => (
+            <div key={part.key}>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><span aria-hidden className={`size-2.5 rounded-sm ${part.swatch}`} />{part.label}</dt>
+              <dd className={`text-lg font-semibold tabular-nums ${part.cents < 0 ? "text-danger" : ""}`}>{formatPeso(part.cents)}</dd>
+              <dd className="text-xs text-muted-foreground">{part.note}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <CostsByScope rows={rows} totals={{ planned: summary.baselineCents, used, left: summary.baselineCents - used }} />
+      <p className="text-xs text-muted-foreground">Labor and subcontract lines show their planned amounts only, until expenses are added.</p>
     </div>
   );
 }

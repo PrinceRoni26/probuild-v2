@@ -5,27 +5,39 @@ import { formatPesoValue } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { PROJECT_STATUS, TAB_LABELS, tabsForStatus, type WorkspaceTab } from "@/features/projects/utils/projectStatus";
 import { ProjectActions } from "@/features/projects/components/ProjectActions";
+import { NewPurchaseRequestButton } from "@/features/purchasing/components/NewPurchaseRequestButton";
+import { plannedLineOptions } from "@/features/purchasing/utils/materialPlan";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 
 export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace; tab: WorkspaceTab }) {
   const { project, viewer, people } = workspace;
   const engineers = people.filter((person) => person.role === "engineer");
+  const canRequest = viewer.role === "engineer" && viewer.isSiteEngineer && project.status === "active";
+  const myRole = viewer.isSiteEngineer ? "site engineer" : viewer.isEstimateEngineer ? "estimate engineer" : null;
 
   return (
     <div className="grid gap-4 rounded-xl border bg-card px-5 pt-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/projects" className="text-sm text-muted-foreground hover:text-primary">← All projects</Link>
+          <Link href="/projects" className="text-sm text-muted-foreground hover:text-primary">
+            ← {viewer.role === "ceo" ? "All projects" : "My projects"}
+          </Link>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{project.name}</h1>
+            <h1 className="text-2xl font-semibold text-brand-deep">{project.name}</h1>
             <StatusBadge {...PROJECT_STATUS[project.status]} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {project.location}
             {project.client_name ? ` · ${project.client_name}` : ""} · {formatDate(project.start_date)} –{" "}
-            {formatDate(project.end_date)} · Ceiling {formatPesoValue(project.budget_ceiling)}
+            {formatDate(project.end_date)}
+            {viewer.role === "ceo" ? ` · Ceiling ${formatPesoValue(project.budget_ceiling)}` : myRole ? ` · You: ${myRole}` : ""}
           </p>
         </div>
+        {canRequest ? (
+          <NewPurchaseRequestButton projectId={project.id} projectName={project.name}
+            plannedLines={plannedLineOptions(workspace.approvedEstimate?.boq ?? [], workspace.purchases)}
+            purchasers={people.filter((person) => person.role === "purchaser")} />
+        ) : null}
         {viewer.role === "ceo" && project.status !== "archived" ? (
           <ProjectActions project={project} engineers={engineers} />
         ) : null}

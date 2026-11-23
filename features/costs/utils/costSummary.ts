@@ -16,6 +16,10 @@ export type CostLine = CostBuckets & {
   key: string;
   boqLabel: string | null;
   label: string;
+  /** Estimate cost category (labor/subcontract are planned only), null when unplanned. */
+  category: string | null;
+  /** A request on this line asked for more than the estimate. */
+  aboveEstimate: boolean;
   unit: string | null;
   plannedQuantity: number | null;
   plannedCents: Cents;
@@ -62,9 +66,9 @@ export function requestCostBuckets(request: RequestWithOrders): CostBuckets {
   return buckets;
 }
 
-function blankLine(key: string, label: string, boqLabel: string | null, unit: string | null, plannedQuantity: number | null, plannedCents: Cents): CostLine {
+function blankLine(key: string, label: string, boqLabel: string | null, unit: string | null, plannedQuantity: number | null, plannedCents: Cents, category: string | null = null): CostLine {
   return {
-    key, label, boqLabel, unit, plannedQuantity, plannedCents,
+    key, label, boqLabel, unit, plannedQuantity, plannedCents, category, aboveEstimate: false,
     requestedQuantity: 0, receivedQuantity: 0, pendingCents: 0, committedCents: 0, actualCents: 0,
   };
 }
@@ -77,7 +81,7 @@ export function buildCostSummary(
   const lines = new Map<string, CostLine>();
   for (const item of approvedEstimate?.boq ?? []) {
     for (const line of item.lines) {
-      lines.set(line.id, blankLine(line.id, line.description, `${item.item_no} ${item.scope}`, line.unit, Number(line.quantity), toCents(line.line_total)));
+      lines.set(line.id, blankLine(line.id, line.description, `${item.item_no} ${item.scope}`, line.unit, Number(line.quantity), toCents(line.line_total), line.category));
     }
   }
   const unplanned = blankLine("unplanned", "Unplanned purchases", null, null, null, 0);
@@ -87,6 +91,7 @@ export function buildCostSummary(
     const line = (request.estimate_item_id && lines.get(request.estimate_item_id)) || unplanned;
     const buckets = requestCostBuckets(request);
     line.requestedQuantity += Number(request.quantity);
+    if (request.above_estimate && ["submitted", "approved"].includes(request.status)) line.aboveEstimate = true;
     line.receivedQuantity += requestQuantities(request).received;
     line.pendingCents += buckets.pendingCents;
     line.committedCents += buckets.committedCents;

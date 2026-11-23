@@ -2,6 +2,7 @@
 //
 //   npm run seed:demo              create accounts and demo projects (skips existing)
 //   npm run seed:demo -- --reset   delete ONLY the demo projects listed below, then rebuild them
+//   npm run seed:demo -- --names   only update existing demo accounts' display names to the list below
 //
 // Reads NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
 // SUPABASE_SERVICE_ROLE_KEY and DEMO_SEED_PASSWORD from .env.local.
@@ -22,16 +23,17 @@ if (!url || !anonKey || !serviceKey || !password) {
   process.exit(1);
 }
 const RESET = process.argv.includes("--reset");
+const NAMES_ONLY = process.argv.includes("--names");
 
 const EMAIL_DOMAIN = "probuild.local";
 const DEMO_PROJECTS = ["Dela Cruz Residence", "Mabini Warehouse", "Santos Townhouse"];
 const USERS = [
-  { key: "admin", username: "demo_admin", full_name: "Ana Administrator", role: "admin" },
-  { key: "ceo", username: "demo_ceo", full_name: "Carlos Reyes (CEO)", role: "ceo" },
-  { key: "engineer", username: "demo_engineer", full_name: "Elena Santos", role: "engineer" },
-  { key: "engineer2", username: "demo_engineer2", full_name: "Mark Villanueva", role: "engineer" },
-  { key: "purchaser", username: "demo_purchaser", full_name: "Paolo Cruz", role: "purchaser" },
-  { key: "payroll", username: "demo_payroll", full_name: "Grace Lim", role: "payroll_manager" },
+  { key: "admin", username: "demo_admin", full_name: "Patrick Stewart", role: "admin" },
+  { key: "ceo", username: "demo_ceo", full_name: "Ruel Dumaguit", role: "ceo" },
+  { key: "engineer", username: "demo_engineer", full_name: "KC Lim", role: "engineer" },
+  { key: "engineer2", username: "demo_engineer2", full_name: "Julito Ochia", role: "engineer" },
+  { key: "purchaser", username: "demo_purchaser", full_name: "Jessa Bactasa", role: "purchaser" },
+  { key: "payroll", username: "demo_payroll", full_name: "Robbie Rivera", role: "payroll_manager" },
   { key: "gmea", username: "demo_gmea", full_name: "GMEA Office", role: "gmea" },
   { key: "employee", username: "demo_employee", full_name: "Jun Dela Rosa", role: "employee" },
 ];
@@ -60,7 +62,15 @@ async function ensureUsers() {
       if (error) throw new Error(`Creating ${user.username}: ${error.message}`);
       authUser = data.user;
       console.log(`created ${user.username} (${user.role})`);
+    } else if (authUser.user_metadata?.full_name !== user.full_name) {
+      // Keep existing demo accounts' display names in step with the list above.
+      const { error } = await admin.auth.admin.updateUserById(authUser.id, {
+        user_metadata: { ...authUser.user_metadata, full_name: user.full_name },
+      });
+      if (error) throw new Error(`Renaming ${user.username}: ${error.message}`);
     }
+    const { error: profileError } = await admin.from("profiles").update({ full_name: user.full_name }).eq("id", authUser.id).neq("full_name", user.full_name);
+    if (profileError) throw new Error(`Renaming ${user.username}: ${profileError.message}`);
     ids[user.key] = authUser.id;
   }
   return ids;
@@ -394,6 +404,10 @@ async function seedProjects(ids) {
 }
 
 const ids = await ensureUsers();
+if (NAMES_ONLY) {
+  console.log("Demo account names updated.");
+  process.exit(0);
+}
 if (RESET) await resetDemoProjects();
 await seedProjects(ids);
 console.log("Done.");

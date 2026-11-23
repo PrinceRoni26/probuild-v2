@@ -1,0 +1,142 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/app/PageHeader";
+import { AttentionCount } from "@/components/app/StatusBadge";
+import { cn } from "@/lib/utils";
+import { STAGE_META, type BoardItem, type BoardTab } from "@/features/purchasing/utils/purchaserBoard";
+import type { PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
+import { PurchaserBoardTable } from "@/features/purchasing/components/PurchaserBoardTable";
+import { PurchaserBoardCard } from "@/features/purchasing/components/PurchaserBoardCard";
+import { PurchaseRequestDetail } from "@/features/purchasing/components/PurchaseRequestDetail";
+import { QuantityLegend } from "@/features/purchasing/components/QuantityBar";
+
+type Filter = BoardTab | "all";
+
+const TABS: { key: Filter; label: string; short: string }[] = [
+  { key: "mine", label: "Your move", short: "Your move" },
+  { key: "waiting", label: "Waiting on others", short: "Waiting" },
+  { key: "done", label: "Done", short: "Done" },
+  { key: "all", label: "All", short: "All" },
+];
+
+const EMPTY: Record<Filter, string> = {
+  mine: "Nothing is waiting for you.",
+  waiting: "Nothing is waiting on the CEO or a delivery.",
+  done: "No finished requests yet.",
+  all: "Nothing assigned to you yet.",
+};
+
+export function PurchaserBoard({ items, userId }: { items: BoardItem[]; userId: string }) {
+  const [tab, setTab] = useState<Filter>(items.some((item) => STAGE_META[item.stage].tab === "mine") ? "mine" : "all");
+  const [query, setQuery] = useState("");
+  const [projectName, setProjectName] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sheetId, setSheetId] = useState<string | null>(null);
+
+  const projects = useMemo(() => [...new Set(items.map((item) => item.projectName))].sort(), [items]);
+  const counts = useMemo(() => {
+    const result: Record<Filter, number> = { mine: 0, waiting: 0, done: 0, all: items.length };
+    for (const item of items) result[STAGE_META[item.stage].tab] += 1;
+    return result;
+  }, [items]);
+
+  const needle = query.trim().toLowerCase();
+  const visible = items.filter(
+    (item) =>
+      (tab === "all" || STAGE_META[item.stage].tab === tab) &&
+      (!projectName || item.projectName === projectName) &&
+      (!needle || item.searchText.includes(needle)),
+  );
+  const selected = visible.find((item) => item.request.id === selectedId) ?? visible[0] ?? null;
+  const sheetItem = items.find((item) => item.request.id === sheetId) ?? null;
+  const viewerFor = (item: BoardItem): PurchaseViewer => ({ role: "purchaser", userId, isSiteEngineer: false, projectStatus: item.projectStatus });
+  const canAct = (item: BoardItem) => item.request.purchaser_id === userId && ["active", "on_hold"].includes(item.projectStatus);
+
+  return (
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-3 xl:rounded-xl xl:border xl:bg-card xl:shadow-xs">
+        <div className="grid gap-3 xl:px-4 xl:pt-4">
+          <div role="group" aria-label="Show" className="-mx-1 flex gap-1 overflow-x-auto px-1 sm:mx-0 sm:w-fit sm:rounded-lg sm:bg-muted sm:p-1">
+            {TABS.map((entry) => {
+              const active = entry.key === tab;
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTab(entry.key)}
+                  className={cn(
+                    "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors sm:min-h-9 sm:rounded-md sm:border-0 sm:px-3",
+                    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    active ? "border-brand-deep bg-brand-deep text-white sm:bg-card sm:text-foreground sm:shadow-xs" : "bg-card text-muted-foreground hover:text-foreground sm:bg-transparent",
+                  )}
+                >
+                  <span className="sm:hidden">{entry.short}</span>
+                  <span className="hidden sm:inline">{entry.label}</span>
+                  {entry.key === "mine" ? (
+                    <AttentionCount count={counts.mine} label={`${counts.mine} waiting for you`} />
+                  ) : (
+                    <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-white/20 sm:bg-muted" : "bg-muted")}>{counts[entry.key]}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative min-w-52 flex-1 sm:max-w-xs">
+              <span className="sr-only">Search requests</span>
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Item, #request, supplier" className="h-10 bg-card pl-9" />
+            </label>
+            {projects.length > 1 ? (
+              <label className="flex items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Project</span>
+                <select
+                  value={projectName}
+                  onChange={(event) => setProjectName(event.target.value)}
+                  className="h-10 rounded-lg border border-input bg-card px-3 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <option value="">All projects</option>
+                  {projects.map((name) => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
+            ) : null}
+          </div>
+        </div>
+
+        {visible.length === 0 ? (
+          <div className="xl:px-4 xl:pb-4"><EmptyState title={needle || projectName ? "No requests match." : EMPTY[tab]} /></div>
+        ) : (
+          <>
+            <div className="hidden xl:block">
+              <PurchaserBoardTable items={visible} selectedId={selected?.request.id ?? null} onSelect={setSelectedId} />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
+              {visible.map((item) => (
+                <PurchaserBoardCard key={item.request.id} item={item} canAct={canAct(item)} onOpen={() => setSheetId(item.request.id)} />
+              ))}
+            </div>
+          </>
+        )}
+        <div className="hidden px-4 pb-4 xl:block"><QuantityLegend /></div>
+      </div>
+
+      {selected ? (
+        <div className="sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto rounded-xl xl:block">
+          <PurchaseRequestDetail key={selected.request.id} item={selected} viewer={viewerFor(selected)} />
+        </div>
+      ) : null}
+
+      <Dialog open={sheetItem !== null} onOpenChange={(open) => !open && setSheetId(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto p-0 sm:max-w-lg">
+          <DialogTitle className="sr-only">Request details</DialogTitle>
+          {sheetItem ? <PurchaseRequestDetail item={sheetItem} viewer={viewerFor(sheetItem)} framed={false} /> : null}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

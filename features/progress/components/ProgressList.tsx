@@ -1,86 +1,115 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import { voidProgressUpdateAction } from "@/actions/progress";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/app/PageHeader";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { useRunAction } from "@/components/app/useRunAction";
-import { formatDate, formatDateTime } from "@/lib/dates";
+import { formatDate, manilaToday } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+import { pointsChange, type SeriesPoint } from "@/features/progress/utils/progressSeries";
+import { ProgressChart } from "@/features/progress/components/ProgressChart";
+import { PostUpdatePanel } from "@/features/progress/components/PostUpdatePanel";
 import { ProgressUpdateDialog } from "@/features/progress/components/ProgressUpdateDialog";
 import type { ProgressUpdateRow } from "@/types/app";
 
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** Progress tab: chart of work done vs spent, the update history, and the post-an-update panel. */
 export function ProgressList({
-  projectId, updates, canEdit, names,
+  projectId, updates, canEdit, names, series, spentPct,
 }: {
   projectId: string;
   updates: ProgressUpdateRow[];
   canEdit: boolean;
   names: Record<string, string>;
+  series: SeriesPoint[];
+  spentPct: number | null;
 }) {
-  const [editing, setEditing] = useState<ProgressUpdateRow | "new" | null>(null);
+  const [editing, setEditing] = useState<ProgressUpdateRow | null>(null);
   const [voiding, setVoiding] = useState<ProgressUpdateRow | null>(null);
   const { pending, run } = useRunAction();
   const latest = updates.find((update) => !update.voided_at);
+  const latestPct = latest ? Number(latest.overall_percent) : null;
+  const ahead = spentPct !== null && latestPct !== null && spentPct - latestPct >= 5;
 
   return (
-    <div className="grid gap-3">
-      {canEdit ? (
-        <Button className="justify-self-start" onClick={() => setEditing("new")}>
-          <Plus /> Post progress update
-        </Button>
-      ) : null}
-      {updates.length === 0 ? <EmptyState title="No progress updates yet." /> : null}
-      {updates.map((update) => (
-        <article key={update.id} className={`grid gap-1 rounded-xl border bg-card p-4 shadow-xs ${update.voided_at ? "opacity-60" : ""}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-semibold tabular-nums">{Number(update.overall_percent)}%</span>
-              <span className="text-sm text-muted-foreground">{formatDate(update.progress_date)}</span>
-              {update.voided_at ? <StatusBadge label="Voided" tone="muted" /> : null}
+    <div className={cn("grid items-start gap-4", canEdit && "lg:grid-cols-[minmax(0,1fr)_340px]")}>
+      <div className="grid gap-4">
+        <section aria-labelledby="chart-heading" className="rounded-xl border bg-card p-4 shadow-xs">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="chart-heading" className="text-lg font-semibold text-brand-deep">Work done vs money spent</h2>
+              <p className="text-sm text-muted-foreground">Spent = delivered cost as a share of the approved estimate.</p>
             </div>
-            {canEdit && !update.voided_at ? (
-              <div className="flex gap-1">
-                <Button size="sm" variant="ghost" onClick={() => setEditing(update)}>Edit</Button>
-                <Button size="sm" variant="ghost" onClick={() => setVoiding(update)}>Void</Button>
-              </div>
-            ) : null}
+            <dl className="flex gap-5">
+              <div><dt className="text-xs text-muted-foreground">Work done</dt><dd className="font-heading text-2xl font-semibold text-primary tabular-nums">{latestPct ?? "—"}%</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Spent</dt><dd className={cn("font-heading text-2xl font-semibold tabular-nums", ahead ? "text-danger" : "text-brand-deep")}>{spentPct ?? "—"}%</dd></div>
+            </dl>
           </div>
-          <p className="text-sm whitespace-pre-wrap">{update.summary}</p>
-          {update.remarks ? <p className="text-sm text-muted-foreground whitespace-pre-wrap">{update.remarks}</p> : null}
-          <p className="text-xs text-muted-foreground">
-            {names[update.submitted_by] ?? "Unknown"} · {formatDateTime(update.created_at)}
-            {update.voided_at ? ` · voided: ${update.void_reason}` : ""}
-          </p>
-        </article>
-      ))}
+          <div className="mt-3"><ProgressChart points={series} /></div>
+        </section>
+
+        <section aria-labelledby="updates-heading" className="rounded-xl border bg-card shadow-xs">
+          <h2 id="updates-heading" className="border-b px-4 py-3 text-lg font-semibold text-brand-deep">Updates</h2>
+          {updates.length === 0 ? <p className="px-4 py-8 text-center text-sm text-muted-foreground">No progress updates yet.</p> : (
+            <ul className="divide-y">
+              {updates.map((update) => {
+                const change = update.voided_at ? null : pointsChange(updates, update);
+                return (
+                  <li key={update.id} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 px-4 py-3">
+                    <div>
+                      <p className={cn("font-heading text-xl font-semibold tabular-nums", update.voided_at ? "text-muted-foreground line-through" : "text-brand-deep")}>
+                        {Number(update.overall_percent)}%
+                      </p>
+                      {change !== null ? <p className="text-xs font-medium text-primary tabular-nums">{change >= 0 ? "+" : ""}{change} pts</p> : null}
+                    </div>
+                    <div className="grid gap-0.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                          {formatDate(update.progress_date)} · {names[update.submitted_by] ?? "Unknown"}
+                          {update.voided_at ? <StatusBadge label="Voided" tone="muted" /> : null}
+                        </p>
+                        {canEdit && !update.voided_at ? (
+                          <div className="flex gap-1">
+                            <Button size="sm" variant="ghost" className="text-primary" onClick={() => setEditing(update)}>Edit</Button>
+                            <Button size="sm" variant="ghost" onClick={() => setVoiding(update)}>Void</Button>
+                          </div>
+                        ) : null}
+                      </div>
+                      {update.voided_at ? <p className="text-sm text-muted-foreground">Reason: {update.void_reason}</p> : (
+                        <>
+                          <p className="text-sm whitespace-pre-wrap">{update.summary}</p>
+                          {update.remarks ? <p className="text-sm whitespace-pre-wrap text-muted-foreground">{update.remarks}</p> : null}
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {canEdit ? (
+        <div className="lg:sticky lg:top-6">
+          <PostUpdatePanel projectId={projectId}
+            last={latest ? { percent: Number(latest.overall_percent), date: latest.progress_date } : null}
+            daysSince={latest ? daysBetween(latest.progress_date, manilaToday()) : null} />
+        </div>
+      ) : null}
 
       {editing ? (
-        <ProgressUpdateDialog
-          open
-          onOpenChange={(open) => !open && setEditing(null)}
-          projectId={projectId}
-          update={editing === "new" ? undefined : editing}
-          lastPercent={latest ? Number(latest.overall_percent) : null}
-        />
+        <ProgressUpdateDialog open onOpenChange={(open) => !open && setEditing(null)} projectId={projectId} update={editing}
+          lastPercent={latestPct} />
       ) : null}
-      <ReasonDialog
-        open={Boolean(voiding)}
-        onOpenChange={(open) => !open && setVoiding(null)}
-        title="Void progress update"
-        description="It stays in history, marked as voided."
-        confirmLabel="Void update"
-        requireReason
-        destructive
-        pending={pending}
+      <ReasonDialog open={Boolean(voiding)} onOpenChange={(open) => !open && setVoiding(null)} title="Void progress update"
+        description="It stays in history, marked as voided." confirmLabel="Void update" requireReason destructive pending={pending}
         onConfirm={(reason) =>
-          voiding
-            ? run(() => voidProgressUpdateAction({ id: voiding.id, version: voiding.version, reason }), { success: "Update voided." })
-            : Promise.resolve(false)
-        }
-      />
+          voiding ? run(() => voidProgressUpdateAction({ id: voiding.id, version: voiding.version, reason }), { success: "Update voided." }) : Promise.resolve(false)
+        } />
     </div>
   );
 }

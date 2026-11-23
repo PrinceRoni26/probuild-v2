@@ -1,0 +1,225 @@
+import type { BadgeTone } from "@/components/app/StatusBadge";
+import { formatDate } from "@/lib/dates";
+import { formatPeso, formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
+import { PRIORITY_LABELS, lastApprovedPrice } from "@/features/purchasing/utils/purchaseStatus";
+import type { EstimateItemRow, EstimateRow, OrderWithDeliveries, ProjectRow, RequestWithOrders } from "@/types/app";
+
+/** One thing waiting for the CEO: an order price, a purchase request, or an estimate. Built on the server. */
+
+export type DecisionKind = "price" | "request" | "estimate";
+export type Flag = { label: string; tone: BadgeTone };
+export type Fact = { label: string; value: string };
+export type PriceBar = { label: string; cents: Cents; highlight: boolean };
+export type BudgetImpact = { baselineCents: Cents; baselineLabel: string; usedCents: Cents; thisCents: Cents };
+
+export type DecisionItem = {
+  key: string;
+  kind: DecisionKind;
+  kindLabel: string;
+  projectId: string;
+  projectName: string;
+  projectActive: boolean;
+  title: string;
+  meta: string;
+  amountCents: Cents | null;
+  approx: boolean;
+  flag: Flag;
+  waitingSince: string;
+  ageText: string;
+  why: string;
+  summary: string;
+  facts: Fact[];
+  notes: string[];
+  prices: PriceBar[] | null;
+  priceDelta: string | null;
+  budget: BudgetImpact | null;
+  /** Approve/return target. Null for estimates (reviewed on the project page). */
+  target: { id: string; version: number } | null;
+  openHref: string;
+  openLabel: string;
+};
+
+export type ProjectBudget = { baselineCents: Cents; baselineLabel: string; usedCents: Cents };
+
+export type DecisionContext = {
+  now: number;
+  project: (id: string) => ProjectRow | undefined;
+  budget: (projectId: string) => ProjectBudget;
+  personName: (id: string | null) => string;
+  estimateLine: (id: string | null) => EstimateItemRow | undefined;
+  /** Quantity already taken on an estimate line by other live requests. */
+  lineTaken: (lineId: string, exceptRequestId: string) => number;
+};
+
+const h = (value: number | string | null | undefined) => Math.round(Number(value ?? 0) * 100);
+const pct = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
+const signed = (value: number, digits = 1) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(digits)}%`;
+
+export function ageText(since: string, now: number) {
+  const minutes = Math.max(0, Math.round((now - Date.parse(since)) / 60_000));
+  if (minutes < 60) return `${Math.max(1, minutes)} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h`;
+  const days = Math.round(hours / 24);
+  return `${days} ${days === 1 ? "day" : "days"}`;
+}
+
+function base(projectId: string, ctx: DecisionContext) {
+  const project = ctx.project(projectId);
+  return { projectId, projectName: project?.name ?? "Project", projectActive: project?.status === "active" };
+}
+
+export function priceDecision(order: OrderWithDeliveries, request: RequestWithOrders, ctx: DecisionContext): DecisionItem {
+  const last = lastApprovedPrice({ ...request, orders: request.orders.filter((entry) => entry.id !== order.id) });
+  const quote = toCents(order.unit_price);
+  const estimate = request.estimated_unit_cost === null ? null : toCents(request.estimated_unit_cost);
+  const reasons = order.approval_reasons;
+  const vsEstimate = estimate ? signed(pct(quote - estimate, estimate)) : null;
+
+  let flag: Flag = { label: "Needs approval", tone: "warning" };
+  if (reasons.includes("higher_price") && last !== null) flag = { label: `+${formatPeso(quote - toCents(last))} vs last price`, tone: "danger" };
+  else if (reasons.includes("over_balance")) flag = { label: "More than approved qty", tone: "danger" };
+  else if (reasons.includes("first_price")) flag = { label: vsEstimate ? `First price · ${vsEstimate} vs estimate` : "First price", tone: "warning" };
+
+  const why = [
+    reasons.includes("first_price") ? "This is the first price on this request." : null,
+    reasons.includes("higher_price") ? "The unit price is higher than the last price you approved on this request." : null,
+    reasons.includes("over_balance") ? "The quantity is more than the approved balance." : null,
+  ].filter(Boolean).join(" ");
+
+  const prices: PriceBar[] = [
+    ...(estimate !== null ? [{ label: "Estimate unit cost", cents: estimate, highlight: false }] : []),
+    ...(last !== null ? [{ label: "Last approved", cents: toCents(last), highlight: false }] : []),
+    { label: "This quote", cents: quote, highlight: true },
+  ];
+  const delta = [
+    last !== null ? `${quote >= toCents(last) ? "+" : "−"}${formatPeso(Math.abs(quote - toCents(last)))} (${signed(pct(quote - toCents(last), toCents(last))).slice(1)}) vs last approved` : null,
+    vsEstimate ? `${vsEstimate} vs estimate` : null,
+  ].filter(Boolean).join(" · ");
+  const total = toCents(order.total_price);
+  const ctxBase = base(request.project_id, ctx);
+
+  return {
+    key: `price-${order.id}`,
+    kind: "price",
+    kindLabel: "Order price",
+    ...ctxBase,
+    title: `${request.item_name} — ${formatQuantity(order.quantity)} ${request.unit}`,
+    meta: `${ctxBase.projectName} · Order #${order.order_no} · ${ctx.personName(order.purchaser_id)}`,
+    amountCents: total,
+    approx: false,
+    flag,
+    waitingSince: order.updated_at,
+    ageText: ageText(order.updated_at, ctx.now),
+    why: why || "The purchaser sent this price for approval.",
+    summary: `${formatPeso(quote)} each${estimate !== null ? ` · estimate ${formatPeso(estimate)} (${vsEstimate})` : ""}`,
+    facts: [
+      { label: "Supplier", value: order.supplier_name },
+      { label: "Quotation", value: order.quotation_ref },
+      { label: "Quantity", value: `${formatQuantity(order.quantity)} ${request.unit}` },
+      { label: "Total", value: formatPeso(total) },
+    ],
+    notes: [order.notes ? `Purchaser: ${order.notes}` : ""].filter(Boolean),
+    prices,
+    priceDelta: delta || null,
+    budget: { ...ctx.budget(request.project_id), thisCents: total },
+    target: { id: order.id, version: order.version },
+    openHref: `/projects/${request.project_id}?tab=purchases`,
+    openLabel: `Open request #${request.request_no}`,
+  };
+}
+
+export function requestDecision(request: RequestWithOrders, ctx: DecisionContext): DecisionItem {
+  const line = ctx.estimateLine(request.estimate_item_id);
+  const taken = line ? ctx.lineTaken(line.id, request.id) : 0;
+  const left = line ? Math.max(0, (h(line.quantity) - h(taken)) / 100) : null;
+  const over = left !== null ? (h(request.quantity) - h(left)) / 100 : 0;
+  const unitCents = request.estimated_unit_cost === null ? null : toCents(request.estimated_unit_cost);
+  const amount = unitCents === null ? null : lineTotalCents(h(request.quantity), unitCents);
+
+  let flag: Flag = { label: "Within estimate", tone: "success" };
+  if (!request.estimate_item_id) flag = { label: "Unplanned", tone: "warning" };
+  else if (request.above_estimate || over > 0) flag = { label: `Above estimate by ${formatQuantity(Math.max(over, 0))} ${request.unit}`, tone: "danger" };
+
+  const why = !request.estimate_item_id
+    ? "It is not on the approved estimate."
+    : flag.tone === "danger" ? "It asks for more than is left on the estimate line." : "New purchase request, within the estimate.";
+  const ctxBase = base(request.project_id, ctx);
+
+  return {
+    key: `request-${request.id}`,
+    kind: "request",
+    kindLabel: "Purchase request",
+    ...ctxBase,
+    title: `${request.item_name} — ${formatQuantity(request.quantity)} ${request.unit}`,
+    meta: `${ctxBase.projectName} · #${request.request_no} · ${ctx.personName(request.requested_by)}`,
+    amountCents: amount,
+    approx: true,
+    flag,
+    waitingSince: request.updated_at,
+    ageText: ageText(request.updated_at, ctx.now),
+    why,
+    summary: line
+      ? `Planned ${formatQuantity(line.quantity)} ${line.unit} · ${formatQuantity(taken)} already requested`
+      : "Not on the estimate",
+    facts: [
+      ...(line ? [
+        { label: "Planned", value: `${formatQuantity(line.quantity)} ${line.unit}` },
+        { label: "Already requested", value: `${formatQuantity(taken)} ${line.unit}` },
+      ] : []),
+      { label: "This request", value: `${formatQuantity(request.quantity)} ${request.unit}` },
+      { label: "Estimate unit cost", value: unitCents === null ? "—" : formatPeso(unitCents) },
+      { label: "Needed by", value: formatDate(request.needed_by) },
+      { label: "Priority", value: PRIORITY_LABELS[request.priority] },
+    ],
+    notes: [
+      request.above_estimate_reason ? `Reason: ${request.above_estimate_reason}` : "",
+      request.notes ? `Note: ${request.notes}` : "",
+    ].filter(Boolean),
+    prices: null,
+    priceDelta: null,
+    budget: amount === null ? null : { ...ctx.budget(request.project_id), thisCents: amount },
+    target: { id: request.id, version: request.version },
+    openHref: `/projects/${request.project_id}?tab=purchases`,
+    openLabel: `Open request #${request.request_no}`,
+  };
+}
+
+export function estimateDecision(estimate: EstimateRow, ctx: DecisionContext): DecisionItem {
+  const project = ctx.project(estimate.project_id);
+  const ceiling = toCents(project?.budget_ceiling ?? 0);
+  const total = toCents(estimate.total);
+  const share = Math.round(pct(total, ceiling));
+  const since = estimate.submitted_at ?? estimate.updated_at;
+  const ctxBase = base(estimate.project_id, ctx);
+
+  return {
+    key: `estimate-${estimate.id}`,
+    kind: "estimate",
+    kindLabel: "Estimate",
+    ...ctxBase,
+    projectActive: true,
+    title: `${ctxBase.projectName} — cost estimate`,
+    meta: `${ctxBase.projectName} · ${ctx.personName(estimate.created_by)}`,
+    amountCents: total,
+    approx: false,
+    flag: { label: `${share}% of budget ceiling`, tone: share > 100 ? "danger" : share >= 90 ? "warning" : "success" },
+    waitingSince: since,
+    ageText: ageText(since, ctx.now),
+    why: share > 100 ? "The estimate is above the budget ceiling." : "The estimate engineer submitted it for your review.",
+    summary: `Budget ceiling ${formatPeso(ceiling)}`,
+    facts: [
+      { label: "Estimate total", value: formatPeso(total) },
+      { label: "Budget ceiling", value: formatPeso(ceiling) },
+      { label: "Share of ceiling", value: `${share}%` },
+      { label: "Submitted", value: since ? formatDate(since.slice(0, 10)) : "—" },
+    ],
+    notes: estimate.notes ? [`Note: ${estimate.notes}`] : [],
+    prices: null,
+    priceDelta: null,
+    budget: null,
+    target: null,
+    openHref: `/projects/${estimate.project_id}?tab=estimate`,
+    openLabel: "Review the estimate",
+  };
+}

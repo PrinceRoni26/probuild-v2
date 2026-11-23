@@ -10,6 +10,8 @@ import { ProgressList } from "@/features/progress/components/ProgressList";
 import { DocumentsList } from "@/features/documents/components/DocumentsList";
 import { CostsTab } from "@/features/costs/components/CostsTab";
 import { getCatalog } from "@/features/catalog/server/getCatalog";
+import { toCents } from "@/lib/money";
+import { currentSpentPct, progressSeries } from "@/features/progress/utils/progressSeries";
 
 export default async function ProjectPage({
   params,
@@ -29,6 +31,7 @@ export default async function ProjectPage({
   const names = Object.fromEntries(workspace.people.map((person) => [person.id, person.full_name]));
   const needsCatalog = tab === "estimate" && viewer.isEstimateEngineer && project.status === "planning";
   const catalog = needsCatalog ? await getCatalog({ activeOnly: true }) : [];
+  const baselineCents = workspace.approvedEstimate ? toCents(workspace.approvedEstimate.total) : 0;
 
   return (
     <>
@@ -42,6 +45,8 @@ export default async function ProjectPage({
           updates={workspace.progress}
           canEdit={viewer.isSiteEngineer && ["active", "on_hold"].includes(project.status)}
           names={names}
+          series={progressSeries(workspace.progress, workspace.purchases, baselineCents)}
+          spentPct={currentSpentPct(workspace.purchases, baselineCents)}
         />
       ) : null}
       {tab === "documents" ? (

@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         roleLabel={ROLE_LABELS[profile.role]}
       />
       <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
-        <div className="mx-auto grid max-w-6xl gap-6">{children}</div>
+        <div className="mx-auto grid max-w-7xl gap-6">{children}</div>
       </main>
     </div>
   );

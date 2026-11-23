@@ -1,24 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { createPurchaseRequestAction, resubmitPurchaseRequestAction } from "@/actions/purchasing";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, NativeSelect } from "@/components/app/FormField";
 import { Notice } from "@/components/app/PageHeader";
 import { useRunAction } from "@/components/app/useRunAction";
 import { manilaToday } from "@/lib/dates";
-import { formatQuantity, parseQuantityToHundredths } from "@/lib/money";
+import { formatPeso, formatQuantity, lineTotalCents, parseQuantityToHundredths, toCents } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { PRIORITY_LABELS } from "@/features/purchasing/utils/purchaseStatus";
+import type { PlannedLineOption } from "@/features/purchasing/utils/materialPlan";
 import type { PersonOption, PurchasePriority, PurchaseRequestRow } from "@/types/app";
 
-export type PlannedLineOption = { id: string; label: string; unit: string; remaining: number };
+export type { PlannedLineOption };
 
 export type RequestDialogMode =
-  | { kind: "create"; projectId: string; plannedLines: PlannedLineOption[]; preset?: { estimateItemId: string | null; itemName: string; unit: string } }
+  | { kind: "create"; projectId: string; projectName?: string; plannedLines: PlannedLineOption[]; preset?: { estimateItemId: string | null; itemName: string; unit: string } }
   | { kind: "resubmit"; request: PurchaseRequestRow; plannedLines: PlannedLineOption[] };
+
+const choiceClass = (active: boolean) => cn(
+  "flex cursor-pointer gap-3 rounded-lg border border-input p-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+  active ? "border-2 border-primary bg-brand-soft" : "hover:bg-muted",
+);
 
 export function PurchaseRequestDialog({
   open, onOpenChange, mode, purchasers,
@@ -30,7 +38,9 @@ export function PurchaseRequestDialog({
 }) {
   const existing = mode.kind === "resubmit" ? mode.request : null;
   const preset = mode.kind === "create" ? mode.preset : undefined;
-  const [lineId, setLineId] = useState<string>(existing?.estimate_item_id ?? preset?.estimateItemId ?? "");
+  const initialLine = existing?.estimate_item_id ?? preset?.estimateItemId ?? (mode.kind === "create" && !preset ? mode.plannedLines[0]?.id ?? "" : "");
+  const [planned, setPlanned] = useState(existing ? Boolean(existing.estimate_item_id) : preset ? Boolean(preset.estimateItemId) : mode.plannedLines.length > 0);
+  const [lineId, setLineId] = useState<string>(initialLine);
   const [itemName, setItemName] = useState(existing?.item_name ?? preset?.itemName ?? "");
   const [unit, setUnit] = useState(existing?.unit ?? preset?.unit ?? "");
   const [quantity, setQuantity] = useState(existing ? String(Number(existing.quantity)) : "");
@@ -41,18 +51,21 @@ export function PurchaseRequestDialog({
   const [aboveReason, setAboveReason] = useState(existing?.above_estimate_reason ?? "");
   const { pending, run } = useRunAction();
 
-  const planned = mode.plannedLines.find((line) => line.id === lineId);
-  // A returned request's own quantity is not "used" against the estimate.
-  const remaining = planned ? planned.remaining + (existing?.estimate_item_id === planned.id ? Number(existing.quantity) : 0) : null;
+  const line = planned ? mode.plannedLines.find((entry) => entry.id === lineId) : undefined;
+  const own = line && existing?.estimate_item_id === line.id ? Number(existing.quantity) : 0;
+  const remaining = line ? line.remaining + own : null;
   const typed = parseQuantityToHundredths(quantity);
-  const aboveEstimate = remaining !== null && typed !== null && typed > Math.round(remaining * 100);
+  const aboveBy = remaining !== null && typed !== null ? typed - Math.round(remaining * 100) : 0;
+  const aboveEstimate = aboveBy > 0;
+  const unitLabel = line?.unit ?? unit;
+  const estimated = line?.unitCost != null && typed !== null ? lineTotalCents(typed, toCents(line.unitCost)) : null;
   const fields = { itemName, unit, quantity, neededBy, priority, purchaserId, notes, aboveReason: aboveEstimate ? aboveReason : "" };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const ok =
       mode.kind === "create"
-        ? await run(() => createPurchaseRequestAction({ ...fields, projectId: mode.projectId, estimateItemId: lineId || null }), {
+        ? await run(() => createPurchaseRequestAction({ ...fields, projectId: mode.projectId, estimateItemId: line ? line.id : null }), {
             success: "Request sent to the CEO for approval.",
           })
         : await run(() => resubmitPurchaseRequestAction({ ...fields, id: mode.request.id, version: mode.request.version }), {
@@ -63,66 +76,120 @@ export function PurchaseRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{existing ? `Revise request #${existing.request_no}` : preset ? "Request more" : "New purchase request"}</DialogTitle>
-          <DialogDescription>The CEO approves the request. The purchaser you choose then buys it, in one go or in parts.</DialogDescription>
+      <DialogContent className="max-h-[94dvh] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+        <DialogHeader className="border-b p-5">
+          <DialogTitle className="font-heading text-xl text-brand-deep">
+            {existing ? `Revise request #${existing.request_no}` : preset ? "Request more" : "New purchase request"}
+          </DialogTitle>
+          <DialogDescription>
+            {mode.kind === "create" && mode.projectName ? `${mode.projectName} · ` : ""}The CEO approves it once, then the purchaser buys it.
+          </DialogDescription>
         </DialogHeader>
-        {existing?.return_reason ? <Notice tone="danger">CEO: {existing.return_reason}</Notice> : null}
-        <form onSubmit={submit} className="grid gap-3">
-          {mode.kind === "create" ? (
-            <FormField label="What to buy" htmlFor="pr-line"
-              hint={planned ? `${formatQuantity(remaining)} ${planned.unit} left in the approved estimate.` : "Unplanned items are flagged in cost tracking."}>
-              <NativeSelect id="pr-line" value={lineId} onChange={(e) => setLineId(e.target.value)}>
-                <option value="">Unplanned item (not in the estimate)</option>
-                {mode.plannedLines.map((line) => (
-                  <option key={line.id} value={line.id}>{line.label} — {formatQuantity(line.remaining)} {line.unit} left</option>
-                ))}
-              </NativeSelect>
-            </FormField>
-          ) : null}
-          {!planned ? (
-            <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
-              <FormField label="Item" htmlFor="pr-item">
-                <Input id="pr-item" value={itemName} onChange={(e) => setItemName(e.target.value)} required maxLength={200} disabled={Boolean(existing?.estimate_item_id)} />
+        <form onSubmit={submit} className="grid">
+          <div className="grid gap-4 p-5">
+            {existing?.return_reason ? <Notice tone="danger">CEO: {existing.return_reason}</Notice> : null}
+            {mode.kind === "create" && !preset ? (
+              <fieldset className="grid gap-2">
+                <legend className="mb-2 text-sm font-medium">What is it for?</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label className={choiceClass(planned)}>
+                    <input type="radio" name="planned" checked={planned} onChange={() => setPlanned(true)} disabled={mode.plannedLines.length === 0} className="mt-0.5 accent-primary" />
+                    <span><span className="block font-semibold">A line on the estimate</span><span className="text-muted-foreground">Quantity is checked against the plan</span></span>
+                  </label>
+                  <label className={choiceClass(!planned)}>
+                    <input type="radio" name="planned" checked={!planned} onChange={() => setPlanned(false)} className="mt-0.5 accent-primary" />
+                    <span><span className="block font-semibold">Not on the estimate</span><span className="text-muted-foreground">Marked unplanned for the CEO</span></span>
+                  </label>
+                </div>
+              </fieldset>
+            ) : null}
+
+            {planned && mode.kind === "create" && !preset ? (
+              <FormField label="Estimate line" htmlFor="pr-line">
+                <NativeSelect id="pr-line" value={lineId} onChange={(e) => setLineId(e.target.value)} className="h-11" required>
+                  {mode.plannedLines.map((entry) => (
+                    <option key={entry.id} value={entry.id}>{entry.label} — {formatQuantity(Math.max(entry.remaining, 0))} {entry.unit} left of {formatQuantity(entry.planned)}</option>
+                  ))}
+                </NativeSelect>
               </FormField>
-              <FormField label="Unit" htmlFor="pr-unit">
-                <Input id="pr-unit" value={unit} onChange={(e) => setUnit(e.target.value)} required maxLength={40} disabled={Boolean(existing?.estimate_item_id)} />
+            ) : null}
+            {line ? (
+              <dl className="grid grid-cols-3 gap-3 rounded-lg bg-muted px-4 py-3 text-sm">
+                <div><dt className="text-muted-foreground">Planned</dt><dd className="font-semibold">{formatQuantity(line.planned)} {line.unit}</dd></div>
+                <div><dt className="text-muted-foreground">Already requested</dt><dd className="font-semibold">{formatQuantity(line.requested - own)} {line.unit}</dd></div>
+                <div><dt className="text-muted-foreground">Estimate unit cost</dt><dd className="font-semibold">{line.unitCost === null ? "—" : formatPeso(toCents(line.unitCost))}</dd></div>
+              </dl>
+            ) : null}
+            {!line ? (
+              <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
+                <FormField label="Item" htmlFor="pr-item">
+                  <Input id="pr-item" value={itemName} onChange={(e) => setItemName(e.target.value)} required maxLength={200} className="h-11" />
+                </FormField>
+                <FormField label="Unit" htmlFor="pr-unit">
+                  <Input id="pr-unit" value={unit} onChange={(e) => setUnit(e.target.value)} required maxLength={40} className="h-11" placeholder="bags" />
+                </FormField>
+              </div>
+            ) : existing || preset ? <p className="text-sm font-medium">{line.itemName}</p> : null}
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <FormField label={`Quantity${unitLabel ? ` (${unitLabel})` : ""}`} htmlFor="pr-qty">
+                <Input id="pr-qty" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className="h-11"
+                  aria-invalid={aboveEstimate || undefined} aria-describedby={aboveEstimate ? "pr-above-note" : undefined} />
+              </FormField>
+              <FormField label="Needed by" htmlFor="pr-needed">
+                <Input id="pr-needed" type="date" min={manilaToday()} value={neededBy} onChange={(e) => setNeededBy(e.target.value)} required className="h-11" />
               </FormField>
             </div>
-          ) : existing ? <p className="text-sm">{existing.item_name} ({existing.unit})</p> : null}
-          <div className="grid gap-3 sm:grid-cols-3">
-            <FormField label={`Quantity${planned ? ` (${planned.unit})` : ""}`} htmlFor="pr-qty">
-              <Input id="pr-qty" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
-            </FormField>
-            <FormField label="Needed by" htmlFor="pr-needed">
-              <Input id="pr-needed" type="date" min={manilaToday()} value={neededBy} onChange={(e) => setNeededBy(e.target.value)} required />
-            </FormField>
-            <FormField label="Priority" htmlFor="pr-priority">
-              <NativeSelect id="pr-priority" value={priority} onChange={(e) => setPriority(e.target.value as PurchasePriority)}>
-                {Object.entries(PRIORITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </NativeSelect>
-            </FormField>
+
+            {aboveEstimate && remaining !== null ? (
+              <>
+                <p id="pr-above-note" className="flex gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+                  <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  <span>{quantity} {unitLabel} is <strong>{formatQuantity(aboveBy / 100)} more than the {formatQuantity(Math.max(remaining, 0))} left</strong> on the estimate. You can still send it; tell the CEO why.</span>
+                </p>
+                <FormField label="Why more than planned? (required)" htmlFor="pr-above">
+                  <Textarea id="pr-above" value={aboveReason} onChange={(e) => setAboveReason(e.target.value)} maxLength={1000} required />
+                </FormField>
+              </>
+            ) : null}
+
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm font-medium">Priority</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
+                  <label key={value} className={cn(
+                    "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-input text-sm font-medium has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                    priority === value ? "border-2 border-primary bg-brand-soft text-secondary-foreground" : "hover:bg-muted",
+                  )}>
+                    <input type="radio" name="priority" value={value} checked={priority === value} onChange={() => setPriority(value as PurchasePriority)} className="sr-only" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <FormField label="Purchaser" htmlFor="pr-purchaser">
+                <NativeSelect id="pr-purchaser" value={purchaserId} onChange={(e) => setPurchaserId(e.target.value)} required className="h-11">
+                  {purchasers.length === 0 ? <option value="">No active purchasers</option> : null}
+                  {purchasers.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
+                </NativeSelect>
+              </FormField>
+              <FormField label="Notes (optional)" htmlFor="pr-notes">
+                <Input id="pr-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="h-11" />
+              </FormField>
+            </div>
           </div>
-          {aboveEstimate ? (
-            <FormField label="Why is more than the estimate needed?" htmlFor="pr-above"
-              hint="This is more than what is left in the estimate. The CEO sees your reason when approving.">
-              <Textarea id="pr-above" value={aboveReason} onChange={(e) => setAboveReason(e.target.value)} maxLength={1000} required />
-            </FormField>
-          ) : null}
-          <FormField label="Purchaser" htmlFor="pr-purchaser">
-            <NativeSelect id="pr-purchaser" value={purchaserId} onChange={(e) => setPurchaserId(e.target.value)} required>
-              {purchasers.length === 0 ? <option value="">No active purchasers</option> : null}
-              {purchasers.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
-            </NativeSelect>
-          </FormField>
-          <FormField label="Notes (optional)" htmlFor="pr-notes">
-            <Textarea id="pr-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
-          </FormField>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
-            <Button type="submit" disabled={pending || !purchaserId}>{pending ? "Sending…" : "Send to CEO"}</Button>
-          </DialogFooter>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-4">
+            <p className="text-sm text-muted-foreground">
+              {estimated !== null ? <>Estimated cost <strong className="text-foreground">≈ {formatPeso(estimated)}</strong> ({quantity} × {formatPeso(toCents(line!.unitCost!))})</> : "Cost is set when the purchaser gets a price."}
+            </p>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" className="h-11" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
+              <Button type="submit" className="h-11 px-5" disabled={pending || !purchaserId}>{pending ? "Sending…" : "Send to CEO"}</Button>
+            </div>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
