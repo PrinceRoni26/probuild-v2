@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import {
+  cancelPurchaseRequestAction, closePurchaseRequestAction, reviewPurchaseRequestAction,
+} from "@/actions/purchasing";
+import { Button } from "@/components/ui/button";
+import { ReasonDialog } from "@/components/app/ReasonDialog";
+import { useRunAction } from "@/components/app/useRunAction";
+import { formatQuantity } from "@/lib/money";
+import { requestActionsFor, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
+import { OrderDialog } from "@/features/purchasing/components/OrderDialog";
+import { PurchaseRequestDialog, type PlannedLineOption } from "@/features/purchasing/components/PurchaseRequestDialog";
+import type { PersonOption, RequestWithOrders } from "@/types/app";
+
+type OpenDialog = null | "return" | "cancel" | "close" | "order" | "resubmit" | "more";
+
+export function RequestActions({
+  request, viewer, purchasers, plannedLines,
+}: {
+  request: RequestWithOrders;
+  viewer: PurchaseViewer;
+  purchasers: PersonOption[];
+  plannedLines: PlannedLineOption[];
+}) {
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const { pending, run } = useRunAction();
+  const actions = requestActionsFor(request, viewer);
+  const target = { id: request.id, version: request.version };
+  const close = (open: boolean) => !open && setDialog(null);
+  const { balance } = requestQuantities(request);
+
+  function approve() {
+    const extra = request.above_estimate ? `\n\nAbove the estimate: ${request.above_estimate_reason}` : "";
+    if (!window.confirm(`Approve request #${request.request_no}: ${formatQuantity(request.quantity)} ${request.unit} of ${request.item_name}?${extra}`)) return;
+    run(() => reviewPurchaseRequestAction({ ...target, decision: "approve" }), { success: "Request approved. The purchaser can order it." });
+  }
+
+  if (actions.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {actions.includes("approve") ? <Button size="sm" onClick={approve} disabled={pending}>Approve request</Button> : null}
+      {actions.includes("return") ? <Button size="sm" variant="outline" onClick={() => setDialog("return")}>Return</Button> : null}
+      {actions.includes("order") && balance > 0 ? <Button size="sm" onClick={() => setDialog("order")}>Place order</Button> : null}
+      {actions.includes("resubmit") ? <Button size="sm" onClick={() => setDialog("resubmit")}>Revise &amp; resubmit</Button> : null}
+      {actions.includes("requestMore") ? <Button size="sm" variant="outline" onClick={() => setDialog("more")}>Request more</Button> : null}
+      {actions.includes("close") && balance > 0 ? <Button size="sm" variant="ghost" onClick={() => setDialog("close")}>Close — rest not needed</Button> : null}
+      {actions.includes("cancel") ? <Button size="sm" variant="ghost" onClick={() => setDialog("cancel")}>Cancel request</Button> : null}
+
+      <ReasonDialog open={dialog === "return"} onOpenChange={close} title="Return request" requireReason pending={pending}
+        description="The site engineer can revise and resubmit." confirmLabel="Return"
+        onConfirm={(reason) => run(() => reviewPurchaseRequestAction({ ...target, decision: "return", reason }), { success: "Request returned." })} />
+      <ReasonDialog open={dialog === "cancel"} onOpenChange={close} title={`Cancel request #${request.request_no}`} requireReason destructive
+        pending={pending} description="It stays in history as cancelled." confirmLabel="Cancel request"
+        onConfirm={(reason) => run(() => cancelPurchaseRequestAction({ ...target, reason }), { success: "Request cancelled." })} />
+      <ReasonDialog open={dialog === "close"} onOpenChange={close} title={`Close request #${request.request_no}`} requireReason pending={pending}
+        description={`The remaining ${formatQuantity(balance)} ${request.unit} will not be ordered. Paid orders still deliver.`}
+        confirmLabel="Close request"
+        onConfirm={(reason) => run(() => closePurchaseRequestAction({ ...target, reason }), { success: "Request closed." })} />
+      {dialog === "order" ? <OrderDialog open onOpenChange={close} request={request} /> : null}
+      {dialog === "resubmit" ? (
+        <PurchaseRequestDialog open onOpenChange={close} purchasers={purchasers} mode={{ kind: "resubmit", request, plannedLines }} />
+      ) : null}
+      {dialog === "more" ? (
+        <PurchaseRequestDialog open onOpenChange={close} purchasers={purchasers}
+          mode={{ kind: "create", projectId: request.project_id, plannedLines,
+            preset: { estimateItemId: request.estimate_item_id, itemName: request.item_name, unit: request.unit } }} />
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,45 @@
+import "server-only";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+
+/**
+ * Service-role storage access. Use ONLY for file upload/remove and signed
+ * download links, and only after an RLS read or RPC has confirmed the caller
+ * may access the file. Never use it to read or write tables.
+ */
+function storageAdmin() {
+  return createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  ).storage;
+}
+
+export type StorageBucket = "project-documents" | "purchase-receipts" | "estimate-files";
+
+export async function uploadPrivateFile(bucket: StorageBucket, path: string, file: File) {
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const { error } = await storageAdmin()
+    .from(bucket)
+    .upload(path, bytes, { contentType: file.type, upsert: false });
+  if (error) throw new Error(`Upload failed. ${error.message}`);
+}
+
+export async function removePrivateFile(bucket: StorageBucket, path: string) {
+  await storageAdmin().from(bucket).remove([path]);
+}
+
+export async function createDownloadUrl(bucket: StorageBucket, path: string, fileName: string) {
+  const { data, error } = await storageAdmin()
+    .from(bucket)
+    .createSignedUrl(path, 60, { download: fileName });
+  if (error || !data?.signedUrl) throw new Error("Unable to prepare the download.");
+  return data.signedUrl;
+}
+
+export function safeFileName(name: string) {
+  const cleaned = name
+    .normalize("NFKD")
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return (cleaned || "file").slice(-120);
+}

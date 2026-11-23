@@ -1,0 +1,243 @@
+# Decisions log
+
+Record every decision here: what was decided, why, and what it replaces.
+Newest at the bottom of each day. Never edit a past decision — add a new one
+that supersedes it ("Supersedes D-00n").
+
+Format:
+
+```text
+### D-NNN — Title
+Date: YYYY-MM-DD · Decided by: <name>
+Decision: …
+Why: …
+Affects: files/specs/tables
+```
+
+## 2026-11-23
+
+### D-001 — Rebuild from scratch; old repo is read-only reference
+Decision: V2 is a new codebase in `ProbuildV2`. `../prodisenyo-probuild` is read
+only; its `.env.local` is never copied.
+Why: The old code bypasses RLS and has workflow gaps (see open questions).
+Affects: `CLAUDE.md`
+
+### D-002 — Stack
+Decision: Next.js 16 App Router, TypeScript, Tailwind, shadcn/ui, Supabase.
+Affects: `CLAUDE.md`
+
+### D-003 — Feature-first layout and size limits
+Decision: `features/<name>/components|hooks|utils|types.ts`, writes in
+`actions/*.ts`, thin `app/` routes. Components < 250 lines, hard limit 500.
+Affects: `CLAUDE.md`
+
+### D-004 — Writes via server action → RPC; reads via RLS
+Decision: Every write is a server action that validates input, then calls a
+Postgres RPC that re-checks the actor's role. Authenticated users have no
+direct table writes. Reads go through RLS.
+Affects: `CLAUDE.md`, all migrations
+
+### D-005 — Money
+Decision: PHP, `numeric(14,2)`, computed in integer cents.
+Affects: `CLAUDE.md`, `lib/money.ts`
+
+### D-006 — Timezone
+Decision: Asia/Manila for business dates.
+Affects: `CLAUDE.md`
+
+### D-007 — Optimistic locking
+Decision: Editable records carry a `version` column checked on every update.
+Affects: `CLAUDE.md`, all editable tables
+
+### D-008 — No deletes for financial records
+Decision: Void or supersede instead of delete.
+Affects: `CLAUDE.md`, `projects.md`
+
+### D-009 — Central route-access config
+Decision: Every role-specific route is registered in one route-access config
+used by `proxy.ts`, navigation, and page guards.
+Affects: `CLAUDE.md`, `roles.md`
+
+### D-010 — Scope today
+Decision: Construction projects lifecycle only. Payroll/attendance and GMEA are
+later (`later.md`).
+
+### D-011 — Purchase flow: engineer picks purchaser, CEO approves twice
+Decided by: owner
+Decision: Site engineer creates a purchase request and chooses the purchaser →
+CEO approves the request (or returns it with a reason) → purchaser enters
+supplier, quotation reference and unit price → CEO approves the price (or
+returns it) → purchaser pays and uploads the receipt → purchaser marks it
+delivered → site engineer confirms quantity received and condition. Every
+purchase needs CEO approval before money is spent.
+Supersedes: Q-13, Q-14, Q-15, Q-21.
+Affects: `projects.md` §7–9, `purchase_requests` table.
+
+### D-012 — Non-material expenses not in the first build
+Decided by: owner
+Decision: Only purchases count as project costs for now. When added, every
+expense will need CEO approval. Closes Q-16 for now.
+
+### D-013 — Documents: project engineers and CEO upload
+Decided by: owner
+Decision: The project's estimate engineer, site engineer, and the CEO can
+upload documents. Removal is a soft remove (kept in history). Closes Q-18.
+
+### D-014 — Activity log skipped for now
+Decided by: owner. Closes Q-19 for now. RPCs still write `audit_logs`, so the
+log can be built from it later.
+
+### D-015 — Build-time technical choices (proposed by Claude, open to change)
+- Next.js 16.4 with `cacheComponents` **off**: every page depends on the
+  signed-in user, so pages render per request.
+- One `purchase_requests` record carries the request from creation to delivery
+  (no separate purchase-order table), so request and order statuses cannot
+  drift apart.
+- No budget-line tables: baseline = approved estimate lines; committed/actual
+  are computed from purchase requests. Drops the old Budget Tracker (Q-10).
+- RPCs identify the actor with `auth.uid()` and are called with the user's
+  session client (Q-2). The service-role key is used only for storage file
+  upload/download links and the demo seed.
+- Estimate total always computed from lines (Q-3); return reason required (Q-5);
+  approving a new estimate marks the old one `superseded` (Q-6).
+- Project status: `planning → active` (activate), `active ⇄ on_hold`,
+  `active/on_hold → completed` (blocked while purchases are open),
+  `completed → archived`. All by CEO. (Interim answer to Q-1; no closure
+  submission yet.)
+- Progress % = latest progress update (Q-7). Updates are voided, not deleted.
+- Draft estimates: estimate engineer only (Q-23). Quantities `numeric(14,2)`.
+- Login by username: account emails are `<username>@probuild.local`.
+- Landing pages: CEO `/dashboard`, engineer `/projects`, purchaser
+  `/purchasing`, admin `/admin`, payroll manager `/payroll`, GMEA `/gmea`,
+  employee `/home`. Out-of-scope roles see a "coming later" page.
+- BOQ/BOM upload is **not** in the first build (needs Q-9 answered).
+
+### D-016 — Estimates: Excel upload plus a detailed estimate entered in the system
+Decided by: owner
+Decision: Estimators keep working in Excel. The estimate has (1) an Excel upload
+and (2) a detailed estimate entered manually in the system. Design proposal
+pending owner approval (P-1).
+
+### D-017 — No separate Quantity Surveyor role
+Decided by: owner
+Decision: The estimate engineer prepares the BOQ and detailed estimate. Roles stay as built.
+
+### D-018 — VAT varies by project
+Decided by: owner. Not a fixed 12% exclusive; configurable. Design in P-1.
+
+### D-019 — No client in the system; CEO-only commercial view
+Decided by: owner
+Decision: No client accounts or client approval step. Only the CEO sees the
+overall picture (cost, markup, selling price, profit) and shares it with the
+client outside the system when asked.
+
+### D-020 — Lump-sum ("1 LOT") lines are subcontractor quotes
+Decided by: owner. A lot line is backed by a subcon quote, not a material breakdown.
+
+### D-021 — Contract payment terms and progress billing: later
+Decided by: owner. Out of scope for now.
+
+### D-022 — Purchases stay linked at the request level; partial buys need rules
+Decided by: owner
+Decision: Purchases link to the request (as built). Real purchases can differ
+from the request (e.g. 8 bought instead of 10, follow-up later), and changes
+need CEO approval. Details pending (P-2).
+
+### D-023 — Dates are stored as real dates
+Decided by: owner. Display format to confirm (P-3).
+
+### D-024 — Partial purchases: balance stays open on the request
+Decided by: owner
+Decision: If less than the approved quantity is bought, the rest stays open on
+the same request until the site engineer closes it (option b).
+
+### D-025 — When purchases change
+Decided by: owner
+Decision: Buying less than approved needs no approval. Buying more, or at a
+higher price, goes back to the CEO.
+
+### D-026 — Requests above the estimate are allowed with CEO approval
+Decided by: owner. Replaces the current hard block on quantities above the estimate.
+
+### D-027 — Split deliveries are supported
+Decided by: owner. One purchase can arrive in several deliveries.
+
+### D-028 — Dates display month first (MM/DD/YYYY)
+Decided by: owner.
+
+### D-029 — CEO commercial view (markup/contract price comparison) on hold
+Decided by: owner. Revisit after the owner has seen the CEO view.
+
+### D-030 — Build choices for the purchasing and estimate rework (Claude, owner said "go")
+- Purchasing is three levels: request (CEO approves once) → orders (buying rounds)
+  → deliveries. An order skips CEO approval only when its quantity fits the open
+  balance and its unit price is at or below the last CEO-approved price on that
+  request. The first order on a request always needs CEO price approval.
+- A lower price on a later order gets no notification (default; owner did not answer).
+- The purchaser's separate "mark delivered" step is removed: the site engineer
+  records each delivery drop, and that is what marks the order delivered.
+  "Rest won't arrive" closes a paid order short; the paid amount stays as actual cost.
+- Labor and subcontract estimate lines cannot be purchased through purchasing.
+- Cost tracking buckets: pending (not yet approved or ordered, estimated),
+  committed (approved orders not yet delivered), actual (delivered).
+- Estimate: BOQ items (Roman-numbered scope, qty, unit) with detailed lines.
+  Subcontract lines are a lump sum with subcontractor + quote ref. An Excel .xlsx
+  upload is **required** before submitting (from "there must be an upload").
+  The system reads the workbook's grand total and warns on a difference over ₱1.
+  Lines are not imported from Excel (sheets vary).
+- VAT mode/rate stored per project (none/exclusive/inclusive, default 12%). No
+  selling-price view yet (D-029).
+- Supersedes D-011's purchase steps and D-015's "one record per purchase".
+
+### D-031 — Visual direction from the company logo
+Decided by: owner (choices), Claude (details)
+- Brand teal `#1A747C` sampled from the logo; white mark extracted to
+  `public/brand/mark-white.png`; app icon in `app/icon.png`.
+- Deep-teal sidebar (`#0D3B40`) with the white logo. Light mode only.
+- Amber (`#F59E0B`) is used only for "needs your action": sidebar counts,
+  queue counts, the active-nav indicator, the "Waiting for you" card.
+- Fonts: Montserrat for headings (echoes the wordmark), Inter for body/tables.
+- All tokens live in `app/globals.css`. Components use tokens
+  (`text-danger`, `bg-info-soft`, …), never raw palette classes.
+- Every text/background pair meets WCAG AA 4.5:1; input borders meet 3:1.
+  Status badges use a dot + label so status never depends on color alone.
+- Buttons and inputs are 36px tall by default (40px on the login page).
+
+## Pending proposals (Claude → owner)
+
+- **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.
+- **P-2** Partial purchases and follow-ups.
+- **P-3** Date display format; what "compare" covers in cost tracking.
+
+## Open questions (waiting for a decision)
+
+Each has a recommendation. When decided, move it into a D-entry above and
+update the spec.
+
+| # | Question | Old behavior | Recommendation |
+| --- | --- | --- | --- |
+| Q-1 | Project lifecycle after `active` | `on_hold`/`completed`/`archived` exist but no UI reaches them; the unwired action allows any jump (even back to `planning`). Closure-submission table unused. | Define: `active ⇄ on_hold` (CEO); `active → completed` via SE closure submission → CEO approve/return; `completed → archived` (CEO). No return to `planning`. |
+| Q-2 | How RPCs identify the actor | RPCs take `p_actor` as a parameter; several are not revoked from `public`, so a logged-in user could call them with someone else's id. PO transition rules are only in TypeScript. | Call RPCs with the user's session client; RPC uses `auth.uid()`; all transition rules enforced inside the RPC. |
+| Q-3 | Estimate total source | Draft save stores the client-sent total, not the sum of lines. | Always compute from stored line totals server-side. |
+| Q-4 | Deleting estimates and other records | CEO can hard-delete any estimate, even the approved baseline. Progress updates, documents, budget items deleted; Reset Data wipes everything. | Drafts may be deleted; submitted/approved/rejected are voided. Decide whether progress updates and documents are "financial" (recommend void for both). Reset Data limited to non-production or removed. |
+| Q-5 | Estimate rejection reason | Optional (required for material rejection and BOQ return). | Required. Consider renaming `rejected` to `returned` for consistency. |
+| Q-6 | Replacing an approved estimate | Old one stays `approved`; two "approved" estimates can exist. | Add status `superseded`; only one `approved` per project (unique index). |
+| Q-7 | Project progress % | Portfolio % comes from the retired weighted worksheet; progress updates are separate. | Use the latest progress update's `overall_percent`. Drop the worksheet. |
+| Q-8 | Actual cost accounting | Received PO is counted twice in cost tracking (material row + auto expense). Receiving overwrites the budget line's `actual_spent` instead of adding, so several POs on one planned line lose cost. | One source of actuals: receipts (materials) + approved manual expenses. Budget line actual = sum of its receipts. |
+| Q-9 | BOQ/BOM role in the lifecycle | Display only; not checked against estimate, not required for activation, allowed in any project status. | Decide: required before activation? compared to estimate total? Allowed statuses (recommend `planning`, `active`). |
+| Q-10 | Standalone Budget Tracker | Old free-form budget projects; RLS lets payroll manager and engineers write. Route now redirects. | Drop it. Budget lines come only from the approved estimate and unplanned requests. |
+| Q-11 | Budget ceiling vs estimate | No check that the estimate fits the ceiling. Cost tracking compares to the ceiling, not the baseline. | Show both; warn (or block?) when estimate > ceiling. Cost tracking shows ceiling, baseline, committed, actual. |
+| Q-12 | Who maintains the cost catalog | Any engineer creates/edits/archives prices; no review. | Decide: engineers propose, CEO (or purchaser) maintains prices? |
+| Q-13 | Material request lifecycle gaps | Rejecting a `purchasing` request leaves its PO alive; cancelling a PO leaves the request `purchasing`; `approved`/`ordered`/`cancelled` never used; engineer cannot edit or cancel. | Sync statuses in the RPCs; let SE cancel while `submitted`; drop unused statuses or wire them (e.g. `ordered` when PO ordered). |
+| Q-14 | CEO action on submitted PO | CEO can only approve, not reject/return. | Add `returned` (with reason) → back to purchaser as `draft`. |
+| Q-15 | Delivery confirmation | Purchaser marks received alone; `delivery_verifications` unused; two conflicting delivery-status constraints. | SE verifies delivery (qty, condition) before `received`; partial/damaged deliveries handled. One delivery-status enum. |
+| Q-16 | Manual project expenses | Table and statuses exist; no way to create or review them. | Decide if in scope: SE/purchaser submit expense with receipt → CEO approve/reject. |
+| Q-17 | Project tasks | Table exists; pages use mock data. | Out of scope for now, or spec it. |
+| Q-18 | Who may upload documents | Only SE; CEO cannot (e.g. contracts, permits). | Allow CEO and EE too. |
+| Q-19 | Activity log source | Built in the browser from four tables; misses approvals, POs, BOQ, activation; actor always shown as SE. | Build from `audit_logs` written by every RPC. |
+| Q-20 | Notifications | `workflow_notifications` has RLS on but no policies. | Recipient can read/mark own rows; written only by RPCs. |
+| Q-21 | Purchaser assignment | Approved requests go to the oldest active purchaser automatically. | Keep auto-assign, or let CEO pick / purchasers claim from a queue? |
+| Q-22 | User management and reset | README says CEO manages users and resets data; code allows admin only. | Admin only. |
+| Q-23 | Draft estimate rights | Saving a draft allows EE or SE; submitting requires EE. | EE only. |
+| Q-24 | Quantity precision | `numeric(14,2)` for construction; GMEA uses 4 decimals. | `numeric(14,4)` for quantities, money stays 2 decimals. |
+| Q-25 | Route names | Old routes are mixed (`/overview` for engineer dashboard, `/purchasing-approvals` for purchaser work, dead redirects). | Keep old names for familiarity, or clean up now (e.g. `/dashboard` for every role with role-specific content)? |

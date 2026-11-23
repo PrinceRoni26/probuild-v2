@@ -1,0 +1,83 @@
+import type { Database } from "@/types/database";
+
+export type AppRole = Database["public"]["Enums"]["app_role"];
+
+export const ALL_ROLES: readonly AppRole[] = [
+  "admin", "ceo", "payroll_manager", "engineer", "purchaser", "gmea", "employee",
+];
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  admin: "Administrator",
+  ceo: "CEO",
+  payroll_manager: "Payroll manager",
+  engineer: "Engineer",
+  purchaser: "Purchaser",
+  gmea: "GMEA",
+  employee: "Employee",
+};
+
+/** Landing page after sign-in, and where a role is sent when it opens a route it may not use. */
+export const ROLE_HOME: Record<AppRole, string> = {
+  admin: "/admin",
+  ceo: "/dashboard",
+  payroll_manager: "/payroll",
+  engineer: "/projects",
+  purchaser: "/purchasing",
+  gmea: "/gmea",
+  employee: "/home",
+};
+
+export type NavIcon =
+  | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home";
+
+export type RouteRule = {
+  prefix: string;
+  roles: readonly AppRole[];
+  nav?: { label: string; icon: NavIcon };
+};
+
+/**
+ * THE central route registry. Every protected route must be listed here;
+ * unlisted routes are denied (deny by default). proxy.ts, the sidebar, and
+ * page guards all read from this list. Order = sidebar order.
+ */
+export const ROUTES: readonly RouteRule[] = [
+  { prefix: "/dashboard", roles: ["ceo"], nav: { label: "Dashboard", icon: "dashboard" } },
+  { prefix: "/projects", roles: ["ceo", "engineer"], nav: { label: "Projects", icon: "projects" } },
+  { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing" } },
+  { prefix: "/catalog", roles: ["ceo", "engineer"], nav: { label: "Cost catalog", icon: "catalog" } },
+  { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users" } },
+  { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll" } },
+  { prefix: "/gmea", roles: ["gmea"], nav: { label: "GMEA", icon: "gmea" } },
+  { prefix: "/home", roles: ["employee"], nav: { label: "Home", icon: "home" } },
+  { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings" } },
+];
+
+export const PUBLIC_PATHS: readonly string[] = ["/auth/login"];
+
+function matches(pathname: string, prefix: string) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+export function isPublicPath(pathname: string) {
+  return PUBLIC_PATHS.some((prefix) => matches(pathname, prefix));
+}
+
+export function findRouteRule(pathname: string): RouteRule | undefined {
+  return ROUTES.filter((rule) => matches(pathname, rule.prefix)).sort(
+    (a, b) => b.prefix.length - a.prefix.length,
+  )[0];
+}
+
+export function canAccessPath(role: AppRole, pathname: string) {
+  const rule = findRouteRule(pathname);
+  return Boolean(rule && rule.roles.includes(role));
+}
+
+export function navItemsForRole(role: AppRole) {
+  return ROUTES.filter((rule) => rule.nav && rule.roles.includes(role)).map((rule) => ({
+    href: rule.prefix,
+    label: rule.nav!.label,
+    icon: rule.nav!.icon,
+  }));
+}

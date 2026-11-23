@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ProBuild theme — Prodisenyo Builders Corp brand.
+ * Brand teal #1A747C is sampled from the company logo. Light mode only (D-031).
+ * All text/background pairs below are checked for WCAG AA (4.5:1) contrast.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-montserrat);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Brand extras */
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-attention: var(--attention);
+  --color-attention-foreground: var(--attention-foreground);
+  /* Status tones (badges, notices) */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: #f5f7f8;
+  --foreground: #10232a;
+  --card: #ffffff;
+  --card-foreground: #10232a;
+  --popover: #ffffff;
+  --popover-foreground: #10232a;
+
+  /* Logo teal */
+  --primary: #1a747c;
+  --primary-foreground: #ffffff;
+  --brand-deep: #0d3b40;
+  --brand-soft: #e5f2f3;
+
+  --secondary: #e5f2f3;
+  --secondary-foreground: #0d4c52;
+  --accent: #e5f2f3;
+  --accent-foreground: #0d4c52;
+  --muted: #eef2f3;
+  --muted-foreground: #4f5f67;
+
+  /* Amber: only for things that need someone's action */
+  --attention: #f59e0b;
+  --attention-foreground: #1f1300;
+
+  --destructive: #b42318;
+  --border: #dbe3e6;
+  --input: #828f96;
+  --ring: #1a747c;
+
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #8a3d06;
+  --warning-soft: #fef3c7;
+  --danger: #991b1b;
+  --danger-soft: #fee2e2;
+  --info: #0d4c52;
+  --info-soft: #dff0f1;
+
+  --chart-1: #1a747c;
+  --chart-2: #4fa3aa;
+  --chart-3: #f59e0b;
+  --chart-4: #0d3b40;
+  --chart-5: #94a3b8;
+
+  /* Deep-teal sidebar with the white logo */
+  --sidebar: #0d3b40;
+  --sidebar-foreground: #e5f2f3;
+  --sidebar-muted: #a9c9cc;
+  --sidebar-primary: #f59e0b;
+  --sidebar-primary-foreground: #1f1300;
+  --sidebar-accent: #17575d;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1d5257;
+  --sidebar-ring: #7fc4ca;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3 {
+    @apply font-heading tracking-tight;
+  }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), select:not(:disabled), summary, label[for] {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
