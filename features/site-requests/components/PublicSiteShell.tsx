@@ -11,6 +11,7 @@ import { PublicPlanList } from "@/features/site-requests/components/PublicPlanLi
 import { PublicTracker } from "@/features/site-requests/components/PublicTracker";
 import { PublicListSkeleton } from "@/features/site-requests/components/PublicListSkeleton";
 import { PublicRequestSheet, type SheetMode } from "@/features/site-requests/components/PublicRequestSheet";
+import { SiteNotifications } from "@/features/notifications/components/SiteNotifications";
 import { SenderOnboarding, senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { PublicPlanLine, PublicProject, Suggestion, TrackerItem } from "@/features/site-requests/types";
 
@@ -76,10 +77,13 @@ export function PublicSiteShell({
             <UserRound aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="truncate">{ready && sender.name ? <>Hi, <strong>{sender.name}</strong></> : "Welcome"}</span>
           </span>
-          <button type="button" onClick={() => setOnboarding(true)}
-            className="min-h-9 shrink-0 rounded-md px-2 font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-            {ready && sender.name ? "Change" : "Add my details"}
-          </button>
+          <span className="flex shrink-0 items-center gap-1">
+            <button type="button" onClick={() => setOnboarding(true)}
+              className="min-h-9 rounded-md px-2 font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              {ready && sender.name ? "Change" : "Add my details"}
+            </button>
+            {ready && projectId ? <SiteNotifications projectId={projectId} mine={mine} phone={sender.phone} /> : null}
+          </span>
         </div>
         <label htmlFor="public-project" className="sr-only">Project</label>
         <NativeSelect id="public-project" className="h-12 text-base" value={projectId ?? ""} onChange={(e) => chooseProject(e.target.value)}>

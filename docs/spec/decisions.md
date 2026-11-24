@@ -306,6 +306,29 @@ Decided by: owner
   Needs fixing / In progress / Done; Refresh), keeping the saved name/phone for cancelling,
   the phone-friendly cancel sheet (no Back) and spinners.
 
+### D-038 — Live notifications (toast, chime, bell, phone push)
+Decided by: owner (hybrid delivery, recipients, bell, sound, push, vibrate), Claude (details)
+- Who: only what concerns each person (see the header of
+  `supabase/migrations/20261124000005_notifications.sql`). Database triggers on purchase
+  requests, orders, deliveries and estimates create the notifications, so every path notifies
+  the same way. The person who acted is never notified.
+- Delivery (hybrid): Supabase Realtime (WebSocket) for everyone; if a channel is refused
+  (free plan: 200 open pages at once) or drops, that page checks every 20 s while visible,
+  and every page catches up when it becomes visible again.
+- Staff: bell in the sidebar/top bar with unread count, last 50 notifications, mark read,
+  tap to open. Foremen: bell on `/request` for requests sent from that phone; any change on
+  the site also refreshes the plan and tracker live.
+- New item: toast with "Open", a soft code-generated chime (mute per device; browsers allow
+  sound only after the first tap), and a short vibration on Android. The page data refreshes.
+- Phone pop-ups when the app is closed: free Web Push (VAPID keys in `.env.local`, service
+  worker `public/sw.js`). Opt-in per device from the bell. iPhone needs Add to Home Screen
+  (`app/manifest.ts`). Sent after each successful write via `after()`; dead subscriptions removed.
+- Public data: `public_site_events` holds only what the public tracker already shows (request
+  number, item, quantity, stage) — no phone numbers or prices.
+- PENDING OWNER APPROVAL: `lib/push/sendPush.ts` uses the service-role key to call only
+  `claim_pending_pushes` and `delete_push_subscription`. CLAUDE.md currently allows the
+  service role only for storage and scripts; update CLAUDE.md if you approve this exception.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

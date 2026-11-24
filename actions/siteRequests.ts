@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createDownloadUrl, removePrivateFile, safeFileName, uploadPrivateFile } from "@/lib/supabase/storage";
 import { runAction, throwIfRpcError, UserError, type ActionResult } from "@/lib/actionResult";
+import { schedulePushFlush } from "@/lib/push/sendPush";
 import { id, isoDate, optionalText, quantity, requiredText, sqlNull, version } from "@/lib/validation";
 
 // PUBLIC actions (no sign-in, D-035). Each validates here, then calls one anon-callable
@@ -106,6 +107,7 @@ export async function submitSiteRequestAction(formData: FormData): Promise<Actio
     });
     throwIfRpcError(error);
     revalidatePath("/", "layout");
+    schedulePushFlush();
     return { ok: true, data: { requestNo: Number(data) } };
   } catch (error) {
     await Promise.all(uploaded.map((path) => removePrivateFile("site-request-photos", path).catch(() => undefined)));
@@ -127,6 +129,7 @@ export async function resubmitSiteRequestAction(input: z.input<typeof resubmitSc
     });
     throwIfRpcError(error);
     revalidatePath("/", "layout");
+    schedulePushFlush();
     return { ok: true, data: null };
   } catch (error) {
     return publicError(error);
@@ -145,6 +148,7 @@ export async function cancelSiteRequestAction(input: z.input<typeof cancelSchema
     });
     throwIfRpcError(error);
     revalidatePath("/", "layout");
+    schedulePushFlush();
     return { ok: true, data: null };
   } catch (error) {
     return publicError(error);

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { ZodError } from "zod";
 import { getSession, type Session } from "@/lib/auth/session";
+import { schedulePushFlush } from "@/lib/push/sendPush";
 import type { AppRole } from "@/lib/auth/routeAccess";
 
 import type { ActionResult } from "@/lib/actionTypes";
@@ -43,6 +44,7 @@ export async function runAction<T>(
     const data = await fn(session);
     // Small internal app: refresh every rendered page after a write.
     revalidatePath("/", "layout");
+    schedulePushFlush();
     return { ok: true, data };
   } catch (error) {
     unstable_rethrow(error);

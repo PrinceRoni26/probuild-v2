@@ -18,6 +18,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         badges={badges}
         fullName={profile.full_name}
         roleLabel={ROLE_LABELS[profile.role]}
+        userId={session.userId}
       />
       <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
         <div className="mx-auto grid max-w-7xl gap-6">{children}</div>

@@ -12,6 +12,7 @@ import { signOutAction } from "@/actions/auth";
 import { AttentionCount } from "@/components/app/StatusBadge";
 import type { NavIcon } from "@/lib/auth/routeAccess";
 import { cn } from "@/lib/utils";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -37,7 +38,9 @@ export function AppSidebar({
   badges,
   fullName,
   roleLabel,
+  userId,
 }: {
+  userId: string;
   items: SidebarItem[];
   badges: Record<string, number>;
   fullName: string;
@@ -68,6 +71,7 @@ export function AppSidebar({
           <p className="hidden text-[0.65rem] tracking-[0.18em] text-sidebar-muted uppercase md:block">Prodisenyo Builders</p>
         </div>
         {current ? <span className="truncate text-sm text-sidebar-muted md:hidden">{current.label}</span> : null}
+        <NotificationBell userId={userId} />
       </div>
 
       <div id="main-nav" className={cn("flex-col md:flex md:flex-1", menuOpen ? "flex border-t border-sidebar-border pt-2" : "hidden")}>

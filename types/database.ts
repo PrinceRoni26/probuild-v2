@@ -362,6 +362,54 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          href: string | null
+          id: string
+          kind: string
+          project_id: string | null
+          pushed_at: string | null
+          read_at: string | null
+          recipient_phone: string | null
+          recipient_user: string | null
+          request_id: string | null
+          title: string
+          tone: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          href?: string | null
+          id?: string
+          kind: string
+          project_id?: string | null
+          pushed_at?: string | null
+          read_at?: string | null
+          recipient_phone?: string | null
+          recipient_user?: string | null
+          request_id?: string | null
+          title: string
+          tone?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          href?: string | null
+          id?: string
+          kind?: string
+          project_id?: string | null
+          pushed_at?: string | null
+          read_at?: string | null
+          recipient_phone?: string | null
+          recipient_user?: string | null
+          request_id?: string | null
+          title?: string
+          tone?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -627,6 +675,42 @@ export type Database = {
           },
         ]
       }
+      public_site_events: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          project_id: string
+          request_id: string
+          request_no: number
+          title: string
+          tone: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          project_id: string
+          request_id: string
+          request_no: number
+          title: string
+          tone?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          project_id?: string
+          request_id?: string
+          request_no?: number
+          title?: string
+          tone?: string
+        }
+        Relationships: []
+      }
       purchase_deliveries: {
         Row: {
           condition: Database["public"]["Enums"]["delivery_condition"]
@@ -816,6 +900,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          phone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       purchase_request_photos: {
         Row: {
@@ -1161,6 +1278,22 @@ export type Database = {
       }
       cancel_site_purchase_request: {
         Args: { p_id: string; p_name: string; p_phone: string; p_reason: string; p_version: number }
+        Returns: undefined
+      }
+      claim_pending_pushes: {
+        Args: { p_limit?: number }
+        Returns: Json
+      }
+      delete_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: undefined
+      }
+      mark_notifications_read: {
+        Args: { p_ids: string[] | null }
+        Returns: undefined
+      }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_phone: string }
         Returns: undefined
       }
       withdraw_estimate: {
