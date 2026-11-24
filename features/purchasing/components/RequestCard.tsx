@@ -3,9 +3,10 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatQuantity } from "@/lib/money";
 import { personName } from "@/features/projects/server/getProjects";
-import { PRIORITY_LABELS, requestStatusMeta, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
+import { PRIORITY_LABELS, requesterLabel, requestStatusMeta, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
 import { RequestActions } from "@/features/purchasing/components/RequestActions";
 import { OrderRow } from "@/features/purchasing/components/OrderRow";
+import { RequestPhotosButton } from "@/features/purchasing/components/RequestPhotosButton";
 import type { PlannedLineOption } from "@/features/purchasing/components/PurchaseRequestDialog";
 import type { PersonOption, RequestWithOrders } from "@/types/app";
 
@@ -36,7 +37,7 @@ export function RequestCard({
             ) : null}
           </div>
           <p className="text-sm text-muted-foreground">
-            Needed by {formatDate(request.needed_by)} · requested by {personName(people, request.requested_by)} {formatDateTime(request.created_at)} ·
+            Needed by {formatDate(request.needed_by)} · requested by {requesterLabel(request, (id) => personName(people, id))} {formatDateTime(request.created_at)} ·
             purchaser {personName(people, request.purchaser_id)}
             {projectName ? (
               <> · <Link className="underline" href={`/projects/${request.project_id}?tab=purchases`}>{projectName}</Link></>
@@ -55,6 +56,12 @@ export function RequestCard({
 
       {request.above_estimate_reason ? <p className="text-sm text-danger">Above estimate: {request.above_estimate_reason}</p> : null}
       {request.notes ? <p className="text-sm">{request.notes}</p> : null}
+      {request.source === "site" ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <a href={`tel:${request.requester_phone}`} className="text-primary underline underline-offset-4">Call {request.requester_name} · {request.requester_phone}</a>
+          <RequestPhotosButton requestId={request.id} count={request.photo_count} />
+        </div>
+      ) : null}
       {request.status === "returned" && request.return_reason ? <p className="text-sm text-danger">Returned: {request.return_reason}</p> : null}
       {request.close_reason ? <p className="text-sm text-muted-foreground">Closed: {request.close_reason}</p> : null}
       {request.cancel_reason ? <p className="text-sm text-muted-foreground">Cancelled: {request.cancel_reason}</p> : null}

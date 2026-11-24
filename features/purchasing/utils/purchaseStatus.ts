@@ -14,6 +14,14 @@ export const REQUEST_STATUS: Record<PurchaseRequestStatus, { label: string; tone
   cancelled: { label: "Cancelled", tone: "muted" },
 };
 
+/** Who asked: the engineer's name, or the foreman's name for no-login site requests (D-035). */
+export function requesterLabel(
+  request: { source: string; requester_name: string | null; requested_by: string | null },
+  nameOf: (id: string | null) => string,
+) {
+  return request.source === "site" ? `${request.requester_name ?? "Site"} (site, no login)` : nameOf(request.requested_by);
+}
+
 /** A returned request with no CEO reason was withdrawn by the site engineer (D-032). */
 export function isWithdrawnRequest(request: { status: PurchaseRequestStatus; return_reason: string | null }) {
   return request.status === "returned" && !request.return_reason;

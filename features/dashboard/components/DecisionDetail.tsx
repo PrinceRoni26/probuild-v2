@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RequestPhotosButton } from "@/features/purchasing/components/RequestPhotosButton";
+import { StatusBadge } from "@/components/app/StatusBadge";
 import { cn } from "@/lib/utils";
 import { formatPeso } from "@/lib/money";
 import type { DecisionItem } from "@/features/dashboard/utils/decisions";
@@ -39,6 +41,13 @@ export function DecisionDetail({ item, framed = true }: { item: DecisionItem; fr
         <p className={cn("rounded-md px-3 py-2 text-sm", item.flag.tone === "danger" || item.flag.tone === "warning" ? "bg-warning-soft text-warning" : "bg-info-soft text-info")}>
           <strong>Why this needs you:</strong> {item.why}
         </p>
+        {item.site ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed px-3 py-2 text-sm">
+            <StatusBadge label="From site — no login" tone="neutral" />
+            <span>{item.site.name} · <a href={`tel:${item.site.phone}`} className="text-primary underline underline-offset-4">{item.site.phone}</a></span>
+            <RequestPhotosButton requestId={item.site.requestId} count={item.site.photoCount} />
+          </div>
+        ) : null}
       </header>
 
       {item.prices ? <div className="p-4"><PriceBars item={item} /></div> : null}

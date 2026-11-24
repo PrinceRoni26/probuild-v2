@@ -46,3 +46,23 @@ export function addDays(iso: string, days: number) {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+/** Request numbers sent from this phone, for the tracker's "Sent from this phone" filter. */
+const MINE_KEY = "probuild.siteRequestNos";
+
+export function readMine(): number[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(MINE_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.map(Number).filter(Number.isFinite) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addMine(requestNo: number) {
+  try {
+    window.localStorage.setItem(MINE_KEY, JSON.stringify([requestNo, ...readMine()].slice(0, 200)));
+  } catch {
+    // Storage blocked: the filter just stays empty.
+  }
+}

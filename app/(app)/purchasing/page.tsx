@@ -3,6 +3,7 @@ import { manilaToday } from "@/lib/dates";
 import { PageHeader } from "@/components/app/PageHeader";
 import { getPeople, personName } from "@/features/projects/server/getProjects";
 import { getPurchaseRequests } from "@/features/purchasing/server/getPurchaseQueues";
+import { requesterLabel } from "@/features/purchasing/utils/purchaseStatus";
 import { boardSummary, buildBoardItem, pipelineStats, sortBoard } from "@/features/purchasing/utils/purchaserBoard";
 import { MobileSummary, PipelineCards } from "@/features/purchasing/components/PurchaserSummary";
 import { PurchaserBoard } from "@/features/purchasing/components/PurchaserBoard";
@@ -22,7 +23,7 @@ export default async function PurchasingPage() {
         return buildBoardItem(request, {
           projectName: project?.name ?? "Project",
           projectStatus: project?.status ?? "active",
-          requestedByName: personName(people, request.requested_by),
+          requestedByName: requesterLabel(request, (id) => personName(people, id)),
           today,
         });
       }),

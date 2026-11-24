@@ -817,6 +817,44 @@ export type Database = {
           },
         ]
       }
+      purchase_request_photos: {
+        Row: {
+          created_at: string
+          file_name: string
+          id: string
+          mime_type: string
+          request_id: string
+          size_bytes: number
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          id?: string
+          mime_type: string
+          request_id: string
+          size_bytes: number
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          id?: string
+          mime_type?: string
+          request_id?: string
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_request_photos_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_requests: {
         Row: {
           above_estimate: boolean
@@ -839,7 +877,7 @@ export type Database = {
           purchaser_id: string
           quantity: number
           request_no: number
-          requested_by: string
+          requested_by: string | null
           return_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -847,6 +885,10 @@ export type Database = {
           unit: string
           updated_at: string
           version: number
+          source: string
+          requester_name: string | null
+          requester_phone: string | null
+          photo_count: number
         }
         Insert: {
           above_estimate?: boolean
@@ -869,7 +911,7 @@ export type Database = {
           purchaser_id: string
           quantity: number
           request_no?: number
-          requested_by: string
+          requested_by?: string | null
           return_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -877,6 +919,10 @@ export type Database = {
           unit: string
           updated_at?: string
           version?: number
+          source?: string
+          requester_name?: string | null
+          requester_phone?: string | null
+          photo_count?: number
         }
         Update: {
           above_estimate?: boolean
@@ -899,7 +945,7 @@ export type Database = {
           purchaser_id?: string
           quantity?: number
           request_no?: number
-          requested_by?: string
+          requested_by?: string | null
           return_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -907,6 +953,10 @@ export type Database = {
           unit?: string
           updated_at?: string
           version?: number
+          source?: string
+          requester_name?: string | null
+          requester_phone?: string | null
+          photo_count?: number
         }
         Relationships: [
           {
@@ -959,145 +1009,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      site_request_lines: {
-        Row: {
-          dismiss_reason: string | null
-          handled_at: string | null
-          handled_by: string | null
-          id: string
-          item_name: string
-          purchase_request_id: string | null
-          quantity: number
-          site_request_id: string
-          sort_order: number
-          status: Database["public"]["Enums"]["site_request_line_status"]
-          unit: string
-        }
-        Insert: {
-          dismiss_reason?: string | null
-          handled_at?: string | null
-          handled_by?: string | null
-          id?: string
-          item_name: string
-          purchase_request_id?: string | null
-          quantity: number
-          site_request_id: string
-          sort_order?: number
-          status?: Database["public"]["Enums"]["site_request_line_status"]
-          unit: string
-        }
-        Update: {
-          dismiss_reason?: string | null
-          handled_at?: string | null
-          handled_by?: string | null
-          id?: string
-          item_name?: string
-          purchase_request_id?: string | null
-          quantity?: number
-          site_request_id?: string
-          sort_order?: number
-          status?: Database["public"]["Enums"]["site_request_line_status"]
-          unit?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "site_request_lines_site_request_id_fkey"
-            columns: ["site_request_id"]
-            isOneToOne: false
-            referencedRelation: "site_requests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      site_request_photos: {
-        Row: {
-          created_at: string
-          file_name: string
-          id: string
-          mime_type: string
-          site_request_id: string
-          size_bytes: number
-          storage_path: string
-        }
-        Insert: {
-          created_at?: string
-          file_name: string
-          id?: string
-          mime_type: string
-          site_request_id: string
-          size_bytes: number
-          storage_path: string
-        }
-        Update: {
-          created_at?: string
-          file_name?: string
-          id?: string
-          mime_type?: string
-          site_request_id?: string
-          size_bytes?: number
-          storage_path?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "site_request_photos_site_request_id_fkey"
-            columns: ["site_request_id"]
-            isOneToOne: false
-            referencedRelation: "site_requests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      site_requests: {
-        Row: {
-          created_at: string
-          dismiss_reason: string | null
-          dismissed_at: string | null
-          dismissed_by: string | null
-          id: string
-          needed_by: string
-          notes: string | null
-          project_id: string
-          request_no: number
-          requester_name: string
-          requester_phone: string
-          status: Database["public"]["Enums"]["site_request_status"]
-          updated_at: string
-          version: number
-        }
-        Insert: {
-          created_at?: string
-          dismiss_reason?: string | null
-          dismissed_at?: string | null
-          dismissed_by?: string | null
-          id?: string
-          needed_by: string
-          notes?: string | null
-          project_id: string
-          request_no?: number
-          requester_name: string
-          requester_phone: string
-          status?: Database["public"]["Enums"]["site_request_status"]
-          updated_at?: string
-          version?: number
-        }
-        Update: {
-          created_at?: string
-          dismiss_reason?: string | null
-          dismissed_at?: string | null
-          dismissed_by?: string | null
-          id?: string
-          needed_by?: string
-          notes?: string | null
-          project_id?: string
-          request_no?: number
-          requester_name?: string
-          requester_phone?: string
-          status?: Database["public"]["Enums"]["site_request_status"]
-          updated_at?: string
-          version?: number
-        }
-        Relationships: []
       }
     }
     Views: {
@@ -1209,39 +1120,43 @@ export type Database = {
         Args: never
         Returns: { id: string; name: string }[]
       }
-      submit_site_request: {
+      public_site_snapshot: {
+        Args: { p_project_id: string }
+        Returns: Json
+      }
+      submit_site_purchase_request: {
         Args: {
-          p_lines: Json
+          p_above_reason: string
+          p_estimate_item_id: string
+          p_item_name: string
           p_name: string
           p_needed_by: string
           p_notes: string
           p_phone: string
           p_photos: Json
-          p_project_id: string
-        }
-        Returns: { engineer_name: string; request_no: number }[]
-      }
-      forward_site_request_line: {
-        Args: {
-          p_above_reason: string
-          p_estimate_item_id: string
-          p_item_name: string
-          p_line_id: string
-          p_needed_by: string
-          p_notes: string
           p_priority: Database["public"]["Enums"]["purchase_priority"]
-          p_purchaser_id: string
+          p_project_id: string
           p_quantity: number
           p_unit: string
         }
-        Returns: string
+        Returns: number
       }
-      dismiss_site_request_line: {
-        Args: { p_line_id: string; p_reason: string }
+      resubmit_site_purchase_request: {
+        Args: {
+          p_above_reason: string
+          p_id: string
+          p_name: string
+          p_needed_by: string
+          p_notes: string
+          p_phone: string
+          p_priority: Database["public"]["Enums"]["purchase_priority"]
+          p_quantity: number
+          p_version: number
+        }
         Returns: undefined
       }
-      dismiss_site_request: {
-        Args: { p_id: string; p_reason: string; p_version: number }
+      cancel_site_purchase_request: {
+        Args: { p_id: string; p_name: string; p_phone: string; p_reason: string; p_version: number }
         Returns: undefined
       }
       withdraw_estimate: {
@@ -1693,8 +1608,6 @@ export type Database = {
         | "returned"
         | "superseded"
         | "voided"
-      site_request_status: "new" | "done" | "dismissed"
-      site_request_line_status: "open" | "forwarded" | "dismissed"
       project_status:
         | "planning"
         | "active"

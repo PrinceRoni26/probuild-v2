@@ -1,13 +1,67 @@
-import type { Database } from "@/types/database";
+import type { BadgeTone } from "@/components/app/StatusBadge";
+import type { CostCategory, PurchaseOrderStatus, PurchasePriority, PurchaseRequestStatus } from "@/types/app";
 
-type Tables = Database["public"]["Tables"];
-export type SiteRequestRow = Tables["site_requests"]["Row"];
-export type SiteRequestLineRow = Tables["site_request_lines"]["Row"];
-export type SiteRequestPhotoRow = Tables["site_request_photos"]["Row"];
-
-export type SiteRequestWithLines = SiteRequestRow & {
-  lines: SiteRequestLineRow[];
-  photos: Pick<SiteRequestPhotoRow, "id" | "file_name">[];
+/** Shape returned by the public_site_snapshot RPC: quantities and stages only, no prices. */
+export type SnapshotLine = { id: string; description: string; unit: string; quantity: number; category: CostCategory };
+export type SnapshotBoq = { item_no: string; scope: string; lines: SnapshotLine[] };
+export type SnapshotOrder = {
+  id: string; status: PurchaseOrderStatus; quantity: number; created_at: string;
+  ceo_approved_at: string | null; paid_at: string | null;
+  deliveries: { quantity: number; delivery_date: string }[];
 };
+export type SnapshotRequest = {
+  id: string; version: number; request_no: number; estimate_item_id: string | null;
+  item_name: string; unit: string; quantity: number; needed_by: string; priority: PurchasePriority; notes: string | null;
+  status: PurchaseRequestStatus; source: "engineer" | "site"; above_estimate: boolean; above_estimate_reason: string | null;
+  requested_by_name: string | null; created_at: string; reviewed_at: string | null;
+  return_reason: string | null; cancel_reason: string | null; close_reason: string | null;
+  orders: SnapshotOrder[];
+};
+export type SiteSnapshot = { project: { id: string; name: string }; boq: SnapshotBoq[]; requests: SnapshotRequest[] };
 
 export type PublicProject = { id: string; name: string };
+
+export type OpenRequestNote = { requestNo: number; by: string; quantity: number; unit: string; date: string; stage: string };
+
+export type PublicPlanLine = {
+  key: string;
+  group: string;
+  name: string;
+  unit: string;
+  planned: number | null;
+  requested: number;
+  received: number;
+  left: number | null;
+  status: { label: string; tone: BadgeTone };
+  /** Estimate line id; null for items outside the estimate. */
+  lineId: string | null;
+  open: OpenRequestNote[];
+};
+
+export const STAGES = ["With CEO", "Approved", "Ordered", "Paid", "Delivered"] as const;
+
+export type TrackerItem = {
+  id: string;
+  version: number;
+  requestNo: number;
+  itemName: string;
+  unit: string;
+  quantity: number;
+  neededBy: string;
+  priority: PurchasePriority;
+  notes: string | null;
+  source: "engineer" | "site";
+  by: string;
+  createdAt: string;
+  /** Index into STAGES reached so far. */
+  step: number;
+  state: "active" | "returned" | "cancelled" | "closed" | "done";
+  label: string;
+  tone: BadgeTone;
+  delivered: number;
+  lastDelivery: string | null;
+  reason: string | null;
+  aboveReason: string | null;
+  canEdit: boolean;
+  canCancel: boolean;
+};

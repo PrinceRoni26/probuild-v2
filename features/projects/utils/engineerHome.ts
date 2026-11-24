@@ -5,13 +5,12 @@ import { requestCostBuckets } from "@/features/costs/utils/costSummary";
 import { outstandingOnOrder, requestQuantities } from "@/features/purchasing/utils/purchaseStatus";
 import type { ProjectListItem } from "@/features/projects/server/getProjects";
 import type { EstimateStatus, OrderWithDeliveries, RequestWithOrders } from "@/types/app";
-import type { SiteRequestWithLines } from "@/features/site-requests/types";
 
 /** The engineer's landing page: site work first (deliveries, returned requests, updates), then what others are doing. */
 
 export type Move =
   | { kind: "delivery"; key: string; title: string; sub: string; late: string | null; order: OrderWithDeliveries; request: RequestWithOrders; projectName: string }
-  | { kind: "link"; icon: "returned" | "progress" | "site"; key: string; title: string; sub: string; late: string | null; href: string; label: string };
+  | { kind: "link"; icon: "returned" | "progress"; key: string; title: string; sub: string; late: string | null; href: string; label: string };
 
 export type WaitingItem = { key: string; title: string; status: { label: string; tone: BadgeTone }; sub: string };
 
@@ -43,27 +42,14 @@ export function buildEngineerHome(input: {
   baselines: Map<string, Cents>;
   openEstimates: OpenEstimate[];
   lastUpdate: Map<string, { date: string; percent: number }>;
-  siteRequests?: SiteRequestWithLines[];
 }) {
-  const { userId, today, now, projects, requests, baselines, openEstimates, lastUpdate, siteRequests = [] } = input;
+  const { userId, today, now, projects, requests, baselines, openEstimates, lastUpdate } = input;
   const site = projects.filter((p) => p.site_engineer_id === userId && ["active", "on_hold"].includes(p.status));
   const siteIds = new Set(site.map((p) => p.id));
   const name = (id: string) => projects.find((p) => p.id === id)?.name ?? "Project";
   const mine = requests.filter((r) => siteIds.has(r.project_id));
   const moves: Move[] = [];
   const waiting: WaitingItem[] = [];
-
-  for (const site of siteRequests) {
-    const open = site.lines.filter((line) => line.status === "open");
-    if (open.length === 0) continue;
-    const late = days(site.needed_by, today);
-    moves.push({
-      kind: "link", icon: "site", key: `s-${site.id}`, href: `/projects/${site.project_id}?tab=purchases`, label: "Check request",
-      title: `Site request from ${site.requester_name} · ${plural(open.length, "item")}`,
-      sub: `${name(site.project_id)} · #${site.request_no} · needed ${formatDate(site.needed_by)} · ${open.map((line) => line.item_name).slice(0, 3).join(", ")}${open.length > 3 ? "…" : ""}`,
-      late: late > 0 ? `needed ${plural(late, "day")} ago` : null,
-    });
-  }
 
   for (const request of mine) {
     for (const order of request.orders.filter((o) => o.status === "paid" && outstandingOnOrder(o) > 0)) {
@@ -78,14 +64,14 @@ export function buildEngineerHome(input: {
     if (request.status === "returned") {
       moves.push({
         kind: "link", icon: "returned", key: `r-${request.id}`, href: `/projects/${request.project_id}?tab=purchases`, label: "Revise request",
-        title: `${request.return_reason ? "Fix returned" : "Finish withdrawn"} request · ${request.item_name} (#${request.request_no})`,
+        title: `${request.return_reason ? "Fix returned" : "Finish withdrawn"} request · ${request.item_name} (#${request.request_no})${request.source === "site" ? ` · from ${request.requester_name}` : ""}`,
         sub: request.return_reason ? `${name(request.project_id)} · CEO: “${request.return_reason}”` : `${name(request.project_id)} · You withdrew it — edit and resend, or cancel it`, late: null,
       });
     }
     const status = (label: string, tone: BadgeTone = "muted") => ({ label, tone });
     if (request.status === "submitted") {
       waiting.push({ key: `w-${request.id}`, title: `${request.item_name} · #${request.request_no}`, status: status("With CEO"),
-        sub: `Request sent ${ago(request.updated_at, now)}${request.above_estimate ? " · above estimate" : ""}` });
+        sub: `${request.source === "site" ? `Sent by ${request.requester_name} (site) ` : "Request sent "}${ago(request.updated_at, now)}${request.above_estimate ? " · above estimate" : ""}` });
     }
     for (const order of request.orders) {
       if (order.status === "price_pending") waiting.push({ key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Price with CEO"), sub: `Needed ${formatDate(request.needed_by)}` });

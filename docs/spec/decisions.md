@@ -250,6 +250,32 @@ Why: Foremen and engineers on site want to request materials quickly without log
 Affects: `supabase/migrations/20261124000002_site_requests.sql`, `actions/siteRequests.ts`,
 `features/site-requests/`, `app/request/`, login page, Purchases tab, engineer home, nav badges.
 
+### D-035 — Foreman requests go straight to the CEO; public material plan and tracker
+Decided by: owner (flow, access, layout), Claude (details). Supersedes D-034's site-engineer intake.
+Decision:
+- Login page has two buttons: **Request materials** and **Track status** → public `/request`
+  (open to anyone with the link, no code; owner's choice).
+- Pick the project (active projects) → tabs **Material plan** and **Status tracker**.
+- Material plan: same lines as the engineer's plan, **quantities only** (planned, requested,
+  received, left, stage). No prices, suppliers, quotes or receipts. Tap **Request** on a line,
+  or "Something not on the plan". Sheet: quantity, needed by (quick dates), urgency, notes,
+  up to 3 photos, name + phone (remembered on the phone). Over the plan needs a reason.
+  If the line already has an open request, a warning names it; sending is still allowed.
+- Each item becomes a normal purchase request (`source = 'site'`, requester name/phone,
+  no `requested_by`), status `submitted` → CEO queue, badged "from site — no login".
+  Purchaser = the company's active purchaser (oldest active if several).
+- The site engineer sees it in "Waiting on others" (FYI) and can still revise/cancel.
+- Status tracker: every request of the project (engineer and foremen) with who, when,
+  a With CEO → Approved → Ordered → Paid → Delivered timeline, delivered so far, and CEO
+  return/cancel reasons. Filters: All, Sent from this phone, Needs fixing, In progress, Done.
+- Anyone on the page may **edit & resend** a returned site request or **cancel** a site request
+  before CEO approval (owner's choice). Each change records the name/phone given, in the audit log.
+- Spam limits: hidden bot trap; 15 sends per phone per hour; 60 site sends per 10 minutes overall.
+- Anon may execute only: `public_request_projects`, `public_site_snapshot`,
+  `submit_site_purchase_request`, `resubmit_site_purchase_request`, `cancel_site_purchase_request`.
+Affects: `supabase/migrations/20261124000003_site_requests_direct.sql`, `actions/siteRequests.ts`,
+`features/site-requests/`, `app/request/`, login page, CEO decision panel, request cards, purchaser board.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

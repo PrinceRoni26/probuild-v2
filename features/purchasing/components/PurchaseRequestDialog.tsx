@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { createPurchaseRequestAction, resubmitPurchaseRequestAction } from "@/actions/purchasing";
-import { forwardSiteLineAction } from "@/actions/siteRequests";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -20,11 +19,8 @@ import type { PersonOption, PurchasePriority, PurchaseRequestRow } from "@/types
 
 export type { PlannedLineOption };
 
-/** Prefill for "Request more" or a no-login site line being sent on (siteLineId). */
-export type RequestPreset = {
-  estimateItemId: string | null; itemName: string; unit: string;
-  quantity?: string; neededBy?: string; notes?: string; siteLineId?: string;
-};
+/** Prefill for "Request more". */
+export type RequestPreset = { estimateItemId: string | null; itemName: string; unit: string; quantity?: string; neededBy?: string; notes?: string };
 
 export type RequestDialogMode =
   | { kind: "create"; projectId: string; projectName?: string; plannedLines: PlannedLineOption[]; preset?: RequestPreset }
@@ -45,7 +41,7 @@ export function PurchaseRequestDialog({
 }) {
   const existing = mode.kind === "resubmit" ? mode.request : null;
   const preset = mode.kind === "create" ? mode.preset : undefined;
-  const pickLine = mode.kind === "create" && (!preset || Boolean(preset.siteLineId));
+  const pickLine = mode.kind === "create" && !preset;
   const initialLine = existing?.estimate_item_id ?? preset?.estimateItemId ?? (pickLine ? mode.plannedLines[0]?.id ?? "" : "");
   const [planned, setPlanned] = useState(existing ? Boolean(existing.estimate_item_id) : preset ? Boolean(preset.estimateItemId) : mode.plannedLines.length > 0);
   const [lineId, setLineId] = useState<string>(initialLine);
@@ -72,11 +68,7 @@ export function PurchaseRequestDialog({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const ok =
-      preset?.siteLineId
-        ? await run(() => forwardSiteLineAction({ ...fields, lineId: preset.siteLineId!, estimateItemId: line ? line.id : null }), {
-            success: "Site item sent to the CEO for approval.",
-          })
-        : mode.kind === "create"
+      mode.kind === "create"
         ? await run(() => createPurchaseRequestAction({ ...fields, projectId: mode.projectId, estimateItemId: line ? line.id : null }), {
             success: "Request sent to the CEO for approval.",
           })
@@ -91,7 +83,7 @@ export function PurchaseRequestDialog({
       <DialogContent className="max-h-[94dvh] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
         <DialogHeader className="border-b p-5">
           <DialogTitle className="font-heading text-xl text-brand-deep">
-            {existing ? `Revise request #${existing.request_no}` : preset?.siteLineId ? "Send site item to the CEO" : preset ? "Request more" : "New purchase request"}
+            {existing ? `Revise request #${existing.request_no}` : preset ? "Request more" : "New purchase request"}
           </DialogTitle>
           <DialogDescription>
             {mode.kind === "create" && mode.projectName ? `${mode.projectName} · ` : ""}The CEO approves it once, then the purchaser buys it.
@@ -100,9 +92,6 @@ export function PurchaseRequestDialog({
         <form onSubmit={submit} className="grid">
           <div className="grid gap-4 p-5">
             {existing?.return_reason ? <Notice tone="danger">CEO: {existing.return_reason}</Notice> : null}
-            {preset?.siteLineId ? (
-              <Notice>From site: {preset.quantity} {preset.unit} of “{preset.itemName}”. Match it to an estimate line if it is planned.</Notice>
-            ) : null}
             {pickLine ? (
               <fieldset className="grid gap-2">
                 <legend className="mb-2 text-sm font-medium">What is it for?</legend>

@@ -1,7 +1,7 @@
 import type { BadgeTone } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatPeso, formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
-import { PRIORITY_LABELS, lastApprovedPrice } from "@/features/purchasing/utils/purchaseStatus";
+import { PRIORITY_LABELS, lastApprovedPrice, requesterLabel } from "@/features/purchasing/utils/purchaseStatus";
 import type { EstimateItemRow, EstimateRow, OrderWithDeliveries, ProjectRow, RequestWithOrders } from "@/types/app";
 
 /** One thing waiting for the CEO: an order price, a purchase request, or an estimate. Built on the server. */
@@ -33,6 +33,8 @@ export type DecisionItem = {
   prices: PriceBar[] | null;
   priceDelta: string | null;
   budget: BudgetImpact | null;
+  /** Foreman request sent without login: who to call, and photos to view. */
+  site?: { name: string; phone: string; requestId: string; photoCount: number };
   /** Approve/return target. Null for estimates (reviewed on the project page). */
   target: { id: string; version: number } | null;
   openHref: string;
@@ -149,10 +151,13 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
   return {
     key: `request-${request.id}`,
     kind: "request",
-    kindLabel: "Purchase request",
+    kindLabel: request.source === "site" ? "Purchase request · from site" : "Purchase request",
     ...ctxBase,
     title: `${request.item_name} — ${formatQuantity(request.quantity)} ${request.unit}`,
-    meta: `${ctxBase.projectName} · #${request.request_no} · ${ctx.personName(request.requested_by)}`,
+    meta: `${ctxBase.projectName} · #${request.request_no} · ${requesterLabel(request, ctx.personName)}`,
+    site: request.source === "site"
+      ? { name: request.requester_name ?? "Site", phone: request.requester_phone ?? "", requestId: request.id, photoCount: request.photo_count }
+      : undefined,
     amountCents: amount,
     approx: true,
     flag,
