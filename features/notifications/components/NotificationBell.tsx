@@ -15,6 +15,7 @@ import { playChime, unlockAudio, vibrate } from "@/features/notifications/utils/
 import { showToast, type FeedItem } from "@/features/notifications/utils/format";
 import { NotificationItems } from "@/features/notifications/components/NotificationItems";
 import { AlertSettings } from "@/features/notifications/components/AlertSettings";
+import { LiveStatus } from "@/features/notifications/components/LiveStatus";
 
 type Row = { id: string; title: string; body: string | null; tone: string; href: string | null; created_at: string; read_at: string | null };
 const COLUMNS = "id, title, body, tone, href, created_at, read_at";
@@ -35,12 +36,14 @@ export function NotificationBell({ userId }: { userId: string }) {
   }, [userId]);
 
   const fetchSince = useCallback(async (since: string) => {
-    const { data } = await getBrowserClient().from("notifications").select(COLUMNS).gt("created_at", since).order("created_at");
-    return (data ?? []) as Row[];
+    const { data } = await getBrowserClient().from("notifications").select(COLUMNS).gt("created_at", since)
+      .order("created_at", { ascending: false }).limit(50);
+    return ((data ?? []) as Row[]).reverse();
   }, []);
 
-  useLiveFeed<Row>({
+  const status = useLiveFeed<Row>({
     channel: `notifications:${userId}`,
+    needsSession: true,
     table: "notifications",
     filter: `recipient_user=eq.${userId}`,
     fetchSince,
@@ -83,7 +86,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         ) : null}
       </button>
       {open ? (
-        <ResponsiveSheet title="Notifications" description={unread ? `${unread} unread` : "You're all caught up."} onClose={() => setOpen(false)}
+        <ResponsiveSheet title="Notifications" description={<span className="flex flex-wrap items-center gap-x-3">{unread ? `${unread} unread` : "You're all caught up."} <LiveStatus status={status} /></span>} onClose={() => setOpen(false)}
           footer={<AlertSettings />}>
           {unread ? (
             <div className="mb-3 flex justify-end">

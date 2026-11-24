@@ -10,6 +10,7 @@ import { playChime, unlockAudio, vibrate } from "@/features/notifications/utils/
 import { showToast, type FeedItem } from "@/features/notifications/utils/format";
 import { NotificationItems } from "@/features/notifications/components/NotificationItems";
 import { AlertSettings } from "@/features/notifications/components/AlertSettings";
+import { LiveStatus } from "@/features/notifications/components/LiveStatus";
 
 type Event = { id: string; request_no: number; title: string; body: string | null; tone: string; created_at: string };
 const COLUMNS = "id, request_no, title, body, tone, created_at";
@@ -47,11 +48,11 @@ export function SiteNotifications({ projectId, mine, phone }: { projectId: strin
 
   const fetchSince = useCallback(async (since: string) => {
     const { data } = await getBrowserClient().from("public_site_events").select(COLUMNS)
-      .eq("project_id", projectId).gt("created_at", since).order("created_at");
-    return (data ?? []) as Event[];
+      .eq("project_id", projectId).gt("created_at", since).order("created_at", { ascending: false }).limit(50);
+    return ((data ?? []) as Event[]).reverse();
   }, [projectId]);
 
-  useLiveFeed<Event>({
+  const status = useLiveFeed<Event>({
     channel: `site-events:${projectId}`,
     table: "public_site_events",
     filter: `project_id=eq.${projectId}`,
@@ -95,7 +96,7 @@ export function SiteNotifications({ projectId, mine, phone }: { projectId: strin
         ) : null}
       </button>
       {open ? (
-        <ResponsiveSheet title="Updates on your requests" description="Only requests sent from this phone." onClose={close}
+        <ResponsiveSheet title="Updates on your requests" description={<span className="flex flex-wrap items-center gap-x-3">Only requests sent from this phone. <LiveStatus status={status} /></span>} onClose={close}
           footer={<AlertSettings phone={phone} />}>
           <NotificationItems items={items} onOpen={close} />
         </ResponsiveSheet>

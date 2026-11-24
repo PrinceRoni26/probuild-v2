@@ -329,6 +329,15 @@ Decided by: owner (hybrid delivery, recipients, bell, sound, push, vibrate), Cla
   `claim_pending_pushes` and `delete_push_subscription`. CLAUDE.md currently allows the
   service role only for storage and scripts; update CLAUDE.md if you approve this exception.
 
+### D-039 — Live updates hardened for iPhone (refines D-038)
+Decided by: Claude, after owner report (CEO on iPhone Chrome, deployed site, not live)
+- Realtime joins with the signed-in token set explicitly; the token is updated on refresh.
+- A light check every 30 s even while live (iOS can drop the socket without telling the
+  page), every 15 s when the socket is refused or dropped.
+- Catch-up and rejoin on visibilitychange, pageshow, focus and online (how iOS resumes pages).
+- "Since" follows the newest row from the server, not the device clock.
+- The bell shows Live / Checking every 15 s / Offline so the state is visible on any device.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.
