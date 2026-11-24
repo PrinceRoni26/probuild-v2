@@ -72,7 +72,7 @@ export function EstimateFilesPanel({
         {file.mime_type.includes("spreadsheet") ? <Button size="sm" variant="outline" onClick={() => setPreviewId(file.id)}>View</Button> : null}
         <Button size="sm" variant="ghost" onClick={() => download(file)}>Download</Button>
         {canEdit ? (
-          <Button size="sm" variant="ghost" disabled={pending}
+          <Button size="sm" variant="ghost" loading={pending}
             onClick={() => window.confirm(`Remove ${file.file_name}?`) && run(() => removeEstimateFileAction(file.id), { success: "File removed." })}>
             Remove
           </Button>
@@ -96,7 +96,7 @@ export function EstimateFilesPanel({
         {canEdit && estimateId ? (
           <div className="flex flex-wrap items-center gap-2">
             <Input ref={workbookInput} type="file" accept=".xlsx" className="max-w-xs" aria-label="Excel estimate file" />
-            <Button size="sm" disabled={pending} onClick={() => upload("workbook", workbookInput.current)}>
+            <Button size="sm" loading={pending} onClick={() => upload("workbook", workbookInput.current)}>
               {workbook ? "Replace" : "Upload"}
             </Button>
           </div>
@@ -109,7 +109,7 @@ export function EstimateFilesPanel({
         {canEdit && estimateId ? (
           <div className="flex flex-wrap items-center gap-2">
             <Input ref={quoteInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.xlsx" className="max-w-xs" aria-label="Subcontractor quote file" />
-            <Button size="sm" variant="outline" disabled={pending} onClick={() => upload("subcontract_quote", quoteInput.current)}>Attach quote</Button>
+            <Button size="sm" variant="outline" loading={pending} onClick={() => upload("subcontract_quote", quoteInput.current)}>Attach quote</Button>
           </div>
         ) : null}
       </div>

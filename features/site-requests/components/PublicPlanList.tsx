@@ -1,103 +1,118 @@
 "use client";
 
-import { useState } from "react";
-import { Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatQuantity } from "@/lib/money";
-import { cn } from "@/lib/utils";
-import type { PublicPlanLine } from "@/features/site-requests/types";
+import type { PublicPlanLine, Suggestion } from "@/features/site-requests/types";
 
-type Filter = "all" | "left" | "moving";
+export type Pick = { type: "plan"; line: PublicPlanLine } | { type: "other"; name: string; unit: string };
 
-function PlanBar({ line }: { line: PublicPlanLine }) {
-  const total = Math.max(line.planned ?? 0, line.requested, line.received, 1);
-  return (
-    <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-      <span className="bg-brand-deep" style={{ width: `${(line.received / total) * 100}%` }} />
-      <span className="bg-chart-2" style={{ width: `${(Math.max(0, line.requested - line.received) / total) * 100}%` }} />
-    </div>
-  );
+const norm = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const matches = (text: string, words: string[]) => { const t = norm(text); return words.every((word) => t.includes(word)); };
+
+function leftText(line: PublicPlanLine) {
+  if (line.left === null) return "Not on the plan";
+  if (line.left <= 0) return line.received > 0 ? `All ${formatQuantity(line.planned ?? 0)} ${line.unit} requested` : "Fully requested";
+  return `${formatQuantity(line.left)} ${line.unit} left`;
 }
 
-/** Quantities only: planned, requested, received, left. No prices (D-035). */
-export function PublicPlanList({ lines, onRequest }: { lines: PublicPlanLine[]; onRequest: (line: PublicPlanLine | null) => void }) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const visible = lines.filter((line) =>
-    filter === "left" ? line.left !== null && line.left > 0 : filter === "moving" ? line.open.length > 0 : true);
-  const groups = [...new Set(visible.map((line) => line.group))];
-  const tabs: { key: Filter; label: string }[] = [
-    { key: "all", label: "All" },
-    { key: "left", label: "Left to request" },
-    { key: "moving", label: "In progress" },
-  ];
+const rowClass = "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset";
+
+/** Search the plan first, then other known materials; anything else can be added as new. */
+export function PublicPlanList({ lines, suggestions, onPick }: { lines: PublicPlanLine[]; suggestions: Suggestion[]; onPick: (pick: Pick) => void }) {
+  const [query, setQuery] = useState("");
+  const words = norm(query).split(" ").filter(Boolean);
+  const searching = words.length > 0;
+
+  const planHits = searching ? lines.filter((line) => matches(line.name, words)) : lines;
+  const otherHits = useMemo(() => {
+    if (!searching) return [];
+    const onPlan = new Set(lines.map((line) => norm(line.name)));
+    return suggestions.filter((s) => !onPlan.has(norm(s.name)) && matches(s.name, words)).slice(0, 8);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, lines, suggestions]);
+  const exact = [...planHits.map((l) => l.name), ...otherHits.map((s) => s.name)].some((name) => norm(name) === norm(query));
 
   return (
-    <section aria-labelledby="public-plan-heading" className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="public-plan-heading" className="font-heading text-lg font-semibold text-brand-deep">Material plan</h2>
-        <div role="group" aria-label="Show" className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1">
-          {tabs.map((tab) => (
-            <button key={tab.key} type="button" aria-pressed={filter === tab.key} onClick={() => setFilter(tab.key)}
-              className={cn("min-h-9 shrink-0 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                filter === tab.key ? "bg-card text-foreground shadow-xs" : "text-muted-foreground")}>
-              {tab.label}
+    <section aria-label="Materials" className="grid gap-3">
+      <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 pt-1 pb-2 backdrop-blur supports-backdrop-filter:bg-background/80">
+        <label htmlFor="material-search" className="sr-only">Search materials</label>
+        <div className="relative">
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground" />
+          <input id="material-search" type="search" inputMode="search" autoComplete="off" enterKeyHint="search"
+            placeholder="Search materials, e.g. cement" value={query} onChange={(event) => setQuery(event.target.value)}
+            className="h-12 w-full rounded-xl border border-input bg-card pr-11 pl-11 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden" />
+          {query ? (
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search"
+              className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <X className="size-4" />
             </button>
-          ))}
+          ) : null}
         </div>
       </div>
 
-      <Button variant="outline" className="h-11 border-dashed" onClick={() => onRequest(null)}>
-        <Plus aria-hidden /> Something not on the plan
-      </Button>
+      <button type="button" onClick={() => onPick({ type: "other", name: "", unit: "" })}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-input bg-card text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+        <Plus aria-hidden className="size-4" /> Something not on the plan
+      </button>
 
-      {lines.length === 0 ? (
-        <EmptyState title="No material plan yet.">You can still request items that are not on the plan.</EmptyState>
-      ) : visible.length === 0 ? (
-        <p className="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">Nothing here.</p>
-      ) : (
-        groups.map((group) => (
-          <div key={group} className="overflow-hidden rounded-xl border bg-card shadow-xs">
-            <h3 className="bg-brand-soft px-4 py-2 text-sm font-semibold text-secondary-foreground">{group}</h3>
-            <ul className="divide-y">
-              {visible.filter((line) => line.group === group).map((line) => (
-                <li key={line.key} className="grid gap-2 px-4 py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-semibold">{line.name}</p>
-                      <div className="mt-1"><StatusBadge {...line.status} /></div>
-                    </div>
-                    {line.lineId ? (
-                      <Button size="lg" className="h-11 shrink-0" onClick={() => onRequest(line)} aria-label={`Request ${line.name}`}>
-                        Request
-                      </Button>
-                    ) : null}
+      <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+        <h2 className="border-b bg-muted/50 px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {searching ? `On the plan (${planHits.length})` : `Materials on the plan (${lines.length})`}
+        </h2>
+        {planHits.length === 0 ? (
+          <p className="px-4 py-5 text-sm text-muted-foreground">{searching ? "Not on this site's plan." : "No material plan yet."}</p>
+        ) : (
+          <ul className="divide-y">
+            {planHits.map((line) => (
+              <li key={line.key} className="flex items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{line.name}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <StatusBadge label={line.tag.label} tone={line.tag.tone} />
+                    <span className="text-xs text-muted-foreground tabular-nums">{leftText(line)}</span>
                   </div>
-                  <PlanBar line={line} />
-                  <p className="text-sm text-muted-foreground tabular-nums">
-                    <strong className="text-foreground">{formatQuantity(line.received)}</strong> received ·{" "}
-                    {formatQuantity(line.requested)} requested
-                    {line.planned !== null ? <> · of {formatQuantity(line.planned)} {line.unit}</> : <> {line.unit}</>}
-                    {line.left !== null ? (
-                      line.left >= 0
-                        ? <> · <strong className="text-foreground">{formatQuantity(line.left)} left</strong></>
-                        : <strong className="text-danger"> · {formatQuantity(-line.left)} above plan</strong>
-                    ) : null}
-                  </p>
-                  {line.open.length ? (
-                    <ul className="grid gap-1 text-xs text-muted-foreground">
-                      {line.open.slice(0, 3).map((note) => (
-                        <li key={note.requestNo}>#{note.requestNo} · {note.by} · {formatQuantity(note.quantity)} {note.unit} · {note.date} · {note.stage}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      )}
+                </div>
+                <Button size="lg" className="h-11 shrink-0 px-5" onClick={() => onPick({ type: "plan", line })} aria-label={`Request ${line.name}`}>
+                  Request
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {searching ? (
+        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+          {otherHits.length ? (
+            <>
+              <h2 className="border-b bg-muted/50 px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Other materials</h2>
+              <ul className="divide-y">
+                {otherHits.map((s) => (
+                  <li key={`${s.name}|${s.unit}`} className="flex items-center gap-3 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">{s.name}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">per {s.unit} · not on the plan</p>
+                    </div>
+                    <Button size="lg" className="h-11 shrink-0 px-5" onClick={() => onPick({ type: "other", name: s.name, unit: s.unit })} aria-label={`Request ${s.name}`}>
+                      Request
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {!exact ? (
+            <button type="button" className={`${rowClass} ${otherHits.length ? "border-t" : ""} text-primary`}
+              onClick={() => onPick({ type: "other", name: query.trim().slice(0, 200), unit: "" })}>
+              <Plus aria-hidden className="size-5 shrink-0" />
+              <span className="min-w-0 flex-1 font-medium">Add “{query.trim()}” as a new item</span>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

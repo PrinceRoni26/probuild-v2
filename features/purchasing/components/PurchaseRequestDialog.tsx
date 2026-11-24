@@ -80,8 +80,8 @@ export function PurchaseRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[94dvh] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
-        <DialogHeader className="border-b p-5">
+      <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-2xl">
+        <DialogHeader className="shrink-0 border-b p-5 pr-12">
           <DialogTitle className="font-heading text-xl text-brand-deep">
             {existing ? `Revise request #${existing.request_no}` : preset ? "Request more" : "New purchase request"}
           </DialogTitle>
@@ -89,8 +89,8 @@ export function PurchaseRequestDialog({
             {mode.kind === "create" && mode.projectName ? `${mode.projectName} · ` : ""}The CEO approves it once, then the purchaser buys it.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="grid">
-          <div className="grid gap-4 p-5">
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+          <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain p-5">
             {existing?.return_reason ? <Notice tone="danger">CEO: {existing.return_reason}</Notice> : null}
             {pickLine ? (
               <fieldset className="grid gap-2">
@@ -185,7 +185,7 @@ export function PurchaseRequestDialog({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-4">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <p className="text-sm text-muted-foreground">
               {estimated !== null ? <>Estimated cost <strong className="text-foreground">≈ {formatPeso(estimated)}</strong> ({quantity} × {formatPeso(toCents(line!.unitCost!))})</> : "Cost is set when the purchaser gets a price."}
             </p>

@@ -63,7 +63,7 @@ export function EstimateEditor({
           {overCeiling ? <p className="text-xs text-danger">Above the budget ceiling of {formatPeso(ceilingCents)}.</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {estimate ? <Button variant="ghost" onClick={editor.discard} disabled={editor.pending}>Discard draft</Button> : null}
+          {estimate ? <Button variant="ghost" onClick={editor.discard} loading={editor.pending}>Discard draft</Button> : null}
           <Button variant="outline" onClick={editor.save} loading={editor.pending}>{editor.pending ? "Saving…" : "Save draft"}</Button>
           <Button onClick={editor.submit} loading={editor.pending} disabled={Boolean(submitBlocker)} title={submitBlocker ?? undefined}>
             Submit to CEO

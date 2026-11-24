@@ -23,3 +23,14 @@ export async function getPublicSnapshot(projectId: string): Promise<SiteSnapshot
   }
   return (data as unknown as SiteSnapshot | null) ?? null;
 }
+
+/** Public page: material names/units for search suggestions (no prices). */
+export async function getPublicSuggestions(): Promise<{ name: string; unit: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("public_material_suggestions");
+  if (error) {
+    console.error("public_material_suggestions failed", error);
+    return [];
+  }
+  return data ?? [];
+}

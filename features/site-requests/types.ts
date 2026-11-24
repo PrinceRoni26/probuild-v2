@@ -21,22 +21,28 @@ export type SiteSnapshot = { project: { id: string; name: string }; boq: Snapsho
 
 export type PublicProject = { id: string; name: string };
 
-export type OpenRequestNote = { requestNo: number; by: string; quantity: number; unit: string; date: string; stage: string };
+/** Five plain statuses for foremen, each with its own color and label (never color alone). */
+export type TagKey = "fix" | "waiting" | "buying" | "done" | "stopped" | "todo";
+export type Tag = { key: TagKey; label: string; tone: BadgeTone };
+
+export type OpenRequestNote = { requestNo: number; by: string; quantity: number; unit: string; tag: Tag };
 
 export type PublicPlanLine = {
   key: string;
-  group: string;
   name: string;
   unit: string;
   planned: number | null;
   requested: number;
   received: number;
+  /** Still left on the plan; null for items outside the estimate. */
   left: number | null;
-  status: { label: string; tone: BadgeTone };
+  tag: Tag;
   /** Estimate line id; null for items outside the estimate. */
   lineId: string | null;
   open: OpenRequestNote[];
 };
+
+export type Suggestion = { name: string; unit: string };
 
 export const STAGES = ["With CEO", "Approved", "Ordered", "Paid", "Delivered"] as const;
 

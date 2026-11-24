@@ -1120,6 +1120,10 @@ export type Database = {
         Args: never
         Returns: { id: string; name: string }[]
       }
+      public_material_suggestions: {
+        Args: never
+        Returns: { name: string; unit: string }[]
+      }
       public_site_snapshot: {
         Args: { p_project_id: string }
         Returns: Json

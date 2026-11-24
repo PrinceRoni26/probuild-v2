@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { manilaToday } from "@/lib/dates";
-import { getPublicProjects, getPublicSnapshot } from "@/features/site-requests/server/getPublicSite";
+import { getPublicProjects, getPublicSnapshot, getPublicSuggestions } from "@/features/site-requests/server/getPublicSite";
 import { buildPublicPlan, buildTracker } from "@/features/site-requests/utils/publicSite";
 import { PublicSiteShell } from "@/features/site-requests/components/PublicSiteShell";
 
@@ -14,9 +14,10 @@ const UUID = /^[0-9a-f-]{36}$/i;
 export default async function SiteRequestPage({ searchParams }: { searchParams: Promise<{ project?: string; tab?: string }> }) {
   const { project, tab } = await searchParams;
   const today = manilaToday();
-  const [projects, snapshot] = await Promise.all([
+  const [projects, snapshot, suggestions] = await Promise.all([
     getPublicProjects(),
     project && UUID.test(project) ? getPublicSnapshot(project) : Promise.resolve(null),
+    getPublicSuggestions(),
   ]);
 
   return (
@@ -37,7 +38,8 @@ export default async function SiteRequestPage({ searchParams }: { searchParams: 
           key={snapshot?.project.id ?? "none"}
           projects={projects}
           projectId={snapshot?.project.id ?? null}
-          tab={tab === "status" ? "status" : "plan"}
+          initialTab={tab === "status" ? "status" : "plan"}
+          suggestions={suggestions}
           plan={snapshot ? buildPublicPlan(snapshot, today) : []}
           tracker={snapshot ? buildTracker(snapshot) : []}
           today={today}

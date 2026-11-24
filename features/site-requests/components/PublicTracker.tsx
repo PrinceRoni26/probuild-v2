@@ -6,26 +6,25 @@ import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cancelSiteRequestAction } from "@/actions/siteRequests";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/app/FormField";
 import { Notice } from "@/components/app/PageHeader";
+import { ResponsiveSheet } from "@/components/app/ResponsiveSheet";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatQuantity } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { PRIORITY_LABELS } from "@/features/purchasing/utils/purchaseStatus";
 import { StageTimeline } from "@/features/site-requests/components/StageTimeline";
-import { SenderFields, type Sender } from "@/features/site-requests/components/SenderFields";
+import { senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { TrackerItem } from "@/features/site-requests/types";
 
 type Filter = "all" | "mine" | "fix" | "open" | "done";
 
 export function PublicTracker({
-  items, mine, sender, onSenderChange, onEdit,
+  items, mine, sender, onNeedSender, onEdit,
 }: {
-  items: TrackerItem[]; mine: number[]; sender: Sender;
-  onSenderChange: (sender: Sender) => void; onEdit: (item: TrackerItem) => void;
+  items: TrackerItem[]; mine: number[]; sender: Sender; onNeedSender: () => void; onEdit: (item: TrackerItem) => void;
 }) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>(mine.length ? "mine" : "all");
@@ -97,7 +96,9 @@ export function PublicTracker({
               {item.canEdit || item.canCancel ? (
                 <div className="flex flex-wrap gap-2">
                   {item.canEdit ? <Button className="h-11" onClick={() => onEdit(item)}>Edit &amp; resend</Button> : null}
-                  {item.canCancel ? <Button variant="ghost" className="h-11" onClick={() => setCancelling(item)}>Cancel request</Button> : null}
+                  {item.canCancel ? (
+                    <Button variant="ghost" className="h-11" onClick={() => (senderReady(sender) ? setCancelling(item) : onNeedSender())}>Cancel request</Button>
+                  ) : null}
                 </div>
               ) : null}
             </li>
@@ -105,14 +106,12 @@ export function PublicTracker({
         </ul>
       )}
 
-      {cancelling ? (
-        <CancelDialog item={cancelling} sender={sender} onSenderChange={onSenderChange} onClose={() => setCancelling(null)} />
-      ) : null}
+      {cancelling ? <CancelSheet item={cancelling} sender={sender} onClose={() => setCancelling(null)} /> : null}
     </section>
   );
 }
 
-function CancelDialog({ item, sender, onSenderChange, onClose }: { item: TrackerItem; sender: Sender; onSenderChange: (s: Sender) => void; onClose: () => void }) {
+function CancelSheet({ item, sender, onClose }: { item: TrackerItem; sender: Sender; onClose: () => void }) {
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -130,24 +129,19 @@ function CancelDialog({ item, sender, onSenderChange, onClose }: { item: Tracker
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Cancel request #{item.requestNo}?</DialogTitle>
-          <DialogDescription>{formatQuantity(item.quantity)} {item.unit} of {item.itemName}. It stays in the tracker as cancelled.</DialogDescription>
-        </DialogHeader>
-        <FormField label="Reason" htmlFor="cancel-reason">
-          <Textarea id="cancel-reason" value={reason} maxLength={900} onChange={(event) => setReason(event.target.value)} />
-        </FormField>
-        <SenderFields sender={sender} onChange={onSenderChange} />
-        {error ? <Notice tone="danger">{error}</Notice> : null}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button variant="outline" className="h-11" onClick={onClose} disabled={pending}>Back</Button>
-          <Button variant="destructive" className="h-11" loading={pending} disabled={!reason.trim()} onClick={confirm}>
-            {pending ? "Saving…" : "Cancel request"}
+    <ResponsiveSheet size="sm" title={`Cancel request #${item.requestNo}?`} onClose={onClose} dismissible={!pending}
+      description={`${formatQuantity(item.quantity)} ${item.unit} of ${item.itemName}. It stays in the list as cancelled.`}
+      footer={
+        <div className="grid gap-2">
+          {error ? <Notice tone="danger">{error}</Notice> : null}
+          <Button variant="destructive" size="lg" className="h-12 w-full text-base" loading={pending} disabled={!reason.trim()} onClick={confirm}>
+            {pending ? "Cancelling…" : "Cancel request"}
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      }>
+      <FormField label="Why cancel?" htmlFor="cancel-reason">
+        <Textarea id="cancel-reason" value={reason} maxLength={900} autoFocus onChange={(e) => setReason(e.target.value)} />
+      </FormField>
+    </ResponsiveSheet>
   );
 }

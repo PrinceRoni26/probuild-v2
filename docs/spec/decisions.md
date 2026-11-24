@@ -276,6 +276,36 @@ Decision:
 Affects: `supabase/migrations/20261124000003_site_requests_direct.sql`, `actions/siteRequests.ts`,
 `features/site-requests/`, `app/request/`, login page, CEO decision panel, request cards, purchaser board.
 
+### D-036 — Foreman page simplified for phones
+Decided by: owner (list of fixes), Claude (details). Refines D-035.
+- Name + phone asked once in a welcome sheet, saved on the phone; "Hi, <name> · Change" at the top.
+- Two tabs, **Materials** and **Status**, switch instantly (both lists load together); a skeleton
+  shows while a site's data loads (first visit, project change, refresh).
+- Materials: one search box. Results: plan items first, then other known materials
+  (`public_material_suggestions`: active catalog materials + past unplanned request names,
+  names/units only), then "Add “…” as a new item". Each row shows only name, how much is
+  left, and one status tag.
+- Five color-coded tags (dot + label, never color alone): Needs fix (red), Waiting for CEO
+  (amber), Being bought (blue), Delivered (green), Cancelled (grey); plus "Not requested" on the plan.
+  Status tab filters by these tags, with an "Only mine" toggle. Stage timeline removed.
+- Request sheet: bottom sheet on phones, centered on desktop, sticky title and sticky send
+  button. Fields: quantity, needed by (Today / Tomorrow / In 3 days / calendar icon), optional
+  note. Photos and urgency removed (urgency is sent as Normal). No Back button; close with X.
+- Every button that calls the server shows a spinner while it runs.
+Affects: `supabase/migrations/20261124000004_public_material_suggestions.sql`,
+`components/app/ResponsiveSheet.tsx`, `features/site-requests/`, `app/request/`.
+
+### D-037 — Foreman page adjustments (refines D-036)
+Decided by: owner
+- "+ Something not on the plan" stays under the search box at all times.
+- Plan tag "Being bought" is renamed **Requested** (tags: Not requested · Waiting for CEO ·
+  Requested · Delivered · Needs fix).
+- Request form shows the line's progress block (tag, bar, "received · requested · of planned ·
+  left") instead of the "already requested" warning. List rows stay simple.
+- Status tracker returns to its D-035 look (5-step timeline; filters All / Sent from this phone /
+  Needs fixing / In progress / Done; Refresh), keeping the saved name/phone for cancelling,
+  the phone-friendly cancel sheet (no Back) and spinners.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

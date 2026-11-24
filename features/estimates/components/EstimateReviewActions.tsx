@@ -36,7 +36,7 @@ export function EstimateReviewActions({
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={approve} disabled={pending}>Approve estimate</Button>
+      <Button onClick={approve} loading={pending}>Approve estimate</Button>
       <Button variant="outline" onClick={() => setReturnOpen(true)} disabled={pending}>Return to engineer</Button>
       <ReasonDialog
         open={returnOpen}

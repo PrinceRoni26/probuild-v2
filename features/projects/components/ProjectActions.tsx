@@ -31,6 +31,7 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
   const [activateOpen, setActivateOpen] = useState(false);
   const [siteEngineerId, setSiteEngineerId] = useState(project.estimate_engineer_id);
   const { pending, run } = useRunAction();
+  const [movingTo, setMovingTo] = useState<string | null>(null);
 
   async function activate() {
     const ok = await run(
@@ -42,6 +43,7 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
 
   function move(step: StatusMove) {
     if (!window.confirm(step.confirm)) return;
+    setMovingTo(step.to);
     run(() => setProjectStatusAction({ id: project.id, version: project.version, status: step.to }), {
       success: "Project status updated.",
     });
@@ -58,7 +60,7 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
         </Button>
       ) : null}
       {(STATUS_MOVES[project.status] ?? []).map((step) => (
-        <Button key={step.to} variant="outline" onClick={() => move(step)} disabled={pending}>
+        <Button key={step.to} variant="outline" onClick={() => move(step)} loading={pending && movingTo === step.to} disabled={pending}>
           {step.label}
         </Button>
       ))}

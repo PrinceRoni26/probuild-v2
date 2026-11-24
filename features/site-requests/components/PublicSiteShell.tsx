@@ -1,111 +1,128 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardList, PackagePlus } from "lucide-react";
+import { ClipboardList, PackageSearch, UserRound } from "lucide-react";
 import { NativeSelect } from "@/components/app/FormField";
-import { LinkPendingBar } from "@/components/app/LinkPendingBar";
 import { Notice } from "@/components/app/PageHeader";
 import { cn } from "@/lib/utils";
-import { readMine, readSender, saveSender } from "@/features/site-requests/utils/shrinkPhoto";
+import { readMine, readSender, saveSender } from "@/features/site-requests/utils/deviceStore";
 import { PublicPlanList } from "@/features/site-requests/components/PublicPlanList";
 import { PublicTracker } from "@/features/site-requests/components/PublicTracker";
+import { PublicListSkeleton } from "@/features/site-requests/components/PublicListSkeleton";
 import { PublicRequestSheet, type SheetMode } from "@/features/site-requests/components/PublicRequestSheet";
-import type { Sender } from "@/features/site-requests/components/SenderFields";
-import type { PublicPlanLine, PublicProject, TrackerItem } from "@/features/site-requests/types";
+import { SenderOnboarding, senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
+import type { PublicPlanLine, PublicProject, Suggestion, TrackerItem } from "@/features/site-requests/types";
 
 export type Tab = "plan" | "status";
 
 export function PublicSiteShell({
-  projects, projectId, tab, plan, tracker, today,
+  projects, projectId, initialTab, plan, tracker, suggestions, today,
 }: {
-  projects: PublicProject[];
-  projectId: string | null;
-  tab: Tab;
-  plan: PublicPlanLine[];
-  tracker: TrackerItem[];
-  today: string;
+  projects: PublicProject[]; projectId: string | null; initialTab: Tab;
+  plan: PublicPlanLine[]; tracker: TrackerItem[]; suggestions: Suggestion[]; today: string;
 }) {
   const router = useRouter();
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [sender, setSender] = useState<Sender>({ name: "", phone: "" });
+  const [ready, setReady] = useState(false);
+  const [onboarding, setOnboarding] = useState(false);
   const [mine, setMine] = useState<number[]>([]);
   const [sheet, setSheet] = useState<SheetMode | null>(null);
-  const href = (id: string | null, nextTab: Tab) => `/request?${new URLSearchParams({ ...(id ? { project: id } : {}), tab: nextTab })}`;
+  const [loading, startLoading] = useTransition();
+  const url = (id: string | null, nextTab: Tab) => `/request?${new URLSearchParams({ ...(id ? { project: id } : {}), tab: nextTab })}`;
 
-  // Restore who is sending and the last project on this phone.
+  // Restore this phone's details; ask once if they are missing.
   useEffect(() => {
     const saved = readSender();
     /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from device storage */
     setSender({ name: saved.name, phone: saved.phone });
     setMine(readMine());
+    setReady(true);
+    if (!senderReady(saved)) setOnboarding(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-    if (!projectId && projects.some((project) => project.id === saved.projectId)) router.replace(href(saved.projectId, tab));
+    if (!projectId && projects.some((p) => p.id === saved.projectId)) startLoading(() => router.replace(url(saved.projectId, initialTab)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function rememberSender(next: Sender) {
-    setSender(next);
-    saveSender({ ...next, projectId: projectId ?? "" });
+  function switchTab(next: Tab) {
+    setTab(next);
+    // Both lists are already loaded, so switching is instant; keep the URL shareable.
+    window.history.replaceState(null, "", url(projectId, next));
   }
 
   function chooseProject(id: string) {
     saveSender({ ...sender, projectId: id });
-    router.push(href(id, tab));
+    startLoading(() => router.push(url(id, tab), { scroll: false }));
   }
 
-  const openCount = tracker.filter((item) => item.state === "active" || item.state === "returned").length;
-  const fixCount = tracker.filter((item) => item.canEdit).length;
+  function saveDetails(next: Sender) {
+    setSender(next);
+    saveSender({ ...next, projectId: projectId ?? "" });
+    setOnboarding(false);
+  }
+
+  const fixCount = tracker.filter((item) => item.state === "returned").length;
+  const tabs = [
+    { key: "plan" as const, label: "Materials", Icon: PackageSearch, badge: 0 },
+    { key: "status" as const, label: "Status tracker", Icon: ClipboardList, badge: fixCount },
+  ];
 
   return (
     <div className="grid gap-4">
-      <div className="grid gap-1.5 rounded-xl border bg-card p-4 shadow-xs">
-        <label htmlFor="public-project" className="text-sm font-medium">Project</label>
-        <NativeSelect id="public-project" className="h-11 text-base" value={projectId ?? ""} onChange={(event) => chooseProject(event.target.value)}>
+      <div className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs">
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span className="flex min-w-0 items-center gap-2">
+            <UserRound aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{ready && sender.name ? <>Hi, <strong>{sender.name}</strong></> : "Welcome"}</span>
+          </span>
+          <button type="button" onClick={() => setOnboarding(true)}
+            className="min-h-9 shrink-0 rounded-md px-2 font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            {ready && sender.name ? "Change" : "Add my details"}
+          </button>
+        </div>
+        <label htmlFor="public-project" className="sr-only">Project</label>
+        <NativeSelect id="public-project" className="h-12 text-base" value={projectId ?? ""} onChange={(e) => chooseProject(e.target.value)}>
           <option value="" disabled>Choose your site</option>
-          {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </NativeSelect>
       </div>
 
       {projects.length === 0 ? <Notice tone="warning">No project is active right now. Contact your site engineer.</Notice> : null}
 
-      {projectId ? (
+      {projectId || loading ? (
         <>
-          <nav aria-label="Site sections" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-            {([["plan", "Material plan", PackagePlus], ["status", "Status tracker", ClipboardList]] as const).map(([key, label, Icon]) => (
-              <Link key={key} href={href(projectId, key)} aria-current={tab === key ? "page" : undefined} scroll={false}
-                className={cn("relative flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          <div role="tablist" aria-label="Site sections" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+            {tabs.map(({ key, label, Icon, badge }) => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => switchTab(key)}
+                className={cn("flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                   tab === key ? "bg-card text-brand-deep shadow-xs" : "text-muted-foreground hover:text-foreground")}>
-                <Icon aria-hidden className="size-4" />
-                {label}
-                {key === "status" && (fixCount || openCount) ? (
-                  <span className={cn("rounded-full px-1.5 text-xs tabular-nums", fixCount ? "bg-danger-soft text-danger" : "bg-muted text-foreground")}
-                    aria-label={fixCount ? `${fixCount} to fix` : `${openCount} open`}>
-                    {fixCount || openCount}
-                  </span>
-                ) : null}
-                {tab !== key ? <LinkPendingBar /> : null}
-              </Link>
+                <Icon aria-hidden className="size-4" /> {label}
+                {badge ? <span className="rounded-full bg-danger px-1.5 text-xs text-white tabular-nums" aria-label={`${badge} need fixing`}>{badge}</span> : null}
+              </button>
             ))}
-          </nav>
+          </div>
 
-          {tab === "plan" ? (
-            <PublicPlanList lines={plan} onRequest={(line) => setSheet({ kind: "new", line })} />
-          ) : (
-            <PublicTracker items={tracker} mine={mine} sender={sender} onSenderChange={rememberSender}
-              onEdit={(item) => setSheet({ kind: "edit", item })} />
-          )}
+          <div role="tabpanel" className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200" key={`${tab}-${projectId}`}>
+            {loading || !projectId ? <PublicListSkeleton /> : tab === "plan" ? (
+              <PublicPlanList lines={plan} suggestions={suggestions} onPick={(pick) => setSheet({ kind: "new", pick })} />
+            ) : (
+              <PublicTracker items={tracker} mine={mine} sender={sender} onNeedSender={() => setOnboarding(true)}
+                onEdit={(item) => setSheet({ kind: "edit", item })} />
+            )}
+          </div>
         </>
       ) : null}
 
-      {sheet && projectId ? (
-        <PublicRequestSheet mode={sheet} projectId={projectId} today={today} sender={sender} onSenderChange={rememberSender}
-          onClose={() => setSheet(null)}
+      {sheet && projectId && !onboarding ? (
+        <PublicRequestSheet mode={sheet} projectId={projectId} today={today} sender={sender}
+          onChangeSender={() => setOnboarding(true)} onClose={() => setSheet(null)}
           onSent={(requestNo) => {
             if (requestNo) setMine((current) => [requestNo, ...current]);
             setSheet(null);
           }} />
       ) : null}
+      {onboarding ? <SenderOnboarding initial={sender} onSave={saveDetails} onClose={() => setOnboarding(false)} /> : null}
     </div>
   );
 }

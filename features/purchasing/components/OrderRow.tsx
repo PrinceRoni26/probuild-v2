@@ -85,7 +85,7 @@ export function OrderRow({
       {order.cancel_reason ? <p className="text-xs text-muted-foreground">Cancelled: {order.cancel_reason}</p> : null}
 
       <div className="flex flex-wrap gap-2">
-        {actions.includes("approvePrice") ? <Button size="sm" onClick={approvePrice} disabled={pending}>Approve price</Button> : null}
+        {actions.includes("approvePrice") ? <Button size="sm" onClick={approvePrice} loading={pending}>Approve price</Button> : null}
         {actions.includes("returnPrice") ? <Button size="sm" variant="outline" onClick={() => setDialog("returnPrice")}>Return price</Button> : null}
         {actions.includes("pay") ? <Button size="sm" onClick={() => setDialog("pay")}>Record payment</Button> : null}
         {actions.includes("revise") ? <Button size="sm" variant="outline" onClick={() => setDialog("revise")}>Revise</Button> : null}
