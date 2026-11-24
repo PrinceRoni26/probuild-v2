@@ -85,7 +85,7 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
           </FormField>
           <DialogFooter>
             <Button variant="outline" onClick={() => setActivateOpen(false)} disabled={pending}>Cancel</Button>
-            <Button onClick={activate} disabled={pending || !siteEngineerId}>{pending ? "Activating…" : "Activate"}</Button>
+            <Button onClick={activate} loading={pending} disabled={!siteEngineerId}>{pending ? "Activating…" : "Activate"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -98,6 +98,17 @@ export async function submitEstimateAction(input: z.input<typeof targetSchema>) 
   });
 }
 
+/** Estimate engineer: pull a submitted estimate back to draft before the CEO reviews it. */
+export async function withdrawEstimateAction(input: z.input<typeof targetSchema>) {
+  return runAction(["engineer"], async () => {
+    const value = targetSchema.parse(input);
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("withdraw_estimate", { p_id: value.id, p_version: value.version });
+    throwIfRpcError(error);
+    return null;
+  });
+}
+
 export async function discardEstimateAction(input: z.input<typeof targetSchema>) {
   return runAction(["engineer"], async () => {
     const value = targetSchema.parse(input);

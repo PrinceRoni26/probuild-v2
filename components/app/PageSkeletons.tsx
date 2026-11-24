@@ -1,0 +1,89 @@
+import type { ReactNode } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+/**
+ * Route-level loading placeholders (loading.tsx). Shapes mirror the real pages so
+ * nothing jumps when content arrives. The wrapper announces "Loading" once.
+ */
+export function PageSkeleton({ label = "Loading page", children }: { label?: string; children: ReactNode }) {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" className="grid gap-6">
+      <span className="sr-only">{label}…</span>
+      {children}
+    </div>
+  );
+}
+
+export function HeaderSkeleton({ withAction = false }: { withAction?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
+      <div className="grid gap-2">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-72 max-w-[80vw]" />
+      </div>
+      {withAction ? <Skeleton className="h-9 w-32" /> : null}
+    </div>
+  );
+}
+
+export function StatRowSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="grid gap-2 rounded-xl border bg-card p-4">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-6 w-28" />
+          <Skeleton className="h-3 w-16" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; columns?: number }) {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="flex gap-4 border-b bg-muted/40 px-4 py-3">
+        {Array.from({ length: columns }, (_, i) => <Skeleton key={i} className="h-3 flex-1" />)}
+      </div>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="flex items-center gap-4 border-b px-4 py-3.5 last:border-b-0">
+          {Array.from({ length: columns }, (_, c) => (
+            <Skeleton key={c} className={c === 0 ? "h-4 flex-[2]" : "h-4 flex-1"} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CardListSkeleton({ cards = 3 }: { cards?: number }) {
+  return (
+    <div className="grid gap-3">
+      <Skeleton className="h-5 w-40" />
+      {Array.from({ length: cards }, (_, i) => (
+        <div key={i} className="grid gap-3 rounded-xl border bg-card p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="grid flex-1 gap-2">
+              <Skeleton className="h-4 w-2/3 max-w-80" />
+              <Skeleton className="h-3 w-1/2 max-w-60" />
+            </div>
+            <Skeleton className="h-6 w-24 rounded-full" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="h-8 w-20" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TabsSkeleton({ tabs = 6 }: { tabs?: number }) {
+  return (
+    <div className="flex gap-2 overflow-hidden border-b pb-2">
+      {Array.from({ length: tabs }, (_, i) => <Skeleton key={i} className="h-8 w-24 shrink-0" />)}
+    </div>
+  );
+}

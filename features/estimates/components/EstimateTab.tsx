@@ -8,6 +8,7 @@ import { EstimateLinesTable } from "@/features/estimates/components/EstimateLine
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
 import { EstimateFilesPanel } from "@/features/estimates/components/EstimateFilesPanel";
 import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
+import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
 import type { EstimateWithItems, ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 import type { CatalogItemRow } from "@/types/app";
 
@@ -78,6 +79,9 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {viewer.role === "ceo" && openEstimate.status === "submitted" && project.status === "planning" ? (
           <EstimateReviewActions estimateId={openEstimate.id} version={openEstimate.version} totalCents={toCents(openEstimate.total)}
             ceilingCents={ceilingCents} replacesBaseline={Boolean(approvedEstimate)} />
+        ) : null}
+        {canEdit && openEstimate.status === "submitted" ? (
+          <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
         <EstimateFilesPanel estimateId={openEstimate.id} files={openEstimate.files} canEdit={false} systemTotalCents={toCents(openEstimate.total)} />
         <EstimateLinesTable boq={openEstimate.boq} total={openEstimate.total} />

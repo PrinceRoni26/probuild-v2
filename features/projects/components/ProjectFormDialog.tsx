@@ -132,7 +132,7 @@ export function ProjectFormDialog({
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : project ? "Save changes" : "Create project"}</Button>
+            <Button type="submit" loading={pending}>{pending ? "Saving…" : project ? "Save changes" : "Create project"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

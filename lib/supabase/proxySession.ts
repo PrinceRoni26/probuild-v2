@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
-import { canAccessPath, isPublicPath, ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
+import { canAccessPath, isOpenPath, isPublicPath, ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
 
 function redirectTo(
   request: NextRequest,
@@ -20,6 +20,8 @@ function redirectTo(
 
 /** Refreshes the Supabase session and enforces the central route registry. */
 export async function enforceRouteAccess(request: NextRequest) {
+  // Open pages need no session; skip the profile lookup entirely.
+  if (isOpenPath(request.nextUrl.pathname)) return NextResponse.next({ request });
   let response = NextResponse.next({ request });
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

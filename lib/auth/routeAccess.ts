@@ -53,7 +53,11 @@ export const ROUTES: readonly RouteRule[] = [
   { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings" } },
 ];
 
+/** Sign-in pages: signed-in users are sent to their landing page instead. */
 export const PUBLIC_PATHS: readonly string[] = ["/auth/login"];
+
+/** Open to everyone, signed in or not (no-login site material requests, D-034). */
+export const OPEN_PATHS: readonly string[] = ["/request"];
 
 function matches(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -61,6 +65,10 @@ function matches(pathname: string, prefix: string) {
 
 export function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((prefix) => matches(pathname, prefix));
+}
+
+export function isOpenPath(pathname: string) {
+  return OPEN_PATHS.some((prefix) => matches(pathname, prefix));
 }
 
 export function findRouteRule(pathname: string): RouteRule | undefined {

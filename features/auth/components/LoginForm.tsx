@@ -2,7 +2,10 @@
 
 import { useActionState } from "react";
 import { signInAction, type SignInState } from "@/actions/auth";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { PackagePlus } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/app/FormField";
 import { Notice } from "@/components/app/PageHeader";
@@ -26,11 +29,18 @@ export function LoginForm({ next, initialError }: { next?: string; initialError:
           <Input id="password" name="password" type="password" autoComplete="current-password" className="h-10" required />
         </FormField>
         {state.error ? <Notice tone="danger">{state.error}</Notice> : null}
-        <Button type="submit" disabled={pending} size="lg" className="w-full">
+        <Button type="submit" loading={pending} size="lg" className="w-full">
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      <p className="mt-8 text-xs text-muted-foreground">Forgot your password? Ask your administrator to reset it.</p>
+      <div className="mt-8 grid gap-2 rounded-xl border border-primary/20 bg-brand-soft p-4">
+        <p className="text-sm font-semibold text-brand-deep">On site and need materials?</p>
+        <p className="text-sm text-muted-foreground">Send a request without signing in. Your site engineer checks it first.</p>
+        <Link href="/request" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-1 h-11 w-full bg-card")}>
+          <PackagePlus aria-hidden /> Request materials — no login
+        </Link>
+      </div>
+      <p className="mt-6 text-xs text-muted-foreground">Forgot your password? Ask your administrator to reset it.</p>
     </div>
   );
 }

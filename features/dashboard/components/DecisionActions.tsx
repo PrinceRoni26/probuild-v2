@@ -46,7 +46,7 @@ function ApproveSheet({ item, open, onOpenChange }: { item: DecisionItem; open: 
         {item.budget ? <BudgetImpactBar budget={item.budget} /> : null}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Not yet</Button>
-          <Button onClick={approve} disabled={pending}>{pending ? "Approving…" : `Approve ${amountText(item)}`}</Button>
+          <Button onClick={approve} loading={pending}>{pending ? "Approving…" : `Approve ${amountText(item)}`}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

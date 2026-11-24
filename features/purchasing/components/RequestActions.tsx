@@ -2,18 +2,19 @@
 
 import { useState } from "react";
 import {
-  cancelPurchaseRequestAction, closePurchaseRequestAction, reviewPurchaseRequestAction,
+  cancelPurchaseRequestAction, closePurchaseRequestAction, reviewPurchaseRequestAction, withdrawPurchaseRequestAction,
 } from "@/actions/purchasing";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/app/ConfirmDialog";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { useRunAction } from "@/components/app/useRunAction";
 import { formatQuantity } from "@/lib/money";
-import { requestActionsFor, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
+import { isWithdrawnRequest, requestActionsFor, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
 import { OrderDialog } from "@/features/purchasing/components/OrderDialog";
 import { PurchaseRequestDialog, type PlannedLineOption } from "@/features/purchasing/components/PurchaseRequestDialog";
 import type { PersonOption, RequestWithOrders } from "@/types/app";
 
-type OpenDialog = null | "return" | "cancel" | "close" | "order" | "resubmit" | "more";
+type OpenDialog = null | "return" | "withdraw" | "cancel" | "close" | "order" | "resubmit" | "more";
 
 export function RequestActions({
   request, viewer, purchasers, plannedLines,
@@ -39,10 +40,13 @@ export function RequestActions({
   if (actions.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-2">
-      {actions.includes("approve") ? <Button size="sm" onClick={approve} disabled={pending}>Approve request</Button> : null}
+      {actions.includes("approve") ? <Button size="sm" onClick={approve} loading={pending}>Approve request</Button> : null}
       {actions.includes("return") ? <Button size="sm" variant="outline" onClick={() => setDialog("return")}>Return</Button> : null}
       {actions.includes("order") && balance > 0 ? <Button size="sm" onClick={() => setDialog("order")}>Place order</Button> : null}
-      {actions.includes("resubmit") ? <Button size="sm" onClick={() => setDialog("resubmit")}>Revise &amp; resubmit</Button> : null}
+      {actions.includes("resubmit") ? (
+        <Button size="sm" onClick={() => setDialog("resubmit")}>{isWithdrawnRequest(request) ? "Edit & resend" : "Revise & resubmit"}</Button>
+      ) : null}
+      {actions.includes("withdraw") ? <Button size="sm" variant="outline" onClick={() => setDialog("withdraw")}>Withdraw to edit</Button> : null}
       {actions.includes("requestMore") ? <Button size="sm" variant="outline" onClick={() => setDialog("more")}>Request more</Button> : null}
       {actions.includes("close") && balance > 0 ? <Button size="sm" variant="ghost" onClick={() => setDialog("close")}>Close — rest not needed</Button> : null}
       {actions.includes("cancel") ? <Button size="sm" variant="ghost" onClick={() => setDialog("cancel")}>Cancel request</Button> : null}
@@ -50,6 +54,10 @@ export function RequestActions({
       <ReasonDialog open={dialog === "return"} onOpenChange={close} title="Return request" requireReason pending={pending}
         description="The site engineer can revise and resubmit." confirmLabel="Return"
         onConfirm={(reason) => run(() => reviewPurchaseRequestAction({ ...target, decision: "return", reason }), { success: "Request returned." })} />
+      <ConfirmDialog open={dialog === "withdraw"} onOpenChange={close} title={`Withdraw request #${request.request_no}?`} pending={pending}
+        description="It leaves the CEO's queue and comes back to you to edit and resend. You can also cancel it from there."
+        confirmLabel="Withdraw request"
+        onConfirm={() => run(() => withdrawPurchaseRequestAction(target), { success: "Request withdrawn. Edit it and resend when ready." })} />
       <ReasonDialog open={dialog === "cancel"} onOpenChange={close} title={`Cancel request #${request.request_no}`} requireReason destructive
         pending={pending} description="It stays in history as cancelled." confirmLabel="Cancel request"
         onConfirm={(reason) => run(() => cancelPurchaseRequestAction({ ...target, reason }), { success: "Request cancelled." })} />

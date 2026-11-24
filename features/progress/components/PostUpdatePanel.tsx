@@ -70,7 +70,7 @@ export function PostUpdatePanel({
         <FormField label="Remarks (optional)" htmlFor="pu-remarks">
           <Textarea id="pu-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={600} placeholder="Delays, crew size, issues" />
         </FormField>
-        <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>{pending ? "Posting…" : "Post update"}</Button>
+        <Button type="submit" size="lg" className="h-11 text-base" loading={pending}>{pending ? "Posting…" : "Post update"}</Button>
       </form>
     </section>
   );

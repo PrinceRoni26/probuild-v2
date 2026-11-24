@@ -67,7 +67,7 @@ export function DocumentsList({
             <Input id="doc-file" name="file" type="file" required
               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" />
           </FormField>
-          <Button type="submit" disabled={pending}>{pending ? "Uploading…" : "Upload"}</Button>
+          <Button type="submit" loading={pending}>{pending ? "Uploading…" : "Upload"}</Button>
         </form>
       ) : null}
       {documents.length === 0 ? <EmptyState title="No documents yet." /> : null}

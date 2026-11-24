@@ -5,12 +5,14 @@ import { RequestCard } from "@/features/purchasing/components/RequestCard";
 import { MaterialPlan } from "@/features/purchasing/components/MaterialPlan";
 import type { PlannedLineOption } from "@/features/purchasing/components/PurchaseRequestDialog";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
+import { SiteRequestsPanel } from "@/features/site-requests/components/SiteRequestsPanel";
+import type { SiteRequestWithLines } from "@/features/site-requests/types";
 
 export function plannedLineOptions(workspace: ProjectWorkspace): PlannedLineOption[] {
   return linesFor(workspace.approvedEstimate?.boq ?? [], workspace.purchases);
 }
 
-export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
+export function PurchasesTab({ workspace, siteRequests = [] }: { workspace: ProjectWorkspace; siteRequests?: SiteRequestWithLines[] }) {
   const { project, viewer, purchases, people } = workspace;
   const isSite = viewer.role === "engineer" && viewer.isSiteEngineer;
   const canAct = isSite && ["active", "on_hold"].includes(project.status);
@@ -25,6 +27,8 @@ export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
       {project.status === "on_hold" ? (
         <Notice tone="warning">This project is on hold. You can still record deliveries; new requests and CEO approvals resume when it is active again.</Notice>
       ) : null}
+      <SiteRequestsPanel requests={siteRequests} projectId={project.id} projectName={project.name}
+        plannedLines={plannedLines} purchasers={purchasers} canAct={isSite && project.status === "active"} />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Needs you" value={stats.needsYou} emphasis={isSite && stats.needsYou > 0}
           hint={<span className={stats.needsYou ? "text-warning" : ""}>{stats.needsText}</span>} />

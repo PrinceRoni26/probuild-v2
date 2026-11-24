@@ -14,6 +14,15 @@ export const REQUEST_STATUS: Record<PurchaseRequestStatus, { label: string; tone
   cancelled: { label: "Cancelled", tone: "muted" },
 };
 
+/** A returned request with no CEO reason was withdrawn by the site engineer (D-032). */
+export function isWithdrawnRequest(request: { status: PurchaseRequestStatus; return_reason: string | null }) {
+  return request.status === "returned" && !request.return_reason;
+}
+
+export function requestStatusMeta(request: { status: PurchaseRequestStatus; return_reason: string | null }) {
+  return isWithdrawnRequest(request) ? { label: "Withdrawn — edit to resend", tone: "neutral" as BadgeTone } : REQUEST_STATUS[request.status];
+}
+
 export const ORDER_STATUS: Record<PurchaseOrderStatus, { label: string; tone: BadgeTone }> = {
   price_pending: { label: "Price awaiting CEO", tone: "warning" },
   price_returned: { label: "Price returned", tone: "danger" },
@@ -79,7 +88,7 @@ export type PurchaseViewer = {
   projectStatus: ProjectStatus;
 };
 
-export type RequestActionKey = "approve" | "return" | "resubmit" | "cancel" | "close" | "order" | "requestMore";
+export type RequestActionKey = "approve" | "return" | "resubmit" | "withdraw" | "cancel" | "close" | "order" | "requestMore";
 export type OrderActionKey = "approvePrice" | "returnPrice" | "revise" | "pay" | "cancel" | "recordDelivery" | "closeShort";
 
 /** Request-level actions for this viewer. Mirrors the purchasing RPC checks. */
@@ -99,6 +108,7 @@ export function requestActionsFor(request: RequestWithOrders, viewer: PurchaseVi
   }
   if (viewer.role === "engineer" && viewer.isSiteEngineer) {
     if (active && request.status === "returned") actions.push("resubmit");
+    if (request.status === "submitted") actions.push("withdraw");
     if (["submitted", "returned"].includes(request.status)) actions.push("cancel");
     if (running && request.status === "approved" && !hasUnpaidOrders) actions.push("close");
     if (active && ["approved", "completed", "closed"].includes(request.status)) actions.push("requestMore");

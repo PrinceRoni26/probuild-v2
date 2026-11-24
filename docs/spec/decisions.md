@@ -203,6 +203,53 @@ Decided by: owner (choices), Claude (details)
   Status badges use a dot + label so status never depends on color alone.
 - Buttons and inputs are 36px tall by default (40px on the login page).
 
+## 2026-11-24
+
+### D-032 — Engineers can withdraw or cancel what they sent to the CEO
+Decided by: owner
+Decision: While the CEO has not acted yet (status `submitted`):
+- Estimate engineer: **Withdraw to edit** (estimate goes back to `draft`) or
+  **Cancel estimate** (`voided`, kept in history).
+- Site engineer: **Withdraw to edit** (request goes to `returned` with no CEO
+  reason; shown as "Withdrawn — edit to resend", then the normal revise/resend
+  or cancel paths apply). The existing **Cancel request** stays.
+Nothing is hard-deleted. Each step writes an audit row
+(`estimate_withdrawn`, `estimate_discarded`, `purchase_request_withdrawn`).
+Why: Engineers send things by mistake or need to change them, and had no way back.
+Affects: `supabase/migrations/20261124000001_withdraw_submissions.sql`,
+`actions/estimates.ts`, `actions/purchasing.ts`, estimate and purchasing UI.
+
+### D-033 — Loading feedback
+Decided by: owner (approach), Claude (details)
+Decision: Each main route has a `loading.tsx` skeleton shaped like the page
+(`components/app/PageSkeletons.tsx`), using a soft pulse in the `muted` token
+that stops for reduced-motion users. Buttons take `loading` (spinner, disabled,
+`aria-busy`). Project tabs show a thin pending bar while switching.
+Affects: `components/ui/skeleton.tsx`, `components/ui/button.tsx`, `app/(app)/**/loading.tsx`.
+
+### D-034 — No-login material requests from the site
+Decided by: owner (flow, fields, limits), Claude (details)
+Decision:
+- Public page `/request`, linked from the login page ("Request materials — no login").
+  Registered in `OPEN_PATHS` (`lib/auth/routeAccess.ts`): open to everyone, signed in or not.
+- Sender gives project (active projects with a site engineer; **names only** are public),
+  name, phone, needed-by date, 1–20 free-text items (item, qty, unit), notes, up to 3
+  photos (JPG/PNG/WebP, ≤ 5 MB; phones downscale to 1600px before upload).
+  Name, phone and project are remembered on that phone.
+- No code or PIN (owner's choice). Spam limits: hidden bot-trap field; 5 sends per phone
+  number per hour; 60 sends per 10 minutes overall.
+- Nothing reaches the CEO directly. Requests land in the site engineer's "Your move"
+  list, sidebar count and Purchases tab ("From site"). Per item the site engineer either
+  **sends it to the CEO** (becomes a normal purchase request; they match the estimate
+  line and pick the purchaser — same RPC checks as one they type) or **dismisses it**
+  with a reason. Nothing is deleted.
+- After sending, the sender sees only a reference number and the engineer's name.
+- Exception to "no anon": `public_request_projects` and `submit_site_request` are the
+  only functions `anon` may execute. Tables stay read-only to signed-in users via RLS.
+Why: Foremen and engineers on site want to request materials quickly without logging in.
+Affects: `supabase/migrations/20261124000002_site_requests.sql`, `actions/siteRequests.ts`,
+`features/site-requests/`, `app/request/`, login page, Purchases tab, engineer home, nav badges.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

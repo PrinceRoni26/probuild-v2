@@ -104,12 +104,22 @@ export async function reviewPurchaseOrderAction(input: z.input<typeof reviewSche
   });
 }
 
+const targetSchema = z.object({ id, version });
 const reasonSchema = z.object({ id, version, reason: requiredText("Reason", 1000) });
 
 export async function cancelPurchaseRequestAction(input: z.input<typeof reasonSchema>) {
   return runAction(["ceo", "engineer"], async () => {
     const value = reasonSchema.parse(input);
     await call("cancel_purchase_request", { p_id: value.id, p_version: value.version, p_reason: value.reason });
+    return null;
+  });
+}
+
+/** Site engineer: pull a request back for editing before the CEO reviews it. */
+export async function withdrawPurchaseRequestAction(input: z.input<typeof targetSchema>) {
+  return runAction(["engineer"], async () => {
+    const value = targetSchema.parse(input);
+    await call("withdraw_purchase_request", { p_id: value.id, p_version: value.version });
     return null;
   });
 }

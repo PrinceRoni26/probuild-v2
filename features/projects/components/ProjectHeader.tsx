@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPendingBar } from "@/components/app/LinkPendingBar";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
@@ -49,11 +50,12 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
             aria-current={item === tab ? "page" : undefined}
             href={`/projects/${project.id}?tab=${item}`}
             className={cn(
-              "border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors",
+              "relative border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors",
               item === tab ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
             )}
           >
             {TAB_LABELS[item]}
+            {item !== tab ? <LinkPendingBar /> : null}
           </Link>
         ))}
       </nav>

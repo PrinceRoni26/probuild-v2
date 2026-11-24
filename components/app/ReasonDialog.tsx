@@ -64,7 +64,8 @@ export function ReasonDialog({
           <Button
             variant={destructive ? "destructive" : "default"}
             onClick={confirm}
-            disabled={pending || (requireReason && !reason.trim())}
+            loading={pending}
+            disabled={requireReason && !reason.trim()}
           >
             {pending ? "Saving…" : confirmLabel}
           </Button>

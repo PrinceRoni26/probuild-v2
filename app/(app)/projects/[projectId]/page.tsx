@@ -6,6 +6,7 @@ import { ProjectHeader } from "@/features/projects/components/ProjectHeader";
 import { ProjectOverview } from "@/features/projects/components/ProjectOverview";
 import { EstimateTab } from "@/features/estimates/components/EstimateTab";
 import { PurchasesTab } from "@/features/purchasing/components/PurchasesTab";
+import { getOpenSiteRequests } from "@/features/site-requests/server/getSiteRequests";
 import { ProgressList } from "@/features/progress/components/ProgressList";
 import { DocumentsList } from "@/features/documents/components/DocumentsList";
 import { CostsTab } from "@/features/costs/components/CostsTab";
@@ -31,6 +32,7 @@ export default async function ProjectPage({
   const names = Object.fromEntries(workspace.people.map((person) => [person.id, person.full_name]));
   const needsCatalog = tab === "estimate" && viewer.isEstimateEngineer && project.status === "planning";
   const catalog = needsCatalog ? await getCatalog({ activeOnly: true }) : [];
+  const siteRequests = tab === "purchases" ? await getOpenSiteRequests([project.id]) : [];
   const baselineCents = workspace.approvedEstimate ? toCents(workspace.approvedEstimate.total) : 0;
 
   return (
@@ -38,7 +40,7 @@ export default async function ProjectPage({
       <ProjectHeader workspace={workspace} tab={tab} />
       {tab === "overview" ? <ProjectOverview workspace={workspace} /> : null}
       {tab === "estimate" ? <EstimateTab workspace={workspace} catalog={catalog} /> : null}
-      {tab === "purchases" ? <PurchasesTab workspace={workspace} /> : null}
+      {tab === "purchases" ? <PurchasesTab workspace={workspace} siteRequests={siteRequests} /> : null}
       {tab === "progress" ? (
         <ProgressList
           projectId={project.id}

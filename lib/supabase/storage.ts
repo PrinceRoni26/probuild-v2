@@ -14,7 +14,7 @@ function storageAdmin() {
   ).storage;
 }
 
-export type StorageBucket = "project-documents" | "purchase-receipts" | "estimate-files";
+export type StorageBucket = "project-documents" | "purchase-receipts" | "estimate-files" | "site-request-photos";
 
 export async function uploadPrivateFile(bucket: StorageBucket, path: string, file: File) {
   const bytes = Buffer.from(await file.arrayBuffer());

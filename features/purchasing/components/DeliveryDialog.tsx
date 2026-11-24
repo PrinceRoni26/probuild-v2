@@ -147,7 +147,7 @@ export function DeliveryDialog({
           ) : null}
 
           <div className="grid gap-2 border-t pt-4">
-            <Button type="submit" size="lg" className="h-12 text-base" disabled={pending || tooMany || !typed}>
+            <Button type="submit" size="lg" className="h-12 text-base" loading={pending} disabled={tooMany || !typed}>
               {pending ? "Saving…" : `Record ${typedValue === null ? "" : formatQuantity(typedValue)} ${unit} received`}
             </Button>
             <Button type="button" variant="link" onClick={() => setClosing(true)}>The rest won&apos;t arrive — close order short</Button>

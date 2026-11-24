@@ -45,7 +45,7 @@ export function PaymentDialog({
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Uploading…" : "Record payment"}</Button>
+            <Button type="submit" loading={pending}>{pending ? "Uploading…" : "Record payment"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

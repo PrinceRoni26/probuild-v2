@@ -21,14 +21,17 @@ export async function getNavBadges(session: Session): Promise<Record<string, num
   if (session.profile.role === "engineer") {
     const { data: siteProjects } = await supabase.from("projects").select("id").eq("site_engineer_id", session.userId);
     const siteIds = (siteProjects ?? []).map((project) => project.id);
-    const [returnedEstimates, returnedRequests, awaitingDelivery] = await Promise.all([
+    const [returnedEstimates, returnedRequests, awaitingDelivery, fromSite] = await Promise.all([
       count(supabase.from("estimates").select("id", { count: "exact", head: true }).eq("status", "returned").eq("created_by", session.userId)),
       count(supabase.from("purchase_requests").select("id", { count: "exact", head: true }).eq("status", "returned").eq("requested_by", session.userId)),
       siteIds.length
         ? count(supabase.from("purchase_orders").select("id", { count: "exact", head: true }).eq("status", "paid").in("project_id", siteIds))
         : Promise.resolve(0),
+      siteIds.length
+        ? count(supabase.from("site_requests").select("id", { count: "exact", head: true }).eq("status", "new").in("project_id", siteIds))
+        : Promise.resolve(0),
     ]);
-    return { "/projects": returnedEstimates + returnedRequests + awaitingDelivery };
+    return { "/projects": returnedEstimates + returnedRequests + awaitingDelivery + fromSite };
   }
 
   if (session.profile.role === "purchaser") {

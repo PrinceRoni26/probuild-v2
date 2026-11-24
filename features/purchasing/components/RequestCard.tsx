@@ -3,7 +3,7 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatQuantity } from "@/lib/money";
 import { personName } from "@/features/projects/server/getProjects";
-import { PRIORITY_LABELS, REQUEST_STATUS, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
+import { PRIORITY_LABELS, requestStatusMeta, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
 import { RequestActions } from "@/features/purchasing/components/RequestActions";
 import { OrderRow } from "@/features/purchasing/components/OrderRow";
 import type { PlannedLineOption } from "@/features/purchasing/components/PurchaseRequestDialog";
@@ -19,7 +19,7 @@ export function RequestCard({
   projectName?: string;
   plannedLines?: PlannedLineOption[];
 }) {
-  const status = REQUEST_STATUS[request.status];
+  const status = requestStatusMeta(request);
   const q = requestQuantities(request);
 
   return (

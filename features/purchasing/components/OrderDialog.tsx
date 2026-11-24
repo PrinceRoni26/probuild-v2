@@ -88,7 +88,7 @@ export function OrderDialog({
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : needs.length ? "Send to CEO" : "Save order"}</Button>
+            <Button type="submit" loading={pending}>{pending ? "Saving…" : needs.length ? "Send to CEO" : "Save order"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

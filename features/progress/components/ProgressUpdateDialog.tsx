@@ -58,7 +58,7 @@ export function ProgressUpdateDialog({
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : update ? "Save" : "Post update"}</Button>
+            <Button type="submit" loading={pending}>{pending ? "Saving…" : update ? "Save" : "Post update"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

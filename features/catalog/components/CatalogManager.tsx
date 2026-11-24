@@ -98,7 +98,7 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
               </label>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setForm(null)} disabled={pending}>Cancel</Button>
-                <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</Button>
+                <Button type="submit" loading={pending}>{pending ? "Saving…" : "Save"}</Button>
               </DialogFooter>
             </form>
           ) : null}
