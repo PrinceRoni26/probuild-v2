@@ -8,11 +8,12 @@ import type { EstimateStatus, OrderWithDeliveries, RequestWithOrders } from "@/t
 
 /** The engineer's landing page: site work first (deliveries, returned requests, updates), then what others are doing. */
 
+/** `at` = when it last changed; lists show newest first (D-041). */
 export type Move =
-  | { kind: "delivery"; key: string; title: string; sub: string; late: string | null; order: OrderWithDeliveries; request: RequestWithOrders; projectName: string }
-  | { kind: "link"; icon: "returned" | "progress"; key: string; title: string; sub: string; late: string | null; href: string; label: string };
+  | { kind: "delivery"; at: string; key: string; title: string; sub: string; late: string | null; order: OrderWithDeliveries; request: RequestWithOrders; projectName: string }
+  | { kind: "link"; at: string; icon: "returned" | "progress"; key: string; title: string; sub: string; late: string | null; href: string; label: string };
 
-export type WaitingItem = { key: string; title: string; status: { label: string; tone: BadgeTone }; sub: string };
+export type WaitingItem = { at: string; key: string; title: string; status: { label: string; tone: BadgeTone }; sub: string };
 
 export type SiteCard = {
   kind: "site"; id: string; name: string; location: string; role: string; status: ProjectListItem["status"];
@@ -55,7 +56,7 @@ export function buildEngineerHome(input: {
     for (const order of request.orders.filter((o) => o.status === "paid" && outstandingOnOrder(o) > 0)) {
       const late = days(request.needed_by, today);
       moves.push({
-        kind: "delivery", key: `d-${order.id}`, order, request, projectName: name(request.project_id),
+        kind: "delivery", at: order.paid_at ?? order.updated_at, key: `d-${order.id}`, order, request, projectName: name(request.project_id),
         title: `Record delivery · ${request.item_name}`,
         sub: `${name(request.project_id)} · Order #${order.order_no} · ${formatQuantity(outstandingOnOrder(order))} of ${formatQuantity(order.quantity)} ${request.unit} still to arrive`,
         late: late > 0 ? `needed ${plural(late, "day")} ago` : null,
@@ -63,22 +64,22 @@ export function buildEngineerHome(input: {
     }
     if (request.status === "returned") {
       moves.push({
-        kind: "link", icon: "returned", key: `r-${request.id}`, href: `/projects/${request.project_id}?tab=purchases`, label: "Revise request",
+        kind: "link", at: request.updated_at, icon: "returned", key: `r-${request.id}`, href: `/projects/${request.project_id}?tab=purchases`, label: "Revise request",
         title: `${request.return_reason ? "Fix returned" : "Finish withdrawn"} request · ${request.item_name} (#${request.request_no})${request.source === "site" ? ` · from ${request.requester_name}` : ""}`,
         sub: request.return_reason ? `${name(request.project_id)} · CEO: “${request.return_reason}”` : `${name(request.project_id)} · You withdrew it — edit and resend, or cancel it`, late: null,
       });
     }
     const status = (label: string, tone: BadgeTone = "muted") => ({ label, tone });
     if (request.status === "submitted") {
-      waiting.push({ key: `w-${request.id}`, title: `${request.item_name} · #${request.request_no}`, status: status("With CEO"),
+      waiting.push({ at: request.updated_at, key: `w-${request.id}`, title: `${request.item_name} · #${request.request_no}`, status: status("With CEO"),
         sub: `${request.source === "site" ? `Sent by ${request.requester_name} (site) ` : "Request sent "}${ago(request.updated_at, now)}${request.above_estimate ? " · above estimate" : ""}` });
     }
     for (const order of request.orders) {
-      if (order.status === "price_pending") waiting.push({ key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Price with CEO"), sub: `Needed ${formatDate(request.needed_by)}` });
-      if (order.status === "ready_to_pay") waiting.push({ key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Purchaser paying", "info"), sub: `Needed ${formatDate(request.needed_by)} · you record it when it arrives` });
+      if (order.status === "price_pending") waiting.push({ at: order.updated_at, key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Price with CEO"), sub: `Needed ${formatDate(request.needed_by)}` });
+      if (order.status === "ready_to_pay") waiting.push({ at: order.updated_at, key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Purchaser paying", "info"), sub: `Needed ${formatDate(request.needed_by)} · you record it when it arrives` });
     }
     if (request.status === "approved" && request.orders.every((o) => o.status === "cancelled") && requestQuantities(request).balance > 0) {
-      waiting.push({ key: `w-o-${request.id}`, title: `${request.item_name} · #${request.request_no}`, status: status("Purchaser ordering", "info"), sub: `Approved · needed ${formatDate(request.needed_by)}` });
+      waiting.push({ at: request.updated_at, key: `w-o-${request.id}`, title: `${request.item_name} · #${request.request_no}`, status: status("Purchaser ordering", "info"), sub: `Approved · needed ${formatDate(request.needed_by)}` });
     }
   }
 
@@ -87,7 +88,7 @@ export function buildEngineerHome(input: {
     const since = last ? days(last.date, today) : null;
     if (since === null || since >= 7) {
       moves.push({
-        kind: "link", icon: "progress", key: `p-${project.id}`, href: `/projects/${project.id}?tab=progress`, label: "Post update",
+        kind: "link", at: "", icon: "progress", key: `p-${project.id}`, href: `/projects/${project.id}?tab=progress`, label: "Post update",
         title: `Post a progress update · ${project.name}`,
         sub: last ? `Last update ${formatDate(last.date)} (${plural(since!, "day")} ago) at ${last.percent}%` : "No progress posted yet", late: null,
       });
@@ -98,15 +99,17 @@ export function buildEngineerHome(input: {
   for (const project of estimating) {
     const open = openEstimates.find((e) => e.project_id === project.id);
     if (open?.status === "returned") {
-      moves.push({ kind: "link", icon: "returned", key: `e-${project.id}`, href: `/projects/${project.id}?tab=estimate`, label: "Revise estimate",
+      moves.push({ kind: "link", at: open.submitted_at ?? "", icon: "returned", key: `e-${project.id}`, href: `/projects/${project.id}?tab=estimate`, label: "Revise estimate",
         title: `Fix returned estimate · ${project.name}`, sub: `CEO: “${open.return_reason ?? "see the estimate"}”`, late: null });
     }
     if (open?.status === "submitted") {
-      waiting.push({ key: `w-e-${project.id}`, title: `Estimate · ${project.name}`, status: { label: "With CEO", tone: "muted" }, sub: `${formatPeso(toCents(open.total))} submitted ${open.submitted_at ? formatDate(open.submitted_at.slice(0, 10)) : ""}` });
+      waiting.push({ at: open.submitted_at ?? "", key: `w-e-${project.id}`, title: `Estimate · ${project.name}`, status: { label: "With CEO", tone: "muted" }, sub: `${formatPeso(toCents(open.total))} submitted ${open.submitted_at ? formatDate(open.submitted_at.slice(0, 10)) : ""}` });
     }
   }
 
-  moves.sort((a, b) => (a.kind === "delivery" ? 0 : 1) - (b.kind === "delivery" ? 0 : 1));
+  // Newest first; reminders without a date (progress updates) go last.
+  moves.sort((a, b) => b.at.localeCompare(a.at));
+  waiting.sort((a, b) => b.at.localeCompare(a.at));
 
   const cards: (SiteCard | EstimateCard)[] = [
     ...site.map((project): SiteCard => {

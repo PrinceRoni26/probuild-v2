@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { manilaToday } from "@/lib/dates";
 import { getPublicProjects, getPublicSnapshot, getPublicSuggestions } from "@/features/site-requests/server/getPublicSite";
 import { buildPublicPlan, buildTracker } from "@/features/site-requests/utils/publicSite";
@@ -24,12 +23,10 @@ export default async function SiteRequestPage({ searchParams }: { searchParams: 
     <main className="min-h-screen bg-background">
       <header className="bg-gradient-to-br from-brand-deep via-[#135a60] to-primary px-4 pt-6 pb-16 text-white">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Link href="/auth/login" aria-label="Prodisenyo ProBuild — sign in">
-            <Image src="/brand/mark-white.png" alt="" width={110} height={80} className="h-10 w-auto" priority />
-          </Link>
+          <Image src="/brand/mark-white.png" alt="" width={110} height={80} className="h-10 w-auto" priority />
           <div>
             <h1 className="font-heading text-xl font-semibold">Site materials</h1>
-            <p className="text-sm text-white/80">Request materials and track them. No login needed.</p>
+            <p className="text-sm text-white/80">Request materials and track their status.</p>
           </div>
         </div>
       </header>
@@ -44,9 +41,6 @@ export default async function SiteRequestPage({ searchParams }: { searchParams: 
           tracker={snapshot ? buildTracker(snapshot) : []}
           today={today}
         />
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Have an account? <Link href="/auth/login" className="text-primary underline underline-offset-4">Sign in</Link>
-        </p>
       </div>
     </main>
   );

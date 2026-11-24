@@ -338,6 +338,31 @@ Decided by: Claude, after owner report (CEO on iPhone Chrome, deployed site, not
 - "Since" follows the newest row from the server, not the device clock.
 - The bell shows Live / Checking every 15 s / Offline so the state is visible on any device.
 
+### D-040 — Foreman Materials list: delivered lines and past extras (refines D-037)
+Decided by: owner
+- Materials shows only plan (estimate) lines. Past outside-the-plan items are not listed there
+  (they are in the Status tracker; their names still appear in search suggestions).
+- A plan line whose received quantity reaches the planned quantity shows "Delivered" and
+  "All N unit arrived", with no Request button — only a small "Need more? ›" link. That opens
+  the form linked to the line; the request goes to the CEO as above the plan with a required reason.
+- A line fully requested but not yet all delivered keeps its Request button; going above
+  what is left still needs a reason (unchanged).
+- Fixes the error "Enter the item name and unit" when tapping Request on a past extra item.
+
+### D-041 — Foreman page and list order adjustments
+Decided by: owner
+- Foreman page reached only by its link (`/request`): login page no longer shows the foreman
+  box; the foreman page has no "sign in" link and no "No login needed" text.
+- Tab "Status tracker" → "Status". Filters: All · With CEO (incl. returned, shown with a red tag)
+  · Approved · Ordered · Paid · Delivered. Cancelled/closed appear only under All.
+  "Sent from this phone" removed. Refresh button removed: the page refreshes quietly every
+  20 s while visible and when the phone returns to it, besides live events.
+- Needed-by "Pick date" is a real date input under the button, so iPhone opens its picker.
+- Newest first everywhere: CEO decision queue, purchaser board (within each tab), engineer
+  "Your move" / "Waiting" lists, purchase request lists, foreman Status.
+- Toasts are white with a colored icon (no orange backgrounds); bell count and phone menu dot
+  are red. (Amber stays for sidebar counts on desktop.)
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

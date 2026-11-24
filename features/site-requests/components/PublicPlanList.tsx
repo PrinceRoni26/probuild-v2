@@ -5,7 +5,7 @@ import { Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatQuantity } from "@/lib/money";
-import type { PublicPlanLine, Suggestion } from "@/features/site-requests/types";
+import { isFullyDelivered, type PublicPlanLine, type Suggestion } from "@/features/site-requests/types";
 
 export type Pick = { type: "plan"; line: PublicPlanLine } | { type: "other"; name: string; unit: string };
 
@@ -13,6 +13,7 @@ const norm = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[
 const matches = (text: string, words: string[]) => { const t = norm(text); return words.every((word) => t.includes(word)); };
 
 function leftText(line: PublicPlanLine) {
+  if (isFullyDelivered(line)) return `All ${formatQuantity(line.planned ?? 0)} ${line.unit} arrived`;
   if (line.left === null) return "Not on the plan";
   if (line.left <= 0) return line.received > 0 ? `All ${formatQuantity(line.planned ?? 0)} ${line.unit} requested` : "Fully requested";
   return `${formatQuantity(line.left)} ${line.unit} left`;
@@ -75,9 +76,16 @@ export function PublicPlanList({ lines, suggestions, onPick }: { lines: PublicPl
                     <span className="text-xs text-muted-foreground tabular-nums">{leftText(line)}</span>
                   </div>
                 </div>
-                <Button size="lg" className="h-11 shrink-0 px-5" onClick={() => onPick({ type: "plan", line })} aria-label={`Request ${line.name}`}>
-                  Request
-                </Button>
+                {isFullyDelivered(line) ? (
+                  <button type="button" onClick={() => onPick({ type: "plan", line })} aria-label={`Need more ${line.name}?`}
+                    className="min-h-11 shrink-0 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    Need more? ›
+                  </button>
+                ) : (
+                  <Button size="lg" className="h-11 shrink-0 px-5" onClick={() => onPick({ type: "plan", line })} aria-label={`Request ${line.name}`}>
+                    Request
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

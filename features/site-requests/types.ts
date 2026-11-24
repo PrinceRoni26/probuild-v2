@@ -42,6 +42,9 @@ export type PublicPlanLine = {
   open: OpenRequestNote[];
 };
 
+/** Everything planned has arrived: no Request button, only "Need more?" (above the plan). */
+export const isFullyDelivered = (line: PublicPlanLine) => line.planned !== null && line.planned > 0 && line.received >= line.planned;
+
 export type Suggestion = { name: string; unit: string };
 
 export const STAGES = ["With CEO", "Approved", "Ordered", "Paid", "Delivered"] as const;

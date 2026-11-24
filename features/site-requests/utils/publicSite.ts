@@ -92,7 +92,9 @@ export function buildPublicPlan(snapshot: SiteSnapshot, today: string): PublicPl
   const boq = snapshot.boq.map((item) => ({ ...item, lines: item.lines.map((line) => ({ ...line, unit_cost: null })) })) as unknown as BoqItemWithLines[];
   const plan = buildMaterialPlan(boq, snapshot.requests as unknown as RequestWithOrders[], today);
 
-  return plan.map((line) => {
+  // Materials shows the plan only. Past outside-the-plan extras live in the Status tracker,
+  // and their names still come up in search (D-040).
+  return plan.filter((line) => line.plannedLine).map((line) => {
     const lineId = line.plannedLine?.id ?? null;
     const own = snapshot.requests.filter((r) => (lineId ? r.estimate_item_id === lineId : r.id === line.key));
     const tags = own.map(requestTag);

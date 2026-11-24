@@ -173,7 +173,8 @@ export function sortBoard(items: BoardItem[]) {
   const rank: Record<BoardTab, number> = { mine: 0, waiting: 1, done: 2 };
   return [...items].sort((a, b) => {
     const tab = rank[STAGE_META[a.stage].tab] - rank[STAGE_META[b.stage].tab];
-    return tab !== 0 ? tab : a.request.needed_by.localeCompare(b.request.needed_by);
+    // Newest activity first within each tab (D-041).
+    return tab !== 0 ? tab : b.request.updated_at.localeCompare(a.request.updated_at);
   });
 }
 

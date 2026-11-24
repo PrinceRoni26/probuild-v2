@@ -26,7 +26,7 @@ export async function getPurchaseRequests(filter: {
   withPendingOrders?: boolean;
 } = {}) {
   const supabase = await createClient();
-  let query = supabase.from("purchase_requests").select(REQUEST_WITH_ORDERS).order("needed_by");
+  let query = supabase.from("purchase_requests").select(REQUEST_WITH_ORDERS).order("created_at", { ascending: false });
   if (filter.purchaserId) query = query.eq("purchaser_id", filter.purchaserId);
   if (filter.statuses) query = query.in("status", filter.statuses);
   const [{ data: requests, error }, { data: projects }] = await Promise.all([

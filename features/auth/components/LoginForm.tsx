@@ -2,10 +2,7 @@
 
 import { useActionState } from "react";
 import { signInAction, type SignInState } from "@/actions/auth";
-import Link from "next/link";
-import { ClipboardList, PackagePlus } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/app/FormField";
 import { Notice } from "@/components/app/PageHeader";
@@ -33,21 +30,7 @@ export function LoginForm({ next, initialError }: { next?: string; initialError:
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      <div className="mt-8 grid gap-3 rounded-xl border border-primary/20 bg-brand-soft p-4">
-        <div>
-          <p className="text-sm font-semibold text-brand-deep">On site? No login needed</p>
-          <p className="text-sm text-muted-foreground">Request materials straight to the CEO, and follow them until delivery.</p>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Link href="/request?tab=plan" className={cn(buttonVariants({ size: "lg" }), "h-11")}>
-            <PackagePlus aria-hidden /> Request materials
-          </Link>
-          <Link href="/request?tab=status" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 bg-card")}>
-            <ClipboardList aria-hidden /> Track status
-          </Link>
-        </div>
-      </div>
-      <p className="mt-6 text-xs text-muted-foreground">Forgot your password? Ask your administrator to reset it.</p>
+      <p className="mt-8 text-xs text-muted-foreground">Forgot your password? Ask your administrator to reset it.</p>
     </div>
   );
 }

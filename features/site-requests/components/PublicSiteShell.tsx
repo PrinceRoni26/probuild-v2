@@ -46,6 +46,23 @@ export function PublicSiteShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Quiet background refresh (like SWR): every 20 s while visible and whenever the page comes
+  // back into view. Live events (SiteNotifications) refresh sooner.
+  useEffect(() => {
+    if (!projectId) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    const timer = setInterval(refresh, 20_000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [projectId, router]);
+
   function switchTab(next: Tab) {
     setTab(next);
     // Both lists are already loaded, so switching is instant; keep the URL shareable.
@@ -66,7 +83,7 @@ export function PublicSiteShell({
   const fixCount = tracker.filter((item) => item.state === "returned").length;
   const tabs = [
     { key: "plan" as const, label: "Materials", Icon: PackageSearch, badge: 0 },
-    { key: "status" as const, label: "Status tracker", Icon: ClipboardList, badge: fixCount },
+    { key: "status" as const, label: "Status", Icon: ClipboardList, badge: fixCount },
   ];
 
   return (
@@ -111,7 +128,7 @@ export function PublicSiteShell({
             {loading || !projectId ? <PublicListSkeleton /> : tab === "plan" ? (
               <PublicPlanList lines={plan} suggestions={suggestions} onPick={(pick) => setSheet({ kind: "new", pick })} />
             ) : (
-              <PublicTracker items={tracker} mine={mine} sender={sender} onNeedSender={() => setOnboarding(true)}
+              <PublicTracker items={tracker} sender={sender} onNeedSender={() => setOnboarding(true)}
                 onEdit={(item) => setSheet({ kind: "edit", item })} />
             )}
           </div>

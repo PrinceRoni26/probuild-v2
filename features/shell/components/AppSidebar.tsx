@@ -63,7 +63,7 @@ export function AppSidebar({
         >
           {menuOpen ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
           <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
-          {!menuOpen && totalWaiting > 0 ? <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-attention" /> : null}
+          {!menuOpen && totalWaiting > 0 ? <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-danger" /> : null}
         </button>
         <Image src="/brand/mark-white.png" alt="" width={44} height={32} className="h-7 w-auto md:h-8" priority />
         <div className="min-w-0 flex-1 leading-tight">

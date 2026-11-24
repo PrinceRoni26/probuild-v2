@@ -17,7 +17,7 @@ import { PlanProgress } from "@/features/site-requests/components/PlanProgress";
 import { NeededByPicker } from "@/features/site-requests/components/NeededByPicker";
 import { senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { Pick } from "@/features/site-requests/components/PublicPlanList";
-import type { TrackerItem } from "@/features/site-requests/types";
+import { isFullyDelivered, type TrackerItem } from "@/features/site-requests/types";
 
 export type SheetMode = { kind: "new"; pick: Pick } | { kind: "edit"; item: TrackerItem };
 
@@ -30,8 +30,10 @@ export function PublicRequestSheet({
   const router = useRouter();
   const edit = mode.kind === "edit" ? mode.item : null;
   const pick = mode.kind === "new" ? mode.pick : null;
-  const line = pick?.type === "plan" ? pick.line : null;
-  const other = pick?.type === "other" ? pick : null;
+  // A plan pick always carries its estimate line; anything else is sent as outside the plan.
+  const line = pick?.type === "plan" && pick.line.lineId ? pick.line : null;
+  const other = pick?.type === "other" ? pick : pick?.type === "plan" && !pick.line.lineId ? { type: "other" as const, name: pick.line.name, unit: pick.line.unit } : null;
+  const extra = line ? isFullyDelivered(line) : false;
 
   const [itemName, setItemName] = useState(other?.name ?? "");
   const [unit, setUnit] = useState(other?.unit ?? "");
@@ -47,7 +49,7 @@ export function PublicRequestSheet({
   const above = line?.left != null && typed !== null && typed > Math.round(Math.max(line.left, 0) * 100);
   const showAbove = above || Boolean(edit?.aboveReason);
   const unitLabel = edit?.unit ?? line?.unit ?? unit;
-  const title = edit ? `Fix & resend #${edit.requestNo}` : line ? line.name : other?.name ? other.name : "Something not on the plan";
+  const title = edit ? `Fix & resend #${edit.requestNo}` : line ? (extra ? `More ${line.name}` : line.name) : other?.name ? other.name : "Something not on the plan";
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,6 +57,7 @@ export function PublicRequestSheet({
     if (!senderReady(sender)) return onChangeSender();
     if (typed === null || typed <= 0) return setError("Enter how many you need.");
     if (!neededBy) return setError("Choose when you need it.");
+    if (above && !aboveReason.trim()) return setError("Say why you need more than the plan.");
     const common = { ...sender, quantity, neededBy, priority: "medium" as const, notes, aboveReason: showAbove ? aboveReason : "" };
     startTransition(async () => {
       if (edit) {
@@ -93,6 +96,9 @@ export function PublicRequestSheet({
 
         {edit?.reason ? <Notice tone="danger">CEO: {edit.reason}</Notice> : null}
         {line ? <PlanProgress line={line} /> : null}
+        {extra ? (
+          <p className="text-sm text-muted-foreground">Everything planned has arrived. Extra goes to the CEO as <strong className="text-foreground">above the plan</strong>, so say why it&apos;s needed.</p>
+        ) : null}
 
         {other ? (
           <div className="grid grid-cols-[1fr_6.5rem] gap-3">
@@ -116,7 +122,7 @@ export function PublicRequestSheet({
 
         {showAbove ? (
           <FormField label="Why more than the plan?" htmlFor="sheet-above" hint="The CEO sees this.">
-            {above ? <p className="flex items-center gap-1.5 text-sm text-danger"><AlertTriangle aria-hidden className="size-4" /> More than what is left on the plan.</p> : null}
+            {above && !extra ? <p className="flex items-center gap-1.5 text-sm text-danger"><AlertTriangle aria-hidden className="size-4" /> More than what is left on the plan.</p> : null}
             <Textarea id="sheet-above" value={aboveReason} maxLength={1000} onChange={(e) => setAboveReason(e.target.value)} />
           </FormField>
         ) : null}

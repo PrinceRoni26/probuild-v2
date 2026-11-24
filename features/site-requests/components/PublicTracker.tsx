@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cancelSiteRequestAction } from "@/actions/siteRequests";
 import { Button } from "@/components/ui/button";
@@ -19,57 +18,48 @@ import { StageTimeline } from "@/features/site-requests/components/StageTimeline
 import { senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { TrackerItem } from "@/features/site-requests/types";
 
-type Filter = "all" | "mine" | "fix" | "open" | "done";
+type Filter = "all" | "ceo" | "approved" | "ordered" | "paid" | "delivered";
+
+/** Which stage chip a request belongs to. Returned waits on the CEO; cancelled/closed show only under All. */
+function stageOf(item: TrackerItem): Exclude<Filter, "all"> | null {
+  if (item.state === "cancelled" || item.state === "closed") return null;
+  if (item.state === "returned") return "ceo";
+  return (["ceo", "approved", "ordered", "paid", "delivered"] as const)[Math.min(item.step, 4)];
+}
+
+const CHIPS: { key: Filter; label: string }[] = [
+  { key: "all", label: "All" }, { key: "ceo", label: "With CEO" }, { key: "approved", label: "Approved" },
+  { key: "ordered", label: "Ordered" }, { key: "paid", label: "Paid" }, { key: "delivered", label: "Delivered" },
+];
 
 export function PublicTracker({
-  items, mine, sender, onNeedSender, onEdit,
+  items, sender, onNeedSender, onEdit,
 }: {
-  items: TrackerItem[]; mine: number[]; sender: Sender; onNeedSender: () => void; onEdit: (item: TrackerItem) => void;
+  items: TrackerItem[]; sender: Sender; onNeedSender: () => void; onEdit: (item: TrackerItem) => void;
 }) {
-  const router = useRouter();
-  const [filter, setFilter] = useState<Filter>(mine.length ? "mine" : "all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [cancelling, setCancelling] = useState<TrackerItem | null>(null);
-  const [refreshing, startRefresh] = useTransition();
-  const mineSet = new Set(mine);
-  const counts = {
-    all: items.length,
-    mine: items.filter((item) => mineSet.has(item.requestNo)).length,
-    fix: items.filter((item) => item.state === "returned").length,
-    open: items.filter((item) => item.state === "active").length,
-    done: items.filter((item) => ["done", "closed", "cancelled"].includes(item.state)).length,
-  };
-  const visible = items.filter((item) =>
-    filter === "mine" ? mineSet.has(item.requestNo)
-    : filter === "fix" ? item.state === "returned"
-    : filter === "open" ? item.state === "active"
-    : filter === "done" ? ["done", "closed", "cancelled"].includes(item.state) : true);
-  const chips: { key: Filter; label: string }[] = [
-    { key: "all", label: "All" }, { key: "mine", label: "Sent from this phone" }, { key: "fix", label: "Needs fixing" },
-    { key: "open", label: "In progress" }, { key: "done", label: "Done" },
-  ];
+  const count = (key: Filter) => (key === "all" ? items.length : items.filter((item) => stageOf(item) === key).length);
+  const visible = filter === "all" ? items : items.filter((item) => stageOf(item) === filter);
+  const returned = items.filter((item) => item.state === "returned").length;
 
   return (
     <section aria-labelledby="tracker-heading" className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="tracker-heading" className="font-heading text-lg font-semibold text-brand-deep">Status tracker</h2>
-        <Button variant="ghost" size="sm" className="h-9" loading={refreshing} onClick={() => startRefresh(() => router.refresh())}>
-          {refreshing ? null : <RefreshCw aria-hidden />} Refresh
-        </Button>
-      </div>
-      <div role="group" aria-label="Show" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {chips.map((chip) => (
+      <h2 id="tracker-heading" className="font-heading text-lg font-semibold text-brand-deep">Status</h2>
+      <div role="group" aria-label="Filter by stage" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {CHIPS.map((chip) => (
           <button key={chip.key} type="button" aria-pressed={filter === chip.key} onClick={() => setFilter(chip.key)}
             className={cn("min-h-10 shrink-0 rounded-full border px-3.5 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
               filter === chip.key ? "border-primary bg-brand-soft font-semibold text-primary" : "border-input bg-card",
-              chip.key === "fix" && counts.fix > 0 && filter !== chip.key && "border-danger/40 text-danger")}>
-            {chip.label} <span className="tabular-nums">({counts[chip.key]})</span>
+              chip.key === "ceo" && returned > 0 && filter !== chip.key && "border-danger/40 text-danger")}>
+            {chip.label} <span className="tabular-nums">({count(chip.key)})</span>
           </button>
         ))}
       </div>
 
       {visible.length === 0 ? (
         <p className="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-          {filter === "mine" ? "Nothing sent from this phone yet." : "Nothing here."}
+          Nothing here.
         </p>
       ) : (
         <ul className="grid gap-3">

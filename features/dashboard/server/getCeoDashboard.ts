@@ -64,10 +64,10 @@ export async function getCeoDashboard() {
     ),
     ...requests.filter((request) => request.status === "submitted").map((request) => requestDecision(request, ctx)),
     ...estimates.map((estimate) => estimateDecision(estimate, ctx)),
-  ].sort((a, b) => a.waitingSince.localeCompare(b.waitingSince));
+  ].sort((a, b) => b.waitingSince.localeCompare(a.waitingSince)); // newest first (D-041)
 
   const late = lateDeliveries(requests, today);
-  const oldest = decisions[0]?.waitingSince;
+  const oldest = decisions.map((d) => d.waitingSince).sort()[0];
   const stats = dashboardStats(projects, requests, late, { count: decisions.length, oldestAge: oldest ? ageText(oldest, now) : null });
   const health = healthRows(projects, baselines, requests, late, new Set(estimates.map((estimate) => estimate.project_id)));
 

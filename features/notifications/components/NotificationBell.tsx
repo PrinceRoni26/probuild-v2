@@ -80,7 +80,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         className="relative flex size-11 shrink-0 items-center justify-center rounded-lg text-white hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none">
         <Bell aria-hidden className="size-5" />
         {unread ? (
-          <span aria-hidden className={cn("absolute top-1 right-1 flex min-w-5 items-center justify-center rounded-full bg-attention px-1 text-[11px] font-bold text-attention-foreground tabular-nums")}>
+          <span aria-hidden className={cn("absolute top-1 right-1 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white tabular-nums")}>
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
