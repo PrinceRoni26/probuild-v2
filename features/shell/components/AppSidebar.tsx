@@ -5,10 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Building2, Calculator, FolderKanban, Home, LayoutDashboard, LogOut, Menu, Settings, ShoppingCart, Users, Wallet, X,
+  Building2, Calculator, FolderKanban, Home, LayoutDashboard, Menu, Settings, ShoppingCart, Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
-import { signOutAction } from "@/actions/auth";
+import { SignOutButton } from "@/components/app/SignOutButton";
 import { AttentionCount } from "@/components/app/StatusBadge";
 import type { NavIcon } from "@/lib/auth/routeAccess";
 import { cn } from "@/lib/utils";
@@ -112,14 +112,9 @@ export function AppSidebar({
               <p className="text-xs text-sidebar-muted">{roleLabel}</p>
             </div>
           </div>
-          <form action={signOutAction} className="mt-3">
-            <button
-              type="submit"
-              className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent/60 hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-            >
-              <LogOut aria-hidden className="size-4" /> Sign out
-            </button>
-          </form>
+          <div className="mt-3">
+            <SignOutButton className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent/60 hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none" />
+          </div>
         </div>
       </div>
     </aside>

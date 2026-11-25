@@ -37,8 +37,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       toastOptions={{
+        // White card, dark text, one colored edge + icon per type: readable on every
+        // background (AA contrast), no colored fills (D-042).
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast !bg-card !text-foreground !border !border-border !shadow-lg !border-l-4 !border-l-primary",
+          title: "!text-sm !font-semibold !text-foreground",
+          description: "!text-sm !text-muted-foreground !opacity-100",
+          actionButton: "!h-8 !rounded-md !bg-primary !px-3 !text-xs !font-semibold !text-primary-foreground",
+          cancelButton: "!h-8 !rounded-md !bg-muted !px-3 !text-xs !text-foreground",
+          closeButton: "!bg-card !text-foreground !border-border",
+          success: "!border-l-success",
+          info: "!border-l-primary",
+          warning: "!border-l-primary",
+          error: "!border-l-danger",
         },
       }}
       {...props}

@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessPath, ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
+import { ALL_ROLES, canAccessPath, ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
+import { runAction, UserError } from "@/lib/actionResult";
 
 const LOGIN_EMAIL_DOMAIN = "probuild.local";
 
@@ -48,4 +49,25 @@ export async function signOutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/auth/login");
+}
+
+const passwordSchema = z.object({
+  current: z.string().min(1, "Enter your current password."),
+  next: z.string().min(8, "The new password needs at least 8 characters.").max(72, "The new password is too long."),
+});
+
+/** Any signed-in user: change own password after confirming the current one. */
+export async function changePasswordAction(input: z.input<typeof passwordSchema>) {
+  return runAction([...ALL_ROLES], async () => {
+    const value = passwordSchema.parse(input);
+    if (value.current === value.next) throw new UserError("Choose a password different from the current one.");
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user?.email) throw new UserError("Your session has ended. Sign in again.");
+    const check = await supabase.auth.signInWithPassword({ email: user.email, password: value.current });
+    if (check.error) throw new UserError("Your current password is not correct.");
+    const { error } = await supabase.auth.updateUser({ password: value.next });
+    if (error) throw new UserError("Could not change the password. Try a different one.");
+    return null;
+  });
 }

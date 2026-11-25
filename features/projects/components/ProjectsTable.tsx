@@ -13,7 +13,37 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
     return <EmptyState title="No projects yet.">Projects you create or are assigned to appear here.</EmptyState>;
   }
   return (
-    <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+    <>
+    {/* Phones: one card per project (the table needs ~900px). */}
+    <ul className="grid gap-3 md:hidden">
+      {projects.map((project) => (
+        <li key={project.id}>
+          <Link href={`/projects/${project.id}`}
+            className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground">{project.name}</p>
+                <p className="text-xs text-muted-foreground">{project.location}</p>
+              </div>
+              <StatusBadge {...PROJECT_STATUS[project.status]} />
+            </div>
+            <div className="flex items-center gap-2" aria-label={project.latestProgress === null ? "No progress yet" : `Progress ${project.latestProgress}%`}>
+              <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, project.latestProgress ?? 0)}%` }} />
+              </span>
+              <span className="w-10 text-right text-xs tabular-nums">{project.latestProgress === null ? "—" : `${project.latestProgress}%`}</span>
+            </div>
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <div><dt className="text-muted-foreground">Budget</dt><dd className="font-medium tabular-nums">{formatPesoValue(project.budget_ceiling)}</dd></div>
+              <div><dt className="text-muted-foreground">Schedule</dt><dd>{formatDate(project.start_date)} – {formatDate(project.end_date)}</dd></div>
+              <div className="col-span-2"><dt className="sr-only">Engineers</dt>
+                <dd className="text-muted-foreground">Estimate: {personName(people, project.estimate_engineer_id)} · Site: {personName(people, project.site_engineer_id)}</dd></div>
+            </dl>
+          </Link>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden overflow-hidden rounded-xl border bg-card shadow-xs md:block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -69,5 +99,6 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
         </TableBody>
       </Table>
     </div>
+    </>
   );
 }

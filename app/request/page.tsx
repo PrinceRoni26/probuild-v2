@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { cookies } from "next/headers";
 import { manilaToday } from "@/lib/dates";
 import { getPublicProjects, getPublicSnapshot, getPublicSuggestions } from "@/features/site-requests/server/getPublicSite";
 import { buildPublicPlan, buildTracker } from "@/features/site-requests/utils/publicSite";
@@ -11,7 +12,9 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Public, no sign-in (D-035). Registered in OPEN_PATHS in lib/auth/routeAccess.ts. */
 export default async function SiteRequestPage({ searchParams }: { searchParams: Promise<{ project?: string; tab?: string }> }) {
-  const { project, tab } = await searchParams;
+  const { project: fromUrl, tab } = await searchParams;
+  // Last site chosen on this phone (set by the page), so returning foremen land on it directly.
+  const project = fromUrl ?? (await cookies()).get("probuild_site_project")?.value;
   const today = manilaToday();
   const [projects, snapshot, suggestions] = await Promise.all([
     getPublicProjects(),

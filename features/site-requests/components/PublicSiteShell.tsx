@@ -6,7 +6,7 @@ import { ClipboardList, PackageSearch, UserRound } from "lucide-react";
 import { NativeSelect } from "@/components/app/FormField";
 import { Notice } from "@/components/app/PageHeader";
 import { cn } from "@/lib/utils";
-import { readMine, readSender, saveSender } from "@/features/site-requests/utils/deviceStore";
+import { readMine, readSender, rememberProject, saveSender } from "@/features/site-requests/utils/deviceStore";
 import { PublicPlanList } from "@/features/site-requests/components/PublicPlanList";
 import { PublicTracker } from "@/features/site-requests/components/PublicTracker";
 import { PublicListSkeleton } from "@/features/site-requests/components/PublicListSkeleton";
@@ -42,7 +42,11 @@ export function PublicSiteShell({
     setReady(true);
     if (!senderReady(saved)) setOnboarding(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-    if (!projectId && projects.some((p) => p.id === saved.projectId)) startLoading(() => router.replace(url(saved.projectId, initialTab)));
+    if (projectId) rememberProject(projectId);
+    else if (projects.some((p) => p.id === saved.projectId)) {
+      rememberProject(saved.projectId);
+      startLoading(() => router.replace(url(saved.projectId, initialTab)));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -71,6 +75,7 @@ export function PublicSiteShell({
 
   function chooseProject(id: string) {
     saveSender({ ...sender, projectId: id });
+    rememberProject(id);
     startLoading(() => router.push(url(id, tab), { scroll: false }));
   }
 

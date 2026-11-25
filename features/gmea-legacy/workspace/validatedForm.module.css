@@ -1,0 +1,20 @@
+.form .compactAlert {
+  flex-shrink: 0;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.form input[aria-invalid="true"],
+.form select[aria-invalid="true"],
+.form textarea[aria-invalid="true"] {
+  border: 1px solid #e11d48 !important;
+  outline-color: #e11d48 !important;
+  box-shadow: 0 0 0 1px #e11d48 !important;
+}

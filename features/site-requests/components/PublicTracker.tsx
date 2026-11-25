@@ -13,7 +13,6 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatQuantity } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { PRIORITY_LABELS } from "@/features/purchasing/utils/purchaseStatus";
 import { StageTimeline } from "@/features/site-requests/components/StageTimeline";
 import { senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { TrackerItem } from "@/features/site-requests/types";
@@ -69,7 +68,7 @@ export function PublicTracker({
                 <div className="min-w-0">
                   <p className="font-semibold">{item.itemName}</p>
                   <p className="text-sm tabular-nums">{formatQuantity(item.quantity)} {item.unit}
-                    <span className="text-muted-foreground"> · #{item.requestNo} · {PRIORITY_LABELS[item.priority]}</span></p>
+                    <span className="text-muted-foreground"> · #{item.requestNo}</span></p>
                 </div>
                 <StatusBadge label={item.label} tone={item.tone} />
               </div>

@@ -19,7 +19,7 @@ export function requesterLabel(
   request: { source: string; requester_name: string | null; requested_by: string | null },
   nameOf: (id: string | null) => string,
 ) {
-  return request.source === "site" ? `${request.requester_name ?? "Site"} (site, no login)` : nameOf(request.requested_by);
+  return request.source === "site" ? `${request.requester_name ?? "Foreman"} (foreman)` : nameOf(request.requested_by);
 }
 
 /** A returned request with no CEO reason was withdrawn by the site engineer (D-032). */

@@ -2,16 +2,14 @@ import { cn } from "@/lib/utils";
 
 export type BandTile = { label: string; value: string; accent?: boolean };
 
-/** Phone-only summary: up to three numbers on the deep-teal band. Amber value = waiting for this user. */
+/** Phone-only summary: up to three numbers as white cards, matching the desktop stat cards. */
 export function StatBand({ tiles }: { tiles: BandTile[] }) {
   return (
-    <dl className="grid grid-cols-3 gap-2 rounded-xl bg-brand-deep p-2 md:hidden">
+    <dl className="grid grid-cols-3 gap-2 md:hidden">
       {tiles.map((tile) => (
-        <div key={tile.label} className="min-w-0 rounded-lg bg-sidebar-accent px-3 py-2">
-          <dt className="text-xs text-sidebar-muted">{tile.label}</dt>
-          <dd className={cn("text-xl leading-tight font-bold [overflow-wrap:anywhere] tabular-nums", tile.accent ? "text-attention" : "text-white")}>
-            {tile.value}
-          </dd>
+        <div key={tile.label} className={cn("min-w-0 rounded-xl border bg-card px-3 py-2.5 shadow-xs", tile.accent && "border-attention/60 ring-1 ring-attention/30")}>
+          <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{tile.label}</dt>
+          <dd className="mt-0.5 text-lg leading-tight font-semibold text-foreground [overflow-wrap:anywhere] tabular-nums">{tile.value}</dd>
         </div>
       ))}
     </dl>

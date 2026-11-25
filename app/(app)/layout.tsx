@@ -3,9 +3,14 @@ import { requireRole } from "@/lib/auth/session";
 import { navItemsForRole, ROLE_LABELS } from "@/lib/auth/routeAccess";
 import { AppSidebar } from "@/features/shell/components/AppSidebar";
 import { getNavBadges } from "@/features/shell/server/getNavBadges";
+import GmeaShell from "@/features/gmea-legacy/shell/GmeaShell";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await requireRole();
+  // The GMEA account keeps the old ProBuild frame (D-043).
+  if (session.profile.role === "gmea") {
+    return <GmeaShell profile={session.profile}>{children}</GmeaShell>;
+  }
   const badges = await getNavBadges(session);
   const { profile } = session;
   return (

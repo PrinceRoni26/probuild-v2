@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { RequestPhotosButton } from "@/features/purchasing/components/RequestPhotosButton";
-import { StatusBadge } from "@/components/app/StatusBadge";
 import { cn } from "@/lib/utils";
 import { formatPeso } from "@/lib/money";
 import type { DecisionItem } from "@/features/dashboard/utils/decisions";
@@ -35,7 +34,7 @@ function PriceBars({ item }: { item: DecisionItem }) {
 export function DecisionDetail({ item, framed = true }: { item: DecisionItem; framed?: boolean }) {
   return (
     <section aria-label={item.title} className={cn("grid divide-y", framed && "rounded-xl border bg-card shadow-xs")}>
-      <header className="grid gap-2 p-4">
+      <header className={cn("grid gap-2 p-4", !framed && "pr-14")}>
         <p className="text-xs text-muted-foreground">{item.kindLabel} · {item.projectName}</p>
         <h2 className="text-xl font-semibold text-brand-deep">{item.title}</h2>
         <p className={cn("rounded-md px-3 py-2 text-sm", item.flag.tone === "danger" || item.flag.tone === "warning" ? "bg-warning-soft text-warning" : "bg-info-soft text-info")}>
@@ -43,7 +42,6 @@ export function DecisionDetail({ item, framed = true }: { item: DecisionItem; fr
         </p>
         {item.site ? (
           <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed px-3 py-2 text-sm">
-            <StatusBadge label="From site — no login" tone="neutral" />
             <span>{item.site.name} · <a href={`tel:${item.site.phone}`} className="text-primary underline underline-offset-4">{item.site.phone}</a></span>
             <RequestPhotosButton requestId={item.site.requestId} count={item.site.photoCount} />
           </div>

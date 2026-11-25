@@ -23,7 +23,7 @@ export const ROLE_HOME: Record<AppRole, string> = {
   payroll_manager: "/payroll",
   engineer: "/projects",
   purchaser: "/purchasing",
-  gmea: "/gmea",
+  gmea: "/gmea-dashboard",
   employee: "/home",
 };
 
@@ -48,7 +48,14 @@ export const ROUTES: readonly RouteRule[] = [
   { prefix: "/catalog", roles: ["ceo", "engineer"], nav: { label: "Cost catalog", icon: "catalog" } },
   { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users" } },
   { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll" } },
-  { prefix: "/gmea", roles: ["gmea"], nav: { label: "GMEA", icon: "gmea" } },
+  // GMEA workspace (D-043): the GMEA account uses the old frame and its own sidebar;
+  // the CEO reads it inside V2's frame, with the same three entries the old CEO sidebar had.
+  { prefix: "/gmea-overview", roles: ["gmea", "ceo"], nav: { label: "GMEA overview", icon: "gmea" } },
+  { prefix: "/gmea-projects", roles: ["gmea", "ceo"], nav: { label: "GMEA electronics & solar", icon: "gmea" } },
+  { prefix: "/gmea-rentals", roles: ["gmea", "ceo"], nav: { label: "GMEA rentals", icon: "gmea" } },
+  { prefix: "/gmea-dashboard", roles: ["gmea", "ceo"] },
+  { prefix: "/gmea-operation-expenses", roles: ["gmea", "ceo"] },
+  { prefix: "/gmea", roles: ["gmea", "ceo"] }, // old V2 placeholder; redirects to /gmea-dashboard
   { prefix: "/home", roles: ["employee"], nav: { label: "Home", icon: "home" } },
   { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings" } },
 ];

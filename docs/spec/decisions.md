@@ -363,6 +363,68 @@ Decided by: owner
 - Toasts are white with a colored icon (no orange backgrounds); bell count and phone menu dot
   are red. (Amber stays for sidebar counts on desktop.)
 
+### D-042 — CEO mobile pass, settings, loading and toast clean-up
+Decided by: owner (list), Claude (details)
+- Project health moved off the dashboard into Projects → "Health" tab (CEO).
+- Phone stat tiles are white cards like desktop (no dark-teal band).
+- Dashboard: "From site — no login" badge and Priority removed; foreman requests read
+  "<name> (foreman)". Foreman Status cards no longer show priority.
+- Toasts: white card, dark text, colored left edge and icon (AA contrast); no colored fills.
+- Project tabs: only the current tab is underlined; the pending bar and hover underline removed.
+- All dialogs: bottom sheet on phones, scroll inside (max 92% height), sticky footer, 40px close.
+  CEO project list shows cards on phones instead of a wide table.
+- One skeleton per page: removed the app-wide loading screen; the project list's skeleton no
+  longer wraps project pages (route group `projects/(list)`). The foreman page remembers the
+  chosen site in a cookie so it opens on it directly.
+- Settings: profile, notification settings (sound, phone alerts), foreman link with copy/share
+  (CEO, engineers), password change (current password required), sign out.
+- Sign out shows a spinner everywhere.
+
+## 2026-11-25
+
+### D-043 — GMEA workspace moved to V2 with its old look; data migrated from the old system
+Decided by: owner (2026-11-25, asked by Claude).
+Decision:
+- **Scope:** GMEA only. The 21 `gmea_*` tables and the GMEA screens move from the old
+  system; construction, payroll and user accounts are not part of this migration.
+- **Look unchanged (owner instruction):** the GMEA account keeps the old ProBuild UI,
+  including the old frame (sidebar "Overview Dashboard / Electronics & Solar / Rentals",
+  mobile top bar, account card). The CEO reads GMEA pages inside V2's frame; the pages
+  themselves keep the old look. Screens were compared pixel by pixel against the old app.
+  Exceptions to D-031 and the UI rules in `CLAUDE.md` for `features/gmea-*`,
+  `features/gmea-legacy/`, `app/(app)/gmea-*`: raw Tailwind palette colours, the old
+  `brand-*`/`apple-*` colours, the old fonts, and `lucide-react-gmea` (lucide-react
+  0.577, the old icon drawings). They live in a `.gmea-legacy` CSS scope in
+  `app/globals.css` (Tailwind v3 palette, radii, line heights, `space-y`/`divide-y`).
+  Do not use these outside GMEA.
+- **Code copied (owner instruction), plumbing changed to V2 rules:** reads use the
+  session client and RLS; every write is a server action calling a `gmea_*` RPC that
+  identifies the actor with `auth.uid()`, re-checks the role, checks `version`, and
+  writes `audit_logs`. The old `p_actor` RPCs stay as internal functions nobody can
+  execute directly (`20261125000002_gmea_v2_access.sql`). No service-role key in GMEA.
+- **Hard delete kept for GMEA (owner decision):** GMEA projects, rentals, equipment,
+  operation expenses and customer income can still be permanently deleted, as before.
+  This is an exception to "Never hard-delete financial records"; each delete writes
+  an audit row with the deleted record.
+- **Routes:** old names kept (`/gmea-dashboard`, `/gmea-projects/**`, `/gmea-rentals/**`,
+  `/gmea-operation-expenses`, `/gmea-overview/**`); GMEA lands on `/gmea-dashboard`;
+  `/gmea` redirects there. CEO: read-only, with the old CEO sidebar's three GMEA entries
+  and the unread rental-expense badge.
+- **Data:** loaded from CSV exports of the old database with `scripts/gmea-import.mjs`
+  (runbook: `docs/spec/gmea-migration.md`). Every user reference (created/updated/
+  recorded/voided/completed/imported by) points to the V2 GMEA account (owner decision);
+  unread-expense notifications point to the V2 CEO. Ids, versions and timestamps are kept.
+  Cutover: load now, top up later by re-running the import (upsert by id; `--prune`
+  removes rows deleted in the old system).
+- **Left out:** the old command-line workbook importers (`gmeaRentalWorkbookImport`,
+  `gmeaRentalWeeklyImport`, `gmeaRentalIncomeImport`, `gmeaContractReconciliation`,
+  weekly exclusions). No screen used them; their past results are in the migrated data.
+Affects: `supabase/migrations/20261125000001_gmea_schema.sql`,
+`supabase/migrations/20261125000002_gmea_v2_access.sql`, `features/gmea-*`,
+`features/gmea-legacy/`, `actions/gmea*.ts`, `app/(app)/gmea-*`, `app/(app)/layout.tsx`,
+`app/globals.css`, `lib/auth/routeAccess.ts`, `features/shell/server/getNavBadges.ts`,
+`next.config.ts` (CSS modules), `scripts/gmea-import.mjs`, `package.json`.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

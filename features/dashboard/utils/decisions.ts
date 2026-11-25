@@ -1,7 +1,7 @@
 import type { BadgeTone } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatPeso, formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
-import { PRIORITY_LABELS, lastApprovedPrice, requesterLabel } from "@/features/purchasing/utils/purchaseStatus";
+import { lastApprovedPrice, requesterLabel } from "@/features/purchasing/utils/purchaseStatus";
 import type { EstimateItemRow, EstimateRow, OrderWithDeliveries, ProjectRow, RequestWithOrders } from "@/types/app";
 
 /** One thing waiting for the CEO: an order price, a purchase request, or an estimate. Built on the server. */
@@ -151,7 +151,7 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
   return {
     key: `request-${request.id}`,
     kind: "request",
-    kindLabel: request.source === "site" ? "Purchase request · from site" : "Purchase request",
+    kindLabel: "Purchase request",
     ...ctxBase,
     title: `${request.item_name} — ${formatQuantity(request.quantity)} ${request.unit}`,
     meta: `${ctxBase.projectName} · #${request.request_no} · ${requesterLabel(request, ctx.personName)}`,
@@ -175,7 +175,6 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
       { label: "This request", value: `${formatQuantity(request.quantity)} ${request.unit}` },
       { label: "Estimate unit cost", value: unitCents === null ? "—" : formatPeso(unitCents) },
       { label: "Needed by", value: formatDate(request.needed_by) },
-      { label: "Priority", value: PRIORITY_LABELS[request.priority] },
     ],
     notes: [
       request.above_estimate_reason ? `Reason: ${request.above_estimate_reason}` : "",

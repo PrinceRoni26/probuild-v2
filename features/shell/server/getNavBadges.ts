@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Session } from "@/lib/auth/session";
 import { getPurchaseRequests } from "@/features/purchasing/server/getPurchaseQueues";
@@ -10,12 +11,17 @@ export async function getNavBadges(session: Session): Promise<Record<string, num
   const count = async (query: PromiseLike<{ count: number | null }>) => (await query).count ?? 0;
 
   if (session.profile.role === "ceo") {
-    const [estimates, requests, prices] = await Promise.all([
+    // GMEA tables are not in the generated types yet (they are typed inside features/gmea-*).
+    const untyped = supabase as unknown as SupabaseClient;
+    const [estimates, requests, prices, gmeaRentalExpenses] = await Promise.all([
       count(supabase.from("estimates").select("id", { count: "exact", head: true }).eq("status", "submitted")),
       count(supabase.from("purchase_requests").select("id", { count: "exact", head: true }).eq("status", "submitted")),
       count(supabase.from("purchase_orders").select("id", { count: "exact", head: true }).eq("status", "price_pending")),
+      // Unread new GMEA rental expenses, as the old CEO sidebar showed on Rentals.
+      count(untyped.from("gmea_rental_expense_notifications").select("id", { count: "exact", head: true })
+        .eq("recipient_id", session.userId).is("read_at", null)),
     ]);
-    return { "/dashboard": estimates + requests + prices };
+    return { "/dashboard": estimates + requests + prices, "/gmea-rentals": gmeaRentalExpenses };
   }
 
   if (session.profile.role === "engineer") {

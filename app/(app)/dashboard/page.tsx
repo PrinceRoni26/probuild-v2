@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { getCeoDashboard } from "@/features/dashboard/server/getCeoDashboard";
 import { CeoStats } from "@/features/dashboard/components/CeoStats";
 import { DecisionQueue } from "@/features/dashboard/components/DecisionQueue";
-import { ProjectHealth } from "@/features/dashboard/components/ProjectHealth";
 
 export default async function CeoDashboardPage() {
   await requireRole("ceo");
@@ -11,10 +10,9 @@ export default async function CeoDashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Decide what is waiting for you, then check how each project is spending." />
+      <PageHeader title="Dashboard" description="Decide what is waiting for you. Project health is under Projects." />
       <CeoStats stats={stats} health={health} />
       <DecisionQueue items={decisions} />
-      <ProjectHealth rows={health} />
     </>
   );
 }

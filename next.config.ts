@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        // CSS modules (GMEA screens, D-043) contain no Tailwind syntax; leaving them to
+        // Next.js keeps their class names scoped. Rewriting them "as *.css" drops that.
+        condition: { not: { path: "*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

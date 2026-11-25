@@ -45,3 +45,12 @@ export function addMine(requestNo: number) {
     // Storage blocked: the filter just stays empty.
   }
 }
+
+/** Remembers the chosen site for the server too, so the page opens on it without a reload. */
+export function rememberProject(projectId: string) {
+  try {
+    document.cookie = `probuild_site_project=${encodeURIComponent(projectId)}; path=/request; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+  } catch {
+    // Cookies blocked: the page asks again next time.
+  }
+}

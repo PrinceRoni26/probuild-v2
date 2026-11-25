@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LinkPendingBar } from "@/components/app/LinkPendingBar";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
@@ -50,12 +49,12 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
             aria-current={item === tab ? "page" : undefined}
             href={`/projects/${project.id}?tab=${item}`}
             className={cn(
-              "relative border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors",
-              item === tab ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              "border-b-2 px-3 py-3 text-sm whitespace-nowrap focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              // Only the current tab is underlined (no hover underline: on phones it sticks after a tap).
+              item === tab ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {TAB_LABELS[item]}
-            {item !== tab ? <LinkPendingBar /> : null}
           </Link>
         ))}
       </nav>

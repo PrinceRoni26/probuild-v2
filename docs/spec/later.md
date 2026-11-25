@@ -26,6 +26,8 @@ advances, leave → submits the payroll run → CEO approves or rejects.
 
 ## GMEA (roles: gmea, ceo read-only)
 
+> **Moved to V2 on 2026-11-25 (D-043).** Kept below as the description of the module.
+
 A separate company workspace, not linked to construction projects.
 
 - **Projects**: contract amount, payment-term templates (80/20, 30/70, 75/25,
