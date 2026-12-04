@@ -17,14 +17,16 @@ const TABS: { key: Filter; label: string }[] = [
   { key: "price", label: "Prices" },
   { key: "request", label: "Requests" },
   { key: "estimate", label: "Estimates" },
+  { key: "expense", label: "Expenses" },
 ];
 
 const KIND_STYLE: Record<DecisionKind, string> = {
   price: "bg-brand-deep text-white",
   request: "bg-brand-soft text-secondary-foreground",
   estimate: "bg-muted text-foreground ring-1 ring-border",
+  expense: "bg-secondary text-secondary-foreground ring-1 ring-primary/30",
 };
-const KIND_SHORT: Record<DecisionKind, string> = { price: "Price", request: "Request", estimate: "Estimate" };
+const KIND_SHORT: Record<DecisionKind, string> = { price: "Price", request: "Request", estimate: "Estimate", expense: "Expense" };
 
 const amount = (item: DecisionItem) => (item.amountCents === null ? "—" : `${item.approx ? "≈ " : ""}${formatPeso(item.amountCents)}`);
 

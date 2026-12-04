@@ -17,18 +17,18 @@ import { StageTimeline } from "@/features/site-requests/components/StageTimeline
 import { senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { TrackerItem } from "@/features/site-requests/types";
 
-type Filter = "all" | "ceo" | "approved" | "ordered" | "paid" | "delivered";
+type Filter = "all" | "ceo" | "approved" | "ordered" | "on_the_way" | "delivered";
 
 /** Which stage chip a request belongs to. Returned waits on the CEO; cancelled/closed show only under All. */
 function stageOf(item: TrackerItem): Exclude<Filter, "all"> | null {
   if (item.state === "cancelled" || item.state === "closed") return null;
   if (item.state === "returned") return "ceo";
-  return (["ceo", "approved", "ordered", "paid", "delivered"] as const)[Math.min(item.step, 4)];
+  return (["ceo", "approved", "ordered", "on_the_way", "delivered"] as const)[Math.min(item.step, 4)];
 }
 
 const CHIPS: { key: Filter; label: string }[] = [
   { key: "all", label: "All" }, { key: "ceo", label: "With CEO" }, { key: "approved", label: "Approved" },
-  { key: "ordered", label: "Ordered" }, { key: "paid", label: "Paid" }, { key: "delivered", label: "Delivered" },
+  { key: "ordered", label: "Ordered" }, { key: "on_the_way", label: "On the way" }, { key: "delivered", label: "Delivered" },
 ];
 
 export function PublicTracker({

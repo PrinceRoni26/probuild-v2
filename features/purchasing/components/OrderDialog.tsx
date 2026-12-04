@@ -28,7 +28,6 @@ export function OrderDialog({
   const balance = quantities.balance + (order ? Number(order.quantity) : 0);
   const [quantity, setQuantity] = useState(order ? String(Number(order.quantity)) : String(balance));
   const [supplierName, setSupplierName] = useState(order?.supplier_name ?? "");
-  const [quotationRef, setQuotationRef] = useState(order?.quotation_ref ?? "");
   const [unitPrice, setUnitPrice] = useState(order ? Number(order.unit_price).toFixed(2) : "");
   const [notes, setNotes] = useState(order?.notes ?? "");
   const { pending, run } = useRunAction();
@@ -45,7 +44,7 @@ export function OrderDialog({
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const fields = { quantity, supplierName, quotationRef, unitPrice, notes };
+    const fields = { quantity, supplierName, unitPrice, notes };
     const message = needs.length ? "Sent to the CEO for price approval." : "Order ready to pay.";
     const ok = order
       ? await run(() => revisePurchaseOrderAction({ ...fields, id: order.id, version: order.version }), { success: message })
@@ -68,10 +67,10 @@ export function OrderDialog({
           <FormField label="Supplier" htmlFor="o-supplier">
             <Input id="o-supplier" value={supplierName} onChange={(e) => setSupplierName(e.target.value)} required maxLength={200} />
           </FormField>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <FormField label="Quote ref." htmlFor="o-ref">
-              <Input id="o-ref" value={quotationRef} onChange={(e) => setQuotationRef(e.target.value)} required maxLength={100} />
-            </FormField>
+          <p className="text-sm text-muted-foreground">
+            Quote ref.: {order?.quotation_ref ? <strong className="text-foreground">{order.quotation_ref}</strong> : "assigned automatically when you save"}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
             <FormField label={`Quantity (${request.unit})`} htmlFor="o-qty">
               <Input id="o-qty" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
             </FormField>

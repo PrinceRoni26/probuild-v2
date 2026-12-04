@@ -1,12 +1,16 @@
 import type { BadgeTone } from "@/components/app/StatusBadge";
+import type { LaborDecision } from "@/features/dashboard/utils/laborDecision";
 import { formatDate } from "@/lib/dates";
 import { formatPeso, formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
 import { lastApprovedPrice, requesterLabel } from "@/features/purchasing/utils/purchaseStatus";
-import type { EstimateItemRow, EstimateRow, OrderWithDeliveries, ProjectRow, RequestWithOrders } from "@/types/app";
+import { CATEGORY_LABELS, allocationText, periodText, expenseTitle, type LineLookup } from "@/features/accounting/utils/expenses";
+import type {
+  EstimateItemRow, EstimateRow, ExpenseWithAllocations, OrderWithDeliveries, ProjectRow, RequestWithOrders,
+} from "@/types/app";
 
-/** One thing waiting for the CEO: an order price, a purchase request, or an estimate. Built on the server. */
+/** One thing waiting for the CEO: an order price, a purchase request, an estimate, or an expense. Built on the server. */
 
-export type DecisionKind = "price" | "request" | "estimate";
+export type DecisionKind = "price" | "request" | "estimate" | "expense";
 export type Flag = { label: string; tone: BadgeTone };
 export type Fact = { label: string; value: string };
 export type PriceBar = { label: string; cents: Cents; highlight: boolean };
@@ -35,6 +39,10 @@ export type DecisionItem = {
   budget: BudgetImpact | null;
   /** Foreman request sent without login: who to call, and photos to view. */
   site?: { name: string; phone: string; requestId: string; photoCount: number };
+  /** Accounting expense: its proof file, previewed in the detail panel. */
+  proof?: { expenseId: string; fileName: string; mimeType: string };
+  /** Labor expense: workers, per worker, previous period, plan if approved (image 10). */
+  labor?: LaborDecision | null;
   /** Approve/return target. Null for estimates (reviewed on the project page). */
   target: { id: string; version: number } | null;
   openHref: string;
@@ -225,5 +233,85 @@ export function estimateDecision(estimate: EstimateRow, ctx: DecisionContext): D
     target: null,
     openHref: `/projects/${estimate.project_id}?tab=estimate`,
     openLabel: "Review the estimate",
+  };
+}
+
+/** Planned vs already used on the estimate lines an expense is tied to (approved expenses + orders). */
+export type LinePlan = { plannedCents: Cents; usedCents: Cents };
+
+export function expenseDecision(
+  expense: ExpenseWithAllocations,
+  ctx: DecisionContext & {
+    lookup: LineLookup;
+    linePlan: (lineId: string) => LinePlan | null;
+    labor: (expense: ExpenseWithAllocations) => LaborDecision | null;
+  },
+): DecisionItem {
+  const overhead = !expense.project_id;
+  const ctxBase = overhead
+    ? { projectId: "", projectName: "Company overhead", projectActive: true }
+    : { ...base(expense.project_id!, ctx), projectActive: true };
+  const amount = toCents(expense.amount);
+
+  // Over plan: what this expense would add on each line, beyond what is left of the plan.
+  let overCents = 0;
+  for (const allocation of expense.allocations) {
+    if (!allocation.estimate_item_id) continue;
+    const plan = ctx.linePlan(allocation.estimate_item_id);
+    if (!plan) continue;
+    const left = plan.plannedCents - plan.usedCents;
+    overCents += Math.max(0, toCents(allocation.amount) - Math.max(0, left));
+  }
+  const scopeOnly = expense.allocations.length > 0 && expense.allocations.every((allocation) => !allocation.estimate_item_id);
+  const flag: Flag = overhead
+    ? { label: "Company overhead", tone: "neutral" }
+    : overCents > 0 ? { label: `Over plan by ${formatPeso(overCents)}`, tone: "warning" }
+    : scopeOnly ? { label: "Whole scope", tone: "info" }
+    : { label: "Within plan", tone: "success" };
+  const period = periodText(expense);
+  const since = expense.submitted_at;
+
+  return {
+    key: `expense-${expense.id}`,
+    kind: "expense",
+    kindLabel: overhead ? "Overhead expense" : "Project expense",
+    ...ctxBase,
+    title: expenseTitle(expense),
+    meta: `${ctxBase.projectName} · Expense #${expense.expense_no} · ${ctx.personName(expense.created_by)}`,
+    amountCents: amount,
+    approx: false,
+    flag,
+    waitingSince: since,
+    ageText: ageText(since, ctx.now),
+    why: overCents > 0
+      ? `Accounting added this ${CATEGORY_LABELS[expense.category].toLowerCase()} expense. It goes over the planned amount on its line by ${formatPeso(overCents)}.`
+      : `Accounting added this expense. It counts in cost tracking only after you approve it.`,
+    summary: overhead ? CATEGORY_LABELS[expense.category] : allocationText(expense, ctx.lookup),
+    facts: [
+      { label: "Category", value: CATEGORY_LABELS[expense.category] },
+      { label: "Amount", value: formatPeso(amount) },
+      ...(period ? [{ label: expense.category === "labor" ? "Payroll period" : "Period", value: period }] : []),
+      { label: "Date paid", value: formatDate(expense.expense_date) },
+      ...(expense.reference_no ? [{ label: "Reference", value: expense.reference_no }] : []),
+      ...(expense.payee ? [{ label: "Paid to", value: expense.payee }] : []),
+      ...(overhead ? [] : expense.allocations.map((allocation) => ({
+        label: allocation.estimate_item_id ? ctx.lookup.lineLabel(allocation.estimate_item_id) ?? "Estimate line" : "Whole scope",
+        value: allocation.estimate_item_id
+          ? `${formatPeso(toCents(allocation.amount))}${(() => {
+            const plan = ctx.linePlan(allocation.estimate_item_id!);
+            return plan ? ` · left before this ${formatPeso(plan.plannedCents - plan.usedCents)}` : "";
+          })()}`
+          : `${ctx.lookup.scopeLabel(allocation.boq_item_id) ?? ""} · ${formatPeso(toCents(allocation.amount))}`,
+      }))),
+    ],
+    notes: [expense.description ? `What: ${expense.description}` : "", expense.notes ? `Note: ${expense.notes}` : ""].filter(Boolean),
+    prices: null,
+    priceDelta: null,
+    budget: overhead ? null : { ...ctx.budget(expense.project_id!), thisCents: amount },
+    proof: { expenseId: expense.id, fileName: expense.proof_file_name, mimeType: expense.proof_mime_type },
+    labor: ctx.labor(expense),
+    target: { id: expense.id, version: expense.version },
+    openHref: overhead ? "/accounting/overhead" : `/projects/${expense.project_id}?tab=expenses`,
+    openLabel: overhead ? "Open company overhead" : "Open the project's expenses",
   };
 }

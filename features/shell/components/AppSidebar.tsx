@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Building2, Calculator, FolderKanban, Home, LayoutDashboard, Menu, Settings, ShoppingCart, Users, Wallet, X,
+  Building, Building2, Calculator, FileClock, FolderKanban, Home, LayoutDashboard, ListChecks, Menu, ReceiptText, Settings, ShoppingCart,
+  Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
 import { SignOutButton } from "@/components/app/SignOutButton";
@@ -24,6 +25,10 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   payroll: Wallet,
   gmea: Building2,
   home: Home,
+  accounting: ListChecks,
+  overhead: Building,
+  unpaid: FileClock,
+  expenses: ReceiptText,
 };
 
 export type SidebarItem = { href: string; label: string; icon: NavIcon };
@@ -49,7 +54,11 @@ export function AppSidebar({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const totalWaiting = Object.values(badges).reduce((sum, value) => sum + value, 0);
-  const current = items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  // The most specific entry wins (/accounting/overhead is not also "Accounting").
+  const current = items
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const activeHref = current?.href;
 
   return (
     <aside className="sticky top-0 z-40 flex w-full max-md:max-h-dvh max-md:overflow-y-auto shrink-0 flex-col bg-sidebar text-sidebar-foreground md:h-screen md:w-60">
@@ -78,7 +87,7 @@ export function AppSidebar({
         <nav aria-label="Main" className="flex flex-col gap-1 px-3 pb-3 md:flex-1">
           {items.map((item) => {
             const Icon = ICONS[item.icon];
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = activeHref === item.href;
             const waiting = badges[item.href] ?? 0;
             return (
               <Link

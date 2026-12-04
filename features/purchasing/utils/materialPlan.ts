@@ -80,7 +80,7 @@ const daysLate = (neededBy: string, today: string) =>
 function lineState(requests: RequestWithOrders[], planned: number | null, received: number, left: number | null, today: string) {
   const live = requests.filter((r) => r.status !== "cancelled");
   const orders = live.flatMap((r) => r.orders.map((order) => ({ order, request: r })));
-  const arriving = orders.find(({ order }) => order.status === "paid" && outstandingOnOrder(order) > 0);
+  const arriving = orders.find(({ order }) => order.status === "issued" && !order.closed_short && outstandingOnOrder(order) > 0);
   const returned = live.find((r) => r.status === "returned");
   const has = (status: OrderWithDeliveries["status"]) => orders.some(({ order }) => order.status === status);
   const leftToRequest = left !== null && left > 0;
@@ -95,7 +95,7 @@ function lineState(requests: RequestWithOrders[], planned: number | null, receiv
   if (returned) return { status: { label: "Returned — fix it", tone: "danger" as BadgeTone }, action: { kind: "revise", request: returned } as LineAction, needsYou: true, inProgress: false };
   if (live.some((r) => r.status === "submitted")) return { status: { label: "Request with CEO", tone: "muted" as BadgeTone }, action: { kind: "waiting" } as LineAction, needsYou: false, inProgress: true };
   if (has("price_pending")) return { status: { label: "Price with CEO", tone: "muted" as BadgeTone }, action: { kind: "waiting" } as LineAction, needsYou: false, inProgress: true };
-  if (has("ready_to_pay") || has("price_returned")) return { status: { label: "Purchaser paying", tone: "info" as BadgeTone }, action: { kind: "waiting" } as LineAction, needsYou: false, inProgress: true };
+  if (has("approved") || has("price_returned")) return { status: { label: "Purchaser issuing the PO", tone: "info" as BadgeTone }, action: { kind: "waiting" } as LineAction, needsYou: false, inProgress: true };
   if (live.some((r) => r.status === "approved" && requestQuantities(r).balance > 0)) {
     return { status: { label: "Purchaser ordering", tone: "info" as BadgeTone }, action: { kind: "waiting" } as LineAction, needsYou: false, inProgress: true };
   }

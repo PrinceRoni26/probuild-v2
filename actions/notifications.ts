@@ -9,7 +9,8 @@ export async function markNotificationsReadAction(input: { ids: string[] | null 
   return runAction([...ALL_ROLES], async () => {
     const ids = input.ids === null ? null : z.array(z.uuid()).max(200).parse(input.ids);
     const supabase = await createClient();
-    const { error } = await supabase.rpc("mark_notifications_read", { p_ids: ids });
+    // null = mark all read. The SQL accepts null; generated types can't express nullable args.
+    const { error } = await supabase.rpc("mark_notifications_read", { p_ids: ids as string[] });
     throwIfRpcError(error);
     return null;
   });

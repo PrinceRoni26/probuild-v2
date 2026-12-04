@@ -2,12 +2,12 @@ import type { QuantitySegments } from "@/features/purchasing/utils/purchaserBoar
 
 const SEGMENTS = [
   { key: "received", label: "Received", className: "bg-brand-deep" },
-  { key: "paid", label: "Paid, on the way", className: "bg-primary" },
-  { key: "ordered", label: "Ordered, not paid", className: "bg-chart-2" },
+  { key: "issued", label: "PO issued, on the way", className: "bg-primary" },
+  { key: "ordered", label: "Ordered, no PO yet", className: "bg-chart-2" },
 ] as const;
 
 /**
- * Stacked bar: received / paid / ordered against the approved quantity.
+ * Stacked bar: received / PO issued / ordered against the approved quantity.
  * Decorative — the numbers are always printed next to it.
  */
 export function QuantityBar({ segments, className = "" }: { segments: QuantitySegments; className?: string }) {

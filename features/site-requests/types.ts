@@ -6,7 +6,7 @@ export type SnapshotLine = { id: string; description: string; unit: string; quan
 export type SnapshotBoq = { item_no: string; scope: string; lines: SnapshotLine[] };
 export type SnapshotOrder = {
   id: string; status: PurchaseOrderStatus; quantity: number; created_at: string;
-  ceo_approved_at: string | null; paid_at: string | null;
+  ceo_approved_at: string | null; issued_at: string | null;
   deliveries: { quantity: number; delivery_date: string }[];
 };
 export type SnapshotRequest = {
@@ -47,7 +47,8 @@ export const isFullyDelivered = (line: PublicPlanLine) => line.planned !== null 
 
 export type Suggestion = { name: string; unit: string };
 
-export const STAGES = ["With CEO", "Approved", "Ordered", "Paid", "Delivered"] as const;
+/** Foremen see no payments (D-044): "On the way" means the supplier has the order (PO or payment). */
+export const STAGES = ["With CEO", "Approved", "Ordered", "On the way", "Delivered"] as const;
 
 export type TrackerItem = {
   id: string;

@@ -14,7 +14,8 @@ function storageAdmin() {
   ).storage;
 }
 
-export type StorageBucket = "project-documents" | "purchase-receipts" | "estimate-files" | "site-request-photos";
+export type StorageBucket =
+  | "project-documents" | "purchase-receipts" | "estimate-files" | "site-request-photos" | "expense-proofs";
 
 export async function uploadPrivateFile(bucket: StorageBucket, path: string, file: File) {
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -33,6 +34,13 @@ export async function createDownloadUrl(bucket: StorageBucket, path: string, fil
     .from(bucket)
     .createSignedUrl(path, 60, { download: fileName });
   if (error || !data?.signedUrl) throw new Error("Unable to prepare the download.");
+  return data.signedUrl;
+}
+
+/** Short-lived link that opens in the browser (for previews), not as a download. */
+export async function createViewUrl(bucket: StorageBucket, path: string) {
+  const { data, error } = await storageAdmin().from(bucket).createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) throw new Error("Unable to prepare the preview.");
   return data.signedUrl;
 }
 

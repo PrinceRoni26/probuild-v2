@@ -362,6 +362,1296 @@ export type Database = {
           },
         ]
       }
+      expense_allocations: {
+        Row: {
+          amount: number
+          boq_item_id: string
+          estimate_item_id: string | null
+          expense_id: string
+          id: string
+        }
+        Insert: {
+          amount: number
+          boq_item_id: string
+          estimate_item_id?: string | null
+          expense_id: string
+          id?: string
+        }
+        Update: {
+          amount?: number
+          boq_item_id?: string
+          estimate_item_id?: string | null
+          expense_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_allocations_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_allocations_boq_item_id_fkey"
+            columns: ["boq_item_id"]
+            isOneToOne: false
+            referencedRelation: "estimate_boq_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_allocations_estimate_item_id_fkey"
+            columns: ["estimate_item_id"]
+            isOneToOne: false
+            referencedRelation: "estimate_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expenses: {
+        Row: {
+          amount: number
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at: string
+          created_by: string
+          description: string | null
+          expense_date: string
+          expense_no: number
+          id: string
+          notes: string | null
+          payee: string | null
+          period_end: string | null
+          period_start: string | null
+          project_id: string | null
+          proof_file_name: string
+          proof_mime_type: string
+          proof_path: string
+          reference_no: string | null
+          return_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["expense_status"]
+          submitted_at: string
+          updated_at: string
+          version: number
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          worker_count: number | null
+        }
+        Insert: {
+          amount: number
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          created_by: string
+          description?: string | null
+          expense_date: string
+          expense_no?: number
+          id?: string
+          notes?: string | null
+          payee?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          project_id?: string | null
+          proof_file_name: string
+          proof_mime_type: string
+          proof_path: string
+          reference_no?: string | null
+          return_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["expense_status"]
+          submitted_at?: string
+          updated_at?: string
+          version?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          worker_count?: number | null
+        }
+        Update: {
+          amount?: number
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          expense_date?: string
+          expense_no?: number
+          id?: string
+          notes?: string | null
+          payee?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          project_id?: string | null
+          proof_file_name?: string
+          proof_mime_type?: string
+          proof_path?: string
+          reference_no?: string | null
+          return_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["expense_status"]
+          submitted_at?: string
+          updated_at?: string
+          version?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          worker_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_collection_receipts: {
+        Row: {
+          amount: number
+          id: string
+          method: string
+          notes: string
+          project_id: string
+          received_date: string
+          recorded_at: string
+          recorded_by: string
+          reference_number: string
+          status: string
+          term_id: string
+          void_reason: string
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          id: string
+          method?: string
+          notes?: string
+          project_id: string
+          received_date: string
+          recorded_at?: string
+          recorded_by: string
+          reference_number?: string
+          status?: string
+          term_id: string
+          void_reason?: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          id?: string
+          method?: string
+          notes?: string
+          project_id?: string
+          received_date?: string
+          recorded_at?: string
+          recorded_by?: string
+          reference_number?: string
+          status?: string
+          term_id?: string
+          void_reason?: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_collection_receipts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_collection_receipts_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_collection_receipts_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_collection_receipts_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_collections: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data: Json
+          id: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_collections_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_expense_notifications: {
+        Row: {
+          created_at: string
+          expense_id: string
+          id: string
+          project_id: string
+          read_at: string | null
+          recipient_id: string
+        }
+        Insert: {
+          created_at?: string
+          expense_id: string
+          id?: string
+          project_id: string
+          read_at?: string | null
+          recipient_id: string
+        }
+        Update: {
+          created_at?: string
+          expense_id?: string
+          id?: string
+          project_id?: string
+          read_at?: string | null
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_expense_notifications_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_expense_notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_expense_notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_expense_options: {
+        Row: {
+          created_at: string
+          field: string
+          id: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          field: string
+          id?: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          field?: string
+          id?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      gmea_expenses: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data: Json
+          id: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_expenses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_operation_expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string
+          date: string
+          description: string
+          id: string
+          method: string
+          notes: string
+          payee: string
+          reference: string
+          updated_at: string
+          updated_by: string
+          version: number
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          created_by: string
+          date: string
+          description: string
+          id: string
+          method?: string
+          notes?: string
+          payee?: string
+          reference?: string
+          updated_at?: string
+          updated_by: string
+          version?: number
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string
+          date?: string
+          description?: string
+          id?: string
+          method?: string
+          notes?: string
+          payee?: string
+          reference?: string
+          updated_at?: string
+          updated_by?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_operation_expenses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_operation_expenses_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_partners: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data: Json
+          id: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_partners_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_projects: {
+        Row: {
+          client: string
+          color: string
+          completed_at: string | null
+          completed_by: string | null
+          contract_amount: number
+          created_at: string
+          created_by: string | null
+          duration: string
+          id: string
+          location: string
+          name: string
+          status: string
+          tax_rate: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        Insert: {
+          client?: string
+          color?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          contract_amount?: number
+          created_at?: string
+          created_by?: string | null
+          duration: string
+          id?: string
+          location: string
+          name: string
+          status?: string
+          tax_rate?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          client?: string
+          color?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          contract_amount?: number
+          created_at?: string
+          created_by?: string | null
+          duration?: string
+          id?: string
+          location?: string
+          name?: string
+          status?: string
+          tax_rate?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_projects_completed_by_fkey"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_projects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_projects_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_customer_income: {
+        Row: {
+          client: string
+          created_at: string
+          created_by: string
+          id: string
+          location: string
+          payments: Json
+          service: string
+          total_amount: number
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          client: string
+          created_at?: string
+          created_by: string
+          id: string
+          location: string
+          payments?: Json
+          service?: string
+          total_amount: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          client?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          location?: string
+          payments?: Json
+          service?: string
+          total_amount?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_customer_income_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_equipment: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          default_rate: number | null
+          description: string
+          equipment_type: string
+          id: string
+          is_active: boolean
+          name: string
+          notes: string
+          plate_number: string
+          rate_unit: string | null
+          serial_number: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          default_rate?: number | null
+          description?: string
+          equipment_type?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string
+          plate_number?: string
+          rate_unit?: string | null
+          serial_number?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          default_rate?: number | null
+          description?: string
+          equipment_type?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string
+          plate_number?: string
+          rate_unit?: string | null
+          serial_number?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_equipment_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_equipment_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_expense_categories: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      gmea_rental_expense_notifications: {
+        Row: {
+          created_at: string
+          expense_id: string
+          id: string
+          read_at: string | null
+          recipient_id: string
+          rental_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          expense_id: string
+          id?: string
+          read_at?: string | null
+          recipient_id: string
+          rental_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          expense_id?: string
+          id?: string
+          read_at?: string | null
+          recipient_id?: string
+          rental_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_expense_notifications_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rental_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_expense_notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_expense_notifications_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rentals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_expenses: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          created_by: string
+          description: string
+          equipment_id: string | null
+          expense_date: string
+          id: string
+          income_record_id: string | null
+          invoice_number: string
+          method: string
+          notes: string
+          refunded_amount: number
+          rental_id: string | null
+          supplier: string
+          updated_at: string
+          updated_by: string
+          vat_mode: string
+          vat_rate: number
+          version: number
+        }
+        Insert: {
+          amount: number
+          category_id: string
+          created_at?: string
+          created_by: string
+          description: string
+          equipment_id?: string | null
+          expense_date: string
+          id?: string
+          income_record_id?: string | null
+          invoice_number?: string
+          method?: string
+          notes?: string
+          refunded_amount?: number
+          rental_id?: string | null
+          supplier?: string
+          updated_at?: string
+          updated_by: string
+          vat_mode?: string
+          vat_rate?: number
+          version?: number
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          equipment_id?: string | null
+          expense_date?: string
+          id?: string
+          income_record_id?: string | null
+          invoice_number?: string
+          method?: string
+          notes?: string
+          refunded_amount?: number
+          rental_id?: string | null
+          supplier?: string
+          updated_at?: string
+          updated_by?: string
+          vat_mode?: string
+          vat_rate?: number
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_expenses_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rental_expense_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_expenses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_expenses_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rental_equipment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_expenses_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rentals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_expenses_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_historical_income: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          id: string
+          income_month: string
+          notes: string
+          source_cell: string
+          source_fingerprint: string
+          source_sheet: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by: string
+          id: string
+          income_month: string
+          notes?: string
+          source_cell: string
+          source_fingerprint: string
+          source_sheet: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          income_month?: string
+          notes?: string
+          source_cell?: string
+          source_fingerprint?: string
+          source_sheet?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_historical_income_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_history_import_ledger: {
+        Row: {
+          id: string
+          imported_at: string
+          imported_by: string
+          record_kind: string
+          source_fingerprint: string
+          source_locator: string
+          source_payload: Json
+          target_id: string
+        }
+        Insert: {
+          id?: string
+          imported_at?: string
+          imported_by: string
+          record_kind: string
+          source_fingerprint: string
+          source_locator: string
+          source_payload: Json
+          target_id: string
+        }
+        Update: {
+          id?: string
+          imported_at?: string
+          imported_by?: string
+          record_kind?: string
+          source_fingerprint?: string
+          source_locator?: string
+          source_payload?: Json
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_history_import_ledger_imported_by_fkey"
+            columns: ["imported_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_income_imports: {
+        Row: {
+          imported_at: string
+          imported_by: string
+          parser_version: number
+          records: Json
+          source_hash: string
+          source_name: string
+          source_snapshot: Json
+        }
+        Insert: {
+          imported_at?: string
+          imported_by: string
+          parser_version: number
+          records: Json
+          source_hash: string
+          source_name: string
+          source_snapshot: Json
+        }
+        Update: {
+          imported_at?: string
+          imported_by?: string
+          parser_version?: number
+          records?: Json
+          source_hash?: string
+          source_name?: string
+          source_snapshot?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_income_imports_imported_by_fkey"
+            columns: ["imported_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_items: {
+        Row: {
+          created_at: string
+          equipment_id: string
+          equipment_name: string
+          id: string
+          notes: string
+          quantity: number
+          rate: number
+          rate_unit: string
+          rental_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          equipment_id: string
+          equipment_name: string
+          id?: string
+          notes?: string
+          quantity?: number
+          rate?: number
+          rate_unit?: string
+          rental_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          equipment_id?: string
+          equipment_name?: string
+          id?: string
+          notes?: string
+          quantity?: number
+          rate?: number
+          rate_unit?: string
+          rental_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_items_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rental_equipment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_items_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rentals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_payments: {
+        Row: {
+          amount: number
+          id: string
+          method: string
+          notes: string
+          payment_date: string
+          payment_type: string
+          recorded_at: string
+          recorded_by: string
+          reference_number: string
+          rental_id: string
+          status: string
+          void_reason: string
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          id?: string
+          method?: string
+          notes?: string
+          payment_date: string
+          payment_type?: string
+          recorded_at?: string
+          recorded_by: string
+          reference_number?: string
+          rental_id: string
+          status?: string
+          void_reason?: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          id?: string
+          method?: string
+          notes?: string
+          payment_date?: string
+          payment_type?: string
+          recorded_at?: string
+          recorded_by?: string
+          reference_number?: string
+          rental_id?: string
+          status?: string
+          void_reason?: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_payments_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rentals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_payments_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_worker_assignments: {
+        Row: {
+          assigned_from: string
+          assigned_until: string | null
+          created_at: string
+          equipment_id: string | null
+          id: string
+          notes: string
+          rate: number
+          rental_id: string
+          status: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          assigned_from: string
+          assigned_until?: string | null
+          created_at?: string
+          equipment_id?: string | null
+          id?: string
+          notes?: string
+          rate?: number
+          rental_id: string
+          status?: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          assigned_from?: string
+          assigned_until?: string | null
+          created_at?: string
+          equipment_id?: string | null
+          id?: string
+          notes?: string
+          rate?: number
+          rental_id?: string
+          status?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_worker_assignments_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rental_equipment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_worker_assignments_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rentals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_worker_assignments_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "gmea_rental_workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rental_workers: {
+        Row: {
+          contact_number: string
+          created_at: string
+          created_by: string | null
+          default_rate: number
+          full_name: string
+          id: string
+          role_name: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+          worker_code: string | null
+        }
+        Insert: {
+          contact_number?: string
+          created_at?: string
+          created_by?: string | null
+          default_rate?: number
+          full_name: string
+          id?: string
+          role_name?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+          worker_code?: string | null
+        }
+        Update: {
+          contact_number?: string
+          created_at?: string
+          created_by?: string | null
+          default_rate?: number
+          full_name?: string
+          id?: string
+          role_name?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+          worker_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rental_workers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rental_workers_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmea_rentals: {
+        Row: {
+          actual_return_date: string | null
+          created_at: string
+          created_by: string | null
+          customer_address: string
+          customer_contact: string
+          customer_name: string
+          expected_return_date: string | null
+          id: string
+          notes: string
+          rental_number: string
+          site_location: string
+          start_date: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        Insert: {
+          actual_return_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_address?: string
+          customer_contact?: string
+          customer_name: string
+          expected_return_date?: string | null
+          id?: string
+          notes?: string
+          rental_number: string
+          site_location?: string
+          start_date: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          actual_return_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_address?: string
+          customer_contact?: string
+          customer_name?: string
+          expected_return_date?: string | null
+          id?: string
+          notes?: string
+          rental_number?: string
+          site_location?: string
+          start_date?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmea_rentals_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gmea_rentals_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -408,7 +1698,22 @@ export type Database = {
           title?: string
           tone?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_user_fkey"
+            columns: ["recipient_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -709,7 +2014,15 @@ export type Database = {
           title?: string
           tone?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "public_site_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       purchase_deliveries: {
         Row: {
@@ -783,17 +2096,14 @@ export type Database = {
           id: string
           notes: string | null
           order_no: number
-          paid_at: string | null
-          payment_ref: string | null
+          po_issued_at: string | null
           project_id: string
           purchaser_id: string
           quantity: number
           quotation_ref: string
-          receipt_file_name: string | null
-          receipt_mime_type: string | null
-          receipt_path: string | null
           request_id: string
           return_reason: string | null
+          settled_at: string | null
           status: Database["public"]["Enums"]["purchase_order_status"]
           supplier_name: string
           total_price: number
@@ -814,17 +2124,14 @@ export type Database = {
           id?: string
           notes?: string | null
           order_no?: number
-          paid_at?: string | null
-          payment_ref?: string | null
+          po_issued_at?: string | null
           project_id: string
           purchaser_id: string
           quantity: number
           quotation_ref: string
-          receipt_file_name?: string | null
-          receipt_mime_type?: string | null
-          receipt_path?: string | null
           request_id: string
           return_reason?: string | null
+          settled_at?: string | null
           status: Database["public"]["Enums"]["purchase_order_status"]
           supplier_name: string
           total_price: number
@@ -845,17 +2152,14 @@ export type Database = {
           id?: string
           notes?: string | null
           order_no?: number
-          paid_at?: string | null
-          payment_ref?: string | null
+          po_issued_at?: string | null
           project_id?: string
           purchaser_id?: string
           quantity?: number
           quotation_ref?: string
-          receipt_file_name?: string | null
-          receipt_mime_type?: string | null
-          receipt_path?: string | null
           request_id?: string
           return_reason?: string | null
+          settled_at?: string | null
           status?: Database["public"]["Enums"]["purchase_order_status"]
           supplier_name?: string
           total_price?: number
@@ -901,38 +2205,158 @@ export type Database = {
           },
         ]
       }
-      push_subscriptions: {
+      purchase_order_pos: {
         Row: {
-          auth: string
+          balance_due_date: string | null
           created_at: string
-          endpoint: string
+          credit_days: number | null
+          downpayment: number | null
+          file_name: string
+          file_path: string
           id: string
-          p256dh: string
-          phone: string | null
-          updated_at: string
-          user_id: string | null
+          mime_type: string
+          order_id: string
+          payment_terms: Database["public"]["Enums"]["po_payment_terms"]
+          po_date: string
+          po_number: string
+          project_id: string
+          replace_reason: string | null
+          replaced_at: string | null
+          replaced_by: string | null
+          uploaded_by: string
         }
         Insert: {
-          auth: string
+          balance_due_date?: string | null
           created_at?: string
-          endpoint: string
+          credit_days?: number | null
+          downpayment?: number | null
+          file_name: string
+          file_path: string
           id?: string
-          p256dh: string
-          phone?: string | null
-          updated_at?: string
-          user_id?: string | null
+          mime_type: string
+          order_id: string
+          payment_terms: Database["public"]["Enums"]["po_payment_terms"]
+          po_date: string
+          po_number: string
+          project_id: string
+          replace_reason?: string | null
+          replaced_at?: string | null
+          replaced_by?: string | null
+          uploaded_by: string
         }
         Update: {
-          auth?: string
+          balance_due_date?: string | null
           created_at?: string
-          endpoint?: string
+          credit_days?: number | null
+          downpayment?: number | null
+          file_name?: string
+          file_path?: string
           id?: string
-          p256dh?: string
-          phone?: string | null
-          updated_at?: string
-          user_id?: string | null
+          mime_type?: string
+          order_id?: string
+          payment_terms?: Database["public"]["Enums"]["po_payment_terms"]
+          po_date?: string
+          po_number?: string
+          project_id?: string
+          replace_reason?: string | null
+          replaced_at?: string | null
+          replaced_by?: string | null
+          uploaded_by?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_pos_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_pos_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          or_number: string
+          order_id: string
+          paid_on: string
+          project_id: string
+          receipt_file_name: string
+          receipt_mime_type: string
+          receipt_path: string
+          recorded_by: string
+          updated_at: string
+          version: number
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          or_number: string
+          order_id: string
+          paid_on: string
+          project_id: string
+          receipt_file_name: string
+          receipt_mime_type: string
+          receipt_path: string
+          recorded_by: string
+          updated_at?: string
+          version?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          or_number?: string
+          order_id?: string
+          paid_on?: string
+          project_id?: string
+          receipt_file_name?: string
+          receipt_mime_type?: string
+          receipt_path?: string
+          recorded_by?: string
+          updated_at?: string
+          version?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       purchase_request_photos: {
         Row: {
@@ -989,23 +2413,23 @@ export type Database = {
           item_name: string
           needed_by: string
           notes: string | null
+          photo_count: number
           priority: Database["public"]["Enums"]["purchase_priority"]
           project_id: string
           purchaser_id: string
           quantity: number
           request_no: number
           requested_by: string | null
+          requester_name: string | null
+          requester_phone: string | null
           return_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          source: string
           status: Database["public"]["Enums"]["purchase_request_status"]
           unit: string
           updated_at: string
           version: number
-          source: string
-          requester_name: string | null
-          requester_phone: string | null
-          photo_count: number
         }
         Insert: {
           above_estimate?: boolean
@@ -1023,23 +2447,23 @@ export type Database = {
           item_name: string
           needed_by: string
           notes?: string | null
+          photo_count?: number
           priority?: Database["public"]["Enums"]["purchase_priority"]
           project_id: string
           purchaser_id: string
           quantity: number
           request_no?: number
           requested_by?: string | null
+          requester_name?: string | null
+          requester_phone?: string | null
           return_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source?: string
           status?: Database["public"]["Enums"]["purchase_request_status"]
           unit: string
           updated_at?: string
           version?: number
-          source?: string
-          requester_name?: string | null
-          requester_phone?: string | null
-          photo_count?: number
         }
         Update: {
           above_estimate?: boolean
@@ -1057,23 +2481,23 @@ export type Database = {
           item_name?: string
           needed_by?: string
           notes?: string | null
+          photo_count?: number
           priority?: Database["public"]["Enums"]["purchase_priority"]
           project_id?: string
           purchaser_id?: string
           quantity?: number
           request_no?: number
           requested_by?: string | null
+          requester_name?: string | null
+          requester_phone?: string | null
           return_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source?: string
           status?: Database["public"]["Enums"]["purchase_request_status"]
           unit?: string
           updated_at?: string
           version?: number
-          source?: string
-          requester_name?: string | null
-          requester_phone?: string | null
-          photo_count?: number
         }
         Relationships: [
           {
@@ -1127,6 +2551,47 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          phone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1136,6 +2601,8 @@ export type Database = {
         Args: { p_id: string; p_site_engineer_id: string; p_version: number }
         Returns: undefined
       }
+      can_read_gmea: { Args: never; Returns: boolean }
+      can_read_gmea_rentals: { Args: never; Returns: boolean }
       can_read_project: { Args: { p_project_id: string }; Returns: boolean }
       can_upload_project_document: {
         Args: { p_project_id: string }
@@ -1147,6 +2614,16 @@ export type Database = {
       }
       cancel_purchase_request: {
         Args: { p_id: string; p_reason: string; p_version: number }
+        Returns: undefined
+      }
+      cancel_site_purchase_request: {
+        Args: {
+          p_id: string
+          p_name: string
+          p_phone: string
+          p_reason: string
+          p_version: number
+        }
         Returns: undefined
       }
       check_order_fields: {
@@ -1170,6 +2647,12 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      check_site_rate: { Args: { p_phone: string }; Returns: undefined }
+      check_site_sender: {
+        Args: { p_name: string; p_phone: string }
+        Returns: string
+      }
+      claim_pending_pushes: { Args: { p_limit?: number }; Returns: Json }
       close_order_short: {
         Args: { p_id: string; p_reason: string; p_version: number }
         Returns: undefined
@@ -1177,6 +2660,10 @@ export type Database = {
       close_purchase_request: {
         Args: { p_id: string; p_reason: string; p_version: number }
         Returns: undefined
+      }
+      create_gmea_customer_expense: {
+        Args: { p_actor: string; p_command: Json; p_record: string }
+        Returns: string
       }
       create_progress_update: {
         Args: {
@@ -1233,84 +2720,131 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      public_request_projects: {
-        Args: never
-        Returns: { id: string; name: string }[]
-      }
-      public_material_suggestions: {
-        Args: never
-        Returns: { name: string; unit: string }[]
-      }
-      public_site_snapshot: {
-        Args: { p_project_id: string }
-        Returns: Json
-      }
-      submit_site_purchase_request: {
-        Args: {
-          p_above_reason: string
-          p_estimate_item_id: string
-          p_item_name: string
-          p_name: string
-          p_needed_by: string
-          p_notes: string
-          p_phone: string
-          p_photos: Json
-          p_priority: Database["public"]["Enums"]["purchase_priority"]
-          p_project_id: string
-          p_quantity: number
-          p_unit: string
-        }
-        Returns: number
-      }
-      resubmit_site_purchase_request: {
-        Args: {
-          p_above_reason: string
-          p_id: string
-          p_name: string
-          p_needed_by: string
-          p_notes: string
-          p_phone: string
-          p_priority: Database["public"]["Enums"]["purchase_priority"]
-          p_quantity: number
-          p_version: number
-        }
-        Returns: undefined
-      }
-      cancel_site_purchase_request: {
-        Args: { p_id: string; p_name: string; p_phone: string; p_reason: string; p_version: number }
-        Returns: undefined
-      }
-      claim_pending_pushes: {
-        Args: { p_limit?: number }
-        Returns: Json
-      }
+      default_purchaser_id: { Args: never; Returns: string }
       delete_push_subscription: {
         Args: { p_endpoint: string }
-        Returns: undefined
-      }
-      mark_notifications_read: {
-        Args: { p_ids: string[] | null }
-        Returns: undefined
-      }
-      save_push_subscription: {
-        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_phone: string }
-        Returns: undefined
-      }
-      withdraw_estimate: {
-        Args: { p_id: string; p_version: number }
-        Returns: undefined
-      }
-      withdraw_purchase_request: {
-        Args: { p_id: string; p_version: number }
         Returns: undefined
       }
       discard_estimate: {
         Args: { p_id: string; p_version: number }
         Returns: undefined
       }
+      gmea_audit: {
+        Args: {
+          p_action: string
+          p_entity: string
+          p_id: string
+          p_payload?: Json
+        }
+        Returns: undefined
+      }
+      gmea_create_customer_expense: {
+        Args: { p_command: Json; p_record: string }
+        Returns: string
+      }
+      gmea_delete_operation_expense: {
+        Args: { p_id: string; p_version: number }
+        Returns: string
+      }
+      gmea_delete_rental_record: {
+        Args: { p_id: string; p_kind: string; p_version: number }
+        Returns: string
+      }
+      gmea_edit_customer_income: {
+        Args: {
+          p_charge: number
+          p_client: string
+          p_id: string
+          p_location: string
+          p_remove: boolean
+          p_service: string
+          p_version: number
+        }
+        Returns: string
+      }
+      gmea_import_customer_income: { Args: { p_batch: Json }; Returns: string }
+      gmea_import_rental_history_record: {
+        Args: { p_record: Json }
+        Returns: string
+      }
+      gmea_mark_expense_viewed: {
+        Args: { p_expense: string; p_project: string }
+        Returns: undefined
+      }
+      gmea_mark_rental_expense_notifications_read: {
+        Args: { p_expense_ids: string[] }
+        Returns: undefined
+      }
+      gmea_mark_rental_expense_viewed: {
+        Args: { p_expense: string }
+        Returns: undefined
+      }
+      gmea_mutate_project: {
+        Args: { p_command: Json; p_project: string; p_version: number }
+        Returns: string
+      }
+      gmea_mutate_rental: {
+        Args: { p_command: Json; p_rental: string; p_version: number }
+        Returns: string
+      }
+      gmea_mutate_rental_assignment: {
+        Args: { p_command: Json; p_rental: string; p_version: number }
+        Returns: string
+      }
+      gmea_mutate_rental_collection: {
+        Args: { p_command: Json; p_rental: string; p_version: number }
+        Returns: string
+      }
+      gmea_mutate_rental_equipment: {
+        Args: { p_command: Json; p_equipment: string; p_version: number }
+        Returns: string
+      }
+      gmea_mutate_rental_expense: {
+        Args: { p_command: Json; p_expense: string; p_version: number }
+        Returns: string
+      }
+      gmea_mutate_rental_worker: {
+        Args: { p_command: Json; p_version: number; p_worker: string }
+        Returns: string
+      }
+      gmea_remember_input_options: {
+        Args: { p_options: Json }
+        Returns: undefined
+      }
+      gmea_replace_income_import_records: {
+        Args: {
+          p_expected_revision: string
+          p_records: Json
+          p_source_hash: string
+        }
+        Returns: string
+      }
+      gmea_require_actor: { Args: { p_write?: boolean }; Returns: string }
+      gmea_save_customer_income: { Args: { p_input: Json }; Returns: string }
+      gmea_save_operation_expense: {
+        Args: { p_value: Json; p_version: number }
+        Returns: Json
+      }
+      gmea_update_rental_customer: {
+        Args: {
+          p_client: string
+          p_id: string
+          p_location: string
+          p_version: number
+        }
+        Returns: string
+      }
       has_role: {
         Args: { roles: Database["public"]["Enums"]["app_role"][] }
         Returns: boolean
+      }
+      import_gmea_customer_income: {
+        Args: { p_actor: string; p_batch: Json }
+        Returns: string
+      }
+      import_gmea_rental_history_record: {
+        Args: { p_actor: string; p_record: Json }
+        Returns: string
       }
       is_active_role: {
         Args: {
@@ -1363,17 +2897,14 @@ export type Database = {
           id: string
           notes: string | null
           order_no: number
-          paid_at: string | null
-          payment_ref: string | null
+          po_issued_at: string | null
           project_id: string
           purchaser_id: string
           quantity: number
           quotation_ref: string
-          receipt_file_name: string | null
-          receipt_mime_type: string | null
-          receipt_path: string | null
           request_id: string
           return_reason: string | null
+          settled_at: string | null
           status: Database["public"]["Enums"]["purchase_order_status"]
           supplier_name: string
           total_price: number
@@ -1406,15 +2937,19 @@ export type Database = {
           item_name: string
           needed_by: string
           notes: string | null
+          photo_count: number
           priority: Database["public"]["Enums"]["purchase_priority"]
           project_id: string
           purchaser_id: string
           quantity: number
           request_no: number
-          requested_by: string
+          requested_by: string | null
+          requester_name: string | null
+          requester_phone: string | null
           return_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          source: string
           status: Database["public"]["Enums"]["purchase_request_status"]
           unit: string
           updated_at: string
@@ -1428,6 +2963,151 @@ export type Database = {
         }
       }
       manila_today: { Args: never; Returns: string }
+      mark_gmea_expense_viewed: {
+        Args: { p_actor: string; p_expense: string; p_project: string }
+        Returns: undefined
+      }
+      mark_gmea_rental_expense_viewed: {
+        Args: { p_actor: string; p_expense: string }
+        Returns: undefined
+      }
+      mark_notifications_read: { Args: { p_ids: string[] }; Returns: undefined }
+      mutate_gmea_project: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_project: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_project_core: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_project: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_project_without_status: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_project: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_project_without_tax: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_project: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_rental: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_rental: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_rental_assignment: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_rental: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_rental_collection: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_rental: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_rental_equipment: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_equipment: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_rental_expense: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_expense: string
+          p_version: number
+        }
+        Returns: string
+      }
+      mutate_gmea_rental_worker: {
+        Args: {
+          p_actor: string
+          p_command: Json
+          p_version: number
+          p_worker: string
+        }
+        Returns: string
+      }
+      notify_ceos: {
+        Args: {
+          p_body: string
+          p_href: string
+          p_kind: string
+          p_project: string
+          p_request: string
+          p_title: string
+          p_tone: string
+        }
+        Returns: undefined
+      }
+      notify_requester: {
+        Args: {
+          p_body: string
+          p_kind: string
+          p_request: Database["public"]["Tables"]["purchase_requests"]["Row"]
+          p_title: string
+          p_tone: string
+        }
+        Returns: undefined
+      }
+      notify_site: {
+        Args: {
+          p_body: string
+          p_kind: string
+          p_push: boolean
+          p_request: Database["public"]["Tables"]["purchase_requests"]["Row"]
+          p_title: string
+          p_tone: string
+        }
+        Returns: undefined
+      }
+      notify_user: {
+        Args: {
+          p_body: string
+          p_href: string
+          p_kind: string
+          p_project: string
+          p_request: string
+          p_title: string
+          p_tone: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       order_approval_reasons: {
         Args: {
           p_exclude_order: string
@@ -1444,6 +3124,33 @@ export type Database = {
       planned_quantity_used: {
         Args: { p_estimate_item_id: string; p_exclude_request: string }
         Returns: number
+      }
+      public_material_suggestions: {
+        Args: never
+        Returns: {
+          name: string
+          unit: string
+        }[]
+      }
+      public_request_projects: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
+      public_site_snapshot: { Args: { p_project_id: string }; Returns: Json }
+      project_work_done: {
+        Args: { p_project_ids: string[] }
+        Returns: {
+          overall_percent: number
+          progress_date: string
+          project_id: string
+        }[]
+      }
+      qty_text: {
+        Args: { p_quantity: number; p_unit: string }
+        Returns: string
       }
       raise_version_conflict: { Args: never; Returns: undefined }
       record_delivery: {
@@ -1472,13 +3179,68 @@ export type Database = {
       }
       record_order_payment: {
         Args: {
+          p_amount: number
           p_id: string
-          p_payment_ref: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_notes: string
+          p_or_number: string
+          p_paid_on: string
           p_receipt_file_name: string
           p_receipt_mime_type: string
           p_receipt_path: string
           p_version: number
         }
+        Returns: string
+      }
+      review_expense: {
+        Args: { p_decision: string; p_id: string; p_reason: string; p_version: number }
+        Returns: undefined
+      }
+      save_expense: {
+        Args: {
+          p_allocations: Json
+          p_amount: number
+          p_category: Database["public"]["Enums"]["expense_category"]
+          p_description: string
+          p_expense_date: string
+          p_id: string
+          p_notes: string
+          p_payee: string
+          p_period_end: string
+          p_period_start: string
+          p_project_id: string
+          p_proof_file_name: string
+          p_proof_mime_type: string
+          p_proof_path: string
+          p_reference_no: string
+          p_version: number
+          p_worker_count: number
+        }
+        Returns: string
+      }
+      upload_order_po: {
+        Args: {
+          p_balance_due_date: string
+          p_credit_days: number
+          p_downpayment: number
+          p_file_name: string
+          p_file_path: string
+          p_id: string
+          p_mime_type: string
+          p_payment_terms: Database["public"]["Enums"]["po_payment_terms"]
+          p_po_date: string
+          p_po_number: string
+          p_replace_reason: string
+          p_version: number
+        }
+        Returns: string
+      }
+      void_expense: {
+        Args: { p_id: string; p_reason: string; p_version: number }
+        Returns: undefined
+      }
+      void_order_payment: {
+        Args: { p_payment_id: string; p_reason: string; p_version: number }
         Returns: undefined
       }
       record_project_document: {
@@ -1589,6 +3351,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      resubmit_site_purchase_request: {
+        Args: {
+          p_above_reason: string
+          p_id: string
+          p_name: string
+          p_needed_by: string
+          p_notes: string
+          p_phone: string
+          p_priority: Database["public"]["Enums"]["purchase_priority"]
+          p_quantity: number
+          p_version: number
+        }
+        Returns: undefined
+      }
       review_estimate: {
         Args: {
           p_decision: string
@@ -1650,6 +3426,19 @@ export type Database = {
         }
         Returns: string
       }
+      save_gmea_customer_income: {
+        Args: { p_actor: string; p_input: Json }
+        Returns: string
+      }
+      save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_p256dh: string
+          p_phone: string
+        }
+        Returns: undefined
+      }
       set_project_status: {
         Args: {
           p_id: string
@@ -1661,6 +3450,23 @@ export type Database = {
       submit_estimate: {
         Args: { p_id: string; p_version: number }
         Returns: undefined
+      }
+      submit_site_purchase_request: {
+        Args: {
+          p_above_reason: string
+          p_estimate_item_id: string
+          p_item_name: string
+          p_name: string
+          p_needed_by: string
+          p_notes: string
+          p_phone: string
+          p_photos: Json
+          p_priority: Database["public"]["Enums"]["purchase_priority"]
+          p_project_id: string
+          p_quantity: number
+          p_unit: string
+        }
+        Returns: number
       }
       update_progress_update: {
         Args: {
@@ -1698,6 +3504,14 @@ export type Database = {
         Args: { p_id: string; p_reason: string; p_version: number }
         Returns: undefined
       }
+      withdraw_estimate: {
+        Args: { p_id: string; p_version: number }
+        Returns: undefined
+      }
+      withdraw_purchase_request: {
+        Args: { p_id: string; p_version: number }
+        Returns: undefined
+      }
       write_audit: {
         Args: {
           p_action: string
@@ -1718,6 +3532,7 @@ export type Database = {
         | "purchaser"
         | "gmea"
         | "employee"
+        | "accounting"
       cost_category:
         | "materials"
         | "labor"
@@ -1745,6 +3560,23 @@ export type Database = {
         | "returned"
         | "superseded"
         | "voided"
+      expense_category:
+        | "labor"
+        | "subcontractor"
+        | "equipment"
+        | "permits_misc"
+        | "office_rent"
+        | "admin_salaries"
+        | "utilities"
+        | "office_supplies"
+        | "other_overhead"
+      expense_status: "submitted" | "returned" | "approved" | "voided"
+      payment_method: "check" | "bank_transfer" | "cash"
+      po_payment_terms:
+        | "pay_before_delivery"
+        | "cash_on_delivery"
+        | "downpayment_credit"
+        | "credit"
       project_status:
         | "planning"
         | "active"
@@ -1754,9 +3586,9 @@ export type Database = {
       purchase_order_status:
         | "price_pending"
         | "price_returned"
-        | "ready_to_pay"
-        | "paid"
-        | "received"
+        | "approved"
+        | "issued"
+        | "settled"
         | "cancelled"
       purchase_priority: "low" | "medium" | "high" | "urgent"
       purchase_request_status:
@@ -1902,6 +3734,7 @@ export const Constants = {
         "purchaser",
         "gmea",
         "employee",
+        "accounting",
       ],
       cost_category: [
         "materials",
@@ -1933,6 +3766,25 @@ export const Constants = {
         "superseded",
         "voided",
       ],
+      expense_category: [
+        "labor",
+        "subcontractor",
+        "equipment",
+        "permits_misc",
+        "office_rent",
+        "admin_salaries",
+        "utilities",
+        "office_supplies",
+        "other_overhead",
+      ],
+      expense_status: ["submitted", "returned", "approved", "voided"],
+      payment_method: ["check", "bank_transfer", "cash"],
+      po_payment_terms: [
+        "pay_before_delivery",
+        "cash_on_delivery",
+        "downpayment_credit",
+        "credit",
+      ],
       project_status: [
         "planning",
         "active",
@@ -1943,9 +3795,9 @@ export const Constants = {
       purchase_order_status: [
         "price_pending",
         "price_returned",
-        "ready_to_pay",
-        "paid",
-        "received",
+        "approved",
+        "issued",
+        "settled",
         "cancelled",
       ],
       purchase_priority: ["low", "medium", "high", "urgent"],

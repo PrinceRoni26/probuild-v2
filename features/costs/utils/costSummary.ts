@@ -1,14 +1,19 @@
 import { lineTotalCents, toCents, type Cents } from "@/lib/money";
-import type { ProjectRow, PurchaseOrderStatus, RequestWithOrders } from "@/types/app";
+import type { ExpenseWithAllocations, ProjectRow, PurchaseOrderStatus, RequestWithOrders } from "@/types/app";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
-import { deliveredQuantity, lastApprovedPrice, requestQuantities } from "@/features/purchasing/utils/purchaseStatus";
+import { lastApprovedPrice, requestQuantities } from "@/features/purchasing/utils/purchaseStatus";
 
+/**
+ * Cost buckets (D-030 as changed by D-046):
+ * - pending: requests awaiting the CEO, unordered approved balances, prices awaiting the CEO,
+ *   and expenses waiting for CEO approval
+ * - committed: approved orders with no PO and no payment yet
+ * - actual: orders with a PO uploaded or any payment (the full order amount, paid or not,
+ *   delivered or not; closed short keeps the full amount), plus CEO-approved expenses
+ */
 export type CostBuckets = {
-  /** Not yet approved: requests awaiting the CEO, unordered approved balances, prices awaiting the CEO. */
   pendingCents: Cents;
-  /** Approved orders not yet delivered (ready to pay, or paid and still arriving). */
   committedCents: Cents;
-  /** Delivered to site (paid orders closed short count in full). */
   actualCents: Cents;
 };
 
@@ -16,7 +21,7 @@ export type CostLine = CostBuckets & {
   key: string;
   boqLabel: string | null;
   label: string;
-  /** Estimate cost category (labor/subcontract are planned only), null when unplanned. */
+  /** Estimate cost category, null when unplanned or a scope-level row. */
   category: string | null;
   /** A request on this line asked for more than the estimate. */
   aboveEstimate: boolean;
@@ -47,13 +52,8 @@ export function requestCostBuckets(request: RequestWithOrders): CostBuckets {
     if (order.status === "cancelled") continue;
     const total = toCents(order.total_price);
     if (PENDING_ORDER.includes(order.status)) buckets.pendingCents += total;
-    else if (order.status === "ready_to_pay") buckets.committedCents += total;
-    else if (order.status === "received") buckets.actualCents += total;
-    else if (order.status === "paid") {
-      const delivered = Math.min(total, lineTotalCents(Math.round(deliveredQuantity(order) * 100), toCents(order.unit_price)));
-      buckets.actualCents += delivered;
-      buckets.committedCents += total - delivered;
-    }
+    else if (order.status === "approved") buckets.committedCents += total;
+    else if (order.status === "issued" || order.status === "settled") buckets.actualCents += total;
   }
 
   // Value not yet ordered: whole request while awaiting the CEO, open balance once approved.
@@ -73,10 +73,15 @@ function blankLine(key: string, label: string, boqLabel: string | null, unit: st
   };
 }
 
+/**
+ * Planned vs used per estimate line. `expenses` is empty for roles that cannot see
+ * Accounting's expenses (engineers, for now — D-045 open question).
+ */
 export function buildCostSummary(
   project: ProjectRow,
   approvedEstimate: EstimateWithItems | null,
   purchases: RequestWithOrders[],
+  expenses: ExpenseWithAllocations[] = [],
 ): CostSummary {
   const lines = new Map<string, CostLine>();
   for (const item of approvedEstimate?.boq ?? []) {
@@ -96,6 +101,22 @@ export function buildCostSummary(
     line.pendingCents += buckets.pendingCents;
     line.committedCents += buckets.committedCents;
     line.actualCents += buckets.actualCents;
+  }
+
+  // Accounting's expenses: approved = actual, waiting for the CEO = pending. Returned and voided don't count.
+  const scopeLabels = new Map((approvedEstimate?.boq ?? []).map((item) => [item.id, `${item.item_no} ${item.scope}`]));
+  for (const expense of expenses) {
+    if (expense.status !== "approved" && expense.status !== "submitted") continue;
+    for (const allocation of expense.allocations) {
+      let line = allocation.estimate_item_id ? lines.get(allocation.estimate_item_id) : undefined;
+      if (!line) {
+        const key = `scope-${allocation.boq_item_id}`;
+        line = lines.get(key) ?? blankLine(key, "Other costs on this scope", scopeLabels.get(allocation.boq_item_id) ?? null, null, null, 0);
+        lines.set(key, line);
+      }
+      if (expense.status === "approved") line.actualCents += toCents(allocation.amount);
+      else line.pendingCents += toCents(allocation.amount);
+    }
   }
 
   const allLines = [...lines.values()];

@@ -2,9 +2,10 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Session } from "@/lib/auth/session";
 import type {
-  BoqItemWithLines, EstimateFileRow, EstimateItemRow, EstimateRow, PersonOption, ProgressUpdateRow,
+  BoqItemWithLines, EstimateFileRow, EstimateItemRow, EstimateRow, ExpenseWithAllocations, PersonOption, ProgressUpdateRow,
   ProjectDocumentRow, ProjectRow, RequestWithOrders,
 } from "@/types/app";
+import { getExpenses } from "@/features/accounting/server/getExpenses";
 import { getPeople } from "@/features/projects/server/getProjects";
 import { normalizeRequests, REQUEST_WITH_ORDERS } from "@/features/purchasing/server/getPurchaseQueues";
 
@@ -29,6 +30,8 @@ export type ProjectWorkspace = {
   purchases: RequestWithOrders[];
   progress: ProgressUpdateRow[];
   documents: ProjectDocumentRow[];
+  /** Accounting's expenses (CEO and Accounting only; empty for everyone else). */
+  expenses: ExpenseWithAllocations[];
   people: PersonOption[];
   viewer: Viewer;
 };
@@ -56,7 +59,8 @@ export async function getProjectWorkspace(projectId: string, session: Session): 
   const { data: project } = await supabase.from("projects").select("*").eq("id", projectId).maybeSingle();
   if (!project) return null;
 
-  const [estimates, purchases, progress, documents, people] = await Promise.all([
+  const seesExpenses = session.profile.role === "ceo" || session.profile.role === "accounting";
+  const [estimates, purchases, progress, documents, people, expenses] = await Promise.all([
     supabase
       .from("estimates")
       .select("*, boq:estimate_boq_items(*, lines:estimate_items(*)), files:estimate_files(*)")
@@ -77,6 +81,7 @@ export async function getProjectWorkspace(projectId: string, session: Session): 
       .is("removed_at", null)
       .order("created_at", { ascending: false }),
     getPeople(),
+    seesExpenses ? getExpenses({ projectId }) : Promise.resolve([] as ExpenseWithAllocations[]),
   ]);
   if (estimates.error) throw new Error(`Failed to load estimates. ${estimates.error.message}`);
   if (purchases.error) throw new Error(`Failed to load purchases. ${purchases.error.message}`);
@@ -90,6 +95,7 @@ export async function getProjectWorkspace(projectId: string, session: Session): 
     purchases: normalizeRequests((purchases.data ?? []) as RequestWithOrders[]),
     progress: progress.data ?? [],
     documents: documents.data ?? [],
+    expenses,
     people,
     viewer: {
       userId: session.userId,

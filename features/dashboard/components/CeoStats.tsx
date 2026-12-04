@@ -26,7 +26,7 @@ export function CeoStats({ stats, health }: { stats: DashboardStats; health: Hea
         <Stat label="Waiting for you" value={stats.waiting} emphasis={stats.waiting > 0}
           hint={stats.oldestAge ? <span className="text-warning">Oldest is waiting {stats.oldestAge}</span> : "All caught up"} />
         <Stat label="Active projects" value={stats.active} hint={`${stats.planning} planning · ${stats.onHold} on hold`} />
-        <Stat label="Paid, not yet delivered" value={formatPeso(stats.arrivingCents).replace(/\.00$/, "")}
+        <Stat label="Ordered, not yet delivered" value={formatPeso(stats.arrivingCents).replace(/\.00$/, "")}
           hint={`${stats.arrivingOrders} ${stats.arrivingOrders === 1 ? "order" : "orders"} still arriving`} />
         <Stat label="Late deliveries" value={<span className={stats.late.length ? "text-danger" : ""}>{stats.late.length}</span>} hint={lateText} />
       </div>

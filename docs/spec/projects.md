@@ -5,6 +5,27 @@
 > `supabase/migrations/`. The V2 purchase flow is diagrammed at the top of
 > `supabase/migrations/20261123000003_purchasing.sql`.
 
+> **V2 purchasing and expenses (D-044 to D-046).** Order statuses are now
+> `price_pending → approved → issued → settled` (or `price_returned`, `cancelled`).
+> `issued` = the purchaser uploaded the PO (an agreement, not a payment) or a payment was
+> recorded (cash with no PO). Deliveries (site engineer) and payments (purchaser or
+> Accounting, many per order, never more than the unpaid balance, voided by the CEO only)
+> run side by side; the order is `settled` when everything is delivered or closed short
+> **and** fully paid. An issued order counts in full as actual cost. Accounting's project
+> expenses and company overhead count once the CEO approves them. Tables:
+> `purchase_order_pos`, `purchase_payments`, `expenses`, `expense_allocations`. Flow and
+> rules: header comments of `supabase/migrations/20261203000002_po_and_payments.sql` and
+> `20261203000003_accounting_expenses.sql`. §7–10 and §14 below describe the old system.
+>
+> **Accounting screens and labor entries (D-048).** A labor entry records the payroll
+> period, the **number of workers** and the total; periods of one project may not overlap.
+> "Labor not entered yet" expects the 7 days after the project's last labor entry and shows
+> once that week has ended. Unpaid POs: issued orders with a balance; due date = the PO's
+> balance due date (pay before delivery: the PO date; cash on delivery: "On delivery").
+> The CEO's labor card shows workers, cost per worker, the previous period, the labor
+> line's plan if approved, and a warning when labor used % is more than 10 points ahead
+> of the latest work done %. Migration: `20261204000001_expense_workers.sql`.
+
 This describes what the old code **actually does**, taken from
 `supabase/*.sql`, `actions/*.ts`, and `features/*`. Where the code and the docs
 disagree, the code wins here and the disagreement is listed in

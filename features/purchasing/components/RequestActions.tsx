@@ -62,7 +62,7 @@ export function RequestActions({
         pending={pending} description="It stays in history as cancelled." confirmLabel="Cancel request"
         onConfirm={(reason) => run(() => cancelPurchaseRequestAction({ ...target, reason }), { success: "Request cancelled." })} />
       <ReasonDialog open={dialog === "close"} onOpenChange={close} title={`Close request #${request.request_no}`} requireReason pending={pending}
-        description={`The remaining ${formatQuantity(balance)} ${request.unit} will not be ordered. Paid orders still deliver.`}
+        description={`The remaining ${formatQuantity(balance)} ${request.unit} will not be ordered. Orders with a PO or payment still deliver.`}
         confirmLabel="Close request"
         onConfirm={(reason) => run(() => closePurchaseRequestAction({ ...target, reason }), { success: "Request closed." })} />
       {dialog === "order" ? <OrderDialog open onOpenChange={close} request={request} /> : null}

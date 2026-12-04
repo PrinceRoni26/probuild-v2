@@ -1,0 +1,2105 @@
+[
+ {
+  "name": "Proposed 18-Door, 3-Storey Bachelor's Pad",
+  "location": "3rd Street, Brgy. Gusa, Cagayan de Oro City",
+  "client": "Mr. Amron Comaradang",
+  "budget": 7650760,
+  "bomDate": "2026-08-11",
+  "file": "18-Door Bachelor's Pad BOM.xlsx",
+  "source": "bachelors-pad-bom.xlsx",
+  "boq": [
+   {
+    "item_no": "III",
+    "scope": "Forms & Scaffoldings",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "G.I PIPE W/ FIX & SWIVEL CLAMP",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 70000.0,
+      "notes": ""
+     },
+     {
+      "description": "COCO LUMBER 2''x3''x10'",
+      "category": "materials",
+      "unit": "BD. FT",
+      "quantity": 400.0,
+      "unit_cost": 145.0,
+      "notes": ""
+     },
+     {
+      "description": "CW NAILS #2 1/2 25kg/box",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 15.0,
+      "unit_cost": 1165.0,
+      "notes": ""
+     },
+     {
+      "description": "CW NAILS #1 1/2 25kg/box",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 15.0,
+      "unit_cost": 1190.0,
+      "notes": ""
+     },
+     {
+      "description": "FICEM BOARD",
+      "category": "materials",
+      "unit": "SHEET",
+      "quantity": 150.0,
+      "unit_cost": 390.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "V",
+    "scope": "Backfilling Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "BACKFILLING MATERIALS",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 1.0,
+      "unit_cost": 15000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "VI",
+    "scope": "Concrete Works",
+    "quantity": 71.39,
+    "unit": "CU.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 700.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "WASH SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 50.0,
+      "unit_cost": 1200.0,
+      "notes": ""
+     },
+     {
+      "description": "3/4 GRAVEL",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 50.0,
+      "unit_cost": 1200.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "VII",
+    "scope": "Reinforcement And Steel Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "WIDE FLANGE BEAM ( STEEL BEAM)",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 500000.0,
+      "notes": ""
+     },
+     {
+      "description": "12MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 150.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "10MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 150.0,
+      "unit_cost": 200.0,
+      "notes": ""
+     },
+     {
+      "description": "G.I TIE WIRE #16",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 20.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "VIII",
+    "scope": "Masonry Works",
+    "quantity": 1066.8,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "6\"x 8\"x16\" CHB STD",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 3500.0,
+      "unit_cost": 25.0,
+      "notes": ""
+     },
+     {
+      "description": "10MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 120.0,
+      "unit_cost": 200.0,
+      "notes": ""
+     },
+     {
+      "description": "G.I TIE WIRE #16",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 40.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     },
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 213.0,
+      "unit_cost": 250.0,
+      "notes": "For mortar"
+     },
+     {
+      "description": "MIXED SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 40.0,
+      "unit_cost": 1300.0,
+      "notes": "For mortar"
+     },
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 223.0,
+      "unit_cost": 250.0,
+      "notes": "For plastering"
+     },
+     {
+      "description": "FINE/SCREENED SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 30.0,
+      "unit_cost": 1300.0,
+      "notes": "For plastering"
+     }
+    ]
+   },
+   {
+    "item_no": "IX",
+    "scope": "Ceiling Works",
+    "quantity": 713.9,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PVC CEILING",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 320.0,
+      "unit_cost": 230.0,
+      "notes": ""
+     },
+     {
+      "description": "4.5MM THK HARDIFLEX FIBER",
+      "category": "materials",
+      "unit": "SHEET",
+      "quantity": 90.0,
+      "unit_cost": 530.0,
+      "notes": ""
+     },
+     {
+      "description": "19 X 50 X 5M DOUBLE FURRING",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 210.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "CARRYING CHANNEL WITH CLIP",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 180.0,
+      "unit_cost": 120.0,
+      "notes": ""
+     },
+     {
+      "description": "BLIND RIVETS 1/8 x 1/2",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 86.0,
+      "unit_cost": 350.0,
+      "notes": ""
+     },
+     {
+      "description": "BLACK SCREW W/ NUT",
+      "category": "materials",
+      "unit": "PC",
+      "quantity": 1500.0,
+      "unit_cost": 5.0,
+      "notes": ""
+     },
+     {
+      "description": "MASONRY DRILL BIT 1/4'' DIA.",
+      "category": "materials",
+      "unit": "PC",
+      "quantity": 180.0,
+      "unit_cost": 210.0,
+      "notes": ""
+     },
+     {
+      "description": "METAL DRILL BIT 1/8'' DIA.",
+      "category": "materials",
+      "unit": "PC",
+      "quantity": 160.0,
+      "unit_cost": 230.0,
+      "notes": ""
+     },
+     {
+      "description": "HARDWARE AND ACCESSORIES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 30000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "X",
+    "scope": "Wall Cladding Works",
+    "quantity": 240.67,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "WALL CLADDING",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 60000.0,
+      "notes": ""
+     },
+     {
+      "description": "CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 10000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XI",
+    "scope": "Doors",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "MAIN DOOR",
+      "category": "materials",
+      "unit": "SET",
+      "quantity": 18.0,
+      "unit_cost": 3500.0,
+      "notes": ""
+     },
+     {
+      "description": "CR AND SERVICE DOOR",
+      "category": "materials",
+      "unit": "SET",
+      "quantity": 16.0,
+      "unit_cost": 2500.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XII",
+    "scope": "Glass Windows And Sliding Doors",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "GLASS WINDOW AND SLIDING DOORS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 60000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XIII",
+    "scope": "Roof Framing Works",
+    "quantity": 254.0,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "75X75X8MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 10.0,
+      "unit_cost": 2800.0,
+      "notes": ""
+     },
+     {
+      "description": "37.5X37.5X5MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 20.0,
+      "unit_cost": 850.0,
+      "notes": ""
+     },
+     {
+      "description": "50X50X8MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 15.0,
+      "unit_cost": 1800.0,
+      "notes": ""
+     },
+     {
+      "description": "50X50X6MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 15.0,
+      "unit_cost": 1400.0,
+      "notes": ""
+     },
+     {
+      "description": "EPOXY ZINCHROMATE WHITE",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 65.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "WELDING RODS 6001X1/8",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 5.0,
+      "unit_cost": 3000.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC 3/8 X 4''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 35.0,
+      "unit_cost": 280.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC 3/8 X 7''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 35.0,
+      "unit_cost": 280.0,
+      "notes": ""
+     },
+     {
+      "description": "METAL DRILL BIT 20MM DIA.",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 35.0,
+      "unit_cost": 290.0,
+      "notes": ""
+     },
+     {
+      "description": "PAINT BRUSH 4''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 30.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "RED OXIDE ENAMEL",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 30.0,
+      "unit_cost": 500.0,
+      "notes": ""
+     },
+     {
+      "description": "HARDWARE AND ACCESSORIES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 20000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XIV",
+    "scope": "Roofing Works",
+    "quantity": 271.19,
+    "unit": "LOT",
+    "notes": "BOM lists the unit as LOT; likely sq.m.",
+    "lines": [
+     {
+      "description": "METAL ROOFING",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 350.0,
+      "unit_cost": 420.0,
+      "notes": ""
+     },
+     {
+      "description": "WALL CAPPING",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 80.0,
+      "unit_cost": 350.0,
+      "notes": ""
+     },
+     {
+      "description": "GUTTER",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 60.0,
+      "unit_cost": 410.0,
+      "notes": ""
+     },
+     {
+      "description": "BLIND RIVETS 1/8'' X 1/2''",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 42.0,
+      "unit_cost": 320.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC 4'' X 3/32 X 5/8''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 50.0,
+      "unit_cost": 110.0,
+      "notes": ""
+     },
+     {
+      "description": "SILICON SEALANT",
+      "category": "materials",
+      "unit": "TUBE",
+      "quantity": 75.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XV",
+    "scope": "Tile Works",
+    "quantity": 713.0,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "CERAMIC TILES 60X60CM",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 650.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 320.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "FINE SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 26.0,
+      "unit_cost": 1200.0,
+      "notes": ""
+     },
+     {
+      "description": "TILE GROUT ABC",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 25.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "TILE ADHESIVE",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 30.0,
+      "unit_cost": 480.0,
+      "notes": ""
+     },
+     {
+      "description": "5MM THK. STAINLESS STEEL INLAY",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 5.0,
+      "unit_cost": 1100.0,
+      "notes": ""
+     },
+     {
+      "description": "FLAT TRANSITION STRIP",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 10.0,
+      "unit_cost": 1100.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC SUPER THIN",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 180.0,
+      "unit_cost": 240.0,
+      "notes": ""
+     },
+     {
+      "description": "OTHER CONSUMABLES",
+      "category": "materials",
+      "unit": "LS",
+      "quantity": 1.0,
+      "unit_cost": 20000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XVI",
+    "scope": "Electrical Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PANEL BOARD",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 55000.0,
+      "notes": ""
+     },
+     {
+      "description": "ELECTRICAL ROUGHINS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 90000.0,
+      "notes": ""
+     },
+     {
+      "description": "ELECTRICAL PIPE & FITTINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 80000.0,
+      "notes": ""
+     },
+     {
+      "description": "HARDWARE AND ACCESSORIES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 40000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XVII",
+    "scope": "Electronic Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "CCTV CAMERA",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 30000.0,
+      "notes": ""
+     },
+     {
+      "description": "NVR",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 15000.0,
+      "notes": ""
+     },
+     {
+      "description": "OTHER CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 20000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XVIII",
+    "scope": "Painting Works",
+    "quantity": 1066.0,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PAINT",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 55.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     },
+     {
+      "description": "SEMI-GLOSS PAINT",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 23.0,
+      "unit_cost": 1150.0,
+      "notes": ""
+     },
+     {
+      "description": "MATTE SHIELD PAINT",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 23.0,
+      "unit_cost": 1150.0,
+      "notes": ""
+     },
+     {
+      "description": "SKIMCOAT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 70.0,
+      "unit_cost": 500.0,
+      "notes": ""
+     },
+     {
+      "description": "WATER PROOFING",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 26.0,
+      "unit_cost": 1350.0,
+      "notes": ""
+     },
+     {
+      "description": "CONCRETE PRIMER & SEALER",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 30.0,
+      "unit_cost": 600.0,
+      "notes": ""
+     },
+     {
+      "description": "CONCRETE PUTTY",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 30.0,
+      "unit_cost": 500.0,
+      "notes": ""
+     },
+     {
+      "description": "4'' BABY ROLLER",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 21.0,
+      "unit_cost": 135.0,
+      "notes": ""
+     },
+     {
+      "description": "2'' PAINT BRUSH",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 50.0,
+      "unit_cost": 22.0,
+      "notes": ""
+     },
+     {
+      "description": "BODY FILLER",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 40.0,
+      "unit_cost": 600.0,
+      "notes": ""
+     },
+     {
+      "description": "MARINE EPOXY",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 10.0,
+      "unit_cost": 2450.0,
+      "notes": ""
+     },
+     {
+      "description": "FLAT LATEX",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 10.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     },
+     {
+      "description": "CEILING TAPE",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 40.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "SANDING SEALER",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 25.0,
+      "unit_cost": 650.0,
+      "notes": ""
+     },
+     {
+      "description": "USED NEWSPAPER",
+      "category": "materials",
+      "unit": "KG",
+      "quantity": 130.0,
+      "unit_cost": 35.0,
+      "notes": ""
+     },
+     {
+      "description": "SAND PAPER NO. 80",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 130.0,
+      "unit_cost": 20.0,
+      "notes": ""
+     },
+     {
+      "description": "SAND PAPER NO. 120",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 130.0,
+      "unit_cost": 20.0,
+      "notes": ""
+     },
+     {
+      "description": "1'' MASKING TAPE",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 40.0,
+      "unit_cost": 35.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XIX",
+    "scope": "Plumbing Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "SANITARY LINES PIPING & FITTINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 65000.0,
+      "notes": ""
+     },
+     {
+      "description": "WATER LINE PIPING & FITTINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 65000.0,
+      "notes": ""
+     },
+     {
+      "description": "SEPTIC TANK",
+      "category": "materials",
+      "unit": "UNIT",
+      "quantity": 1.0,
+      "unit_cost": 35000.0,
+      "notes": ""
+     },
+     {
+      "description": "SHOWER",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 19,
+      "unit_cost": 0,
+      "notes": "No unit cost in the BOM yet."
+     },
+     {
+      "description": "FAUCET",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 57,
+      "unit_cost": 0,
+      "notes": "No unit cost in the BOM yet."
+     },
+     {
+      "description": "LAVATORY",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 37,
+      "unit_cost": 0,
+      "notes": "No unit cost in the BOM yet."
+     },
+     {
+      "description": "OTHER ACCESSORIES & CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 30000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XX",
+    "scope": "Stairs And Railings",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "STAIRS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 60000.0,
+      "notes": ""
+     },
+     {
+      "description": "FIRE EXIT",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 40000.0,
+      "notes": ""
+     },
+     {
+      "description": "RAILINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 35000.0,
+      "notes": ""
+     },
+     {
+      "description": "CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 15000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XXI",
+    "scope": "Fence",
+    "quantity": 26.33,
+    "unit": "LNM",
+    "notes": "",
+    "lines": [
+     {
+      "description": "FENCE",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 65000.0,
+      "notes": "Formworks"
+     },
+     {
+      "description": "CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 10000.0,
+      "notes": "Formworks"
+     }
+    ]
+   },
+   {
+    "item_no": "XXII",
+    "scope": "Floor Area (Out Door)",
+    "quantity": 191.5,
+    "unit": "SQM",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 220.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "WASH SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 25.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     },
+     {
+      "description": "3/4 GRAVEL",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 35.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     },
+     {
+      "description": "G.I TIE WIRE #16",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 10.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     },
+     {
+      "description": "12MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 100.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "10MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 120.0,
+      "unit_cost": 200.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XXIV",
+    "scope": "Permits",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PROFESSIONAL FEE AND OBO PERMIT PROCESSING",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 90000.0,
+      "notes": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Proposed Mr. Sizzlers Restaurant",
+  "location": "SM Downtown Premier, Cagayan de Oro City",
+  "client": "Mr. & Mrs. Tan-Leh",
+  "budget": 16592101.88,
+  "bomDate": "2026-09-24",
+  "file": "Mr. Sizzlers Restaurant BOM.xlsx",
+  "source": "mr-sizzlers-bom.xlsx",
+  "boq": [
+   {
+    "item_no": "III",
+    "scope": "Forms & Scaffoldings",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "G.I PIPE W/ FIX & SWIVEL CLAMP",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 240000.0,
+      "notes": ""
+     },
+     {
+      "description": "COCO LUMBER 2''x3''x10'",
+      "category": "materials",
+      "unit": "BD. FT",
+      "quantity": 1100.0,
+      "unit_cost": 130.0,
+      "notes": ""
+     },
+     {
+      "description": "CW NAILS #2 1/2 25kg/box",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 50.0,
+      "unit_cost": 1165.0,
+      "notes": ""
+     },
+     {
+      "description": "CW NAILS #1 1/2 25kg/box",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 50.0,
+      "unit_cost": 1190.0,
+      "notes": ""
+     },
+     {
+      "description": "FICEM BOARD",
+      "category": "materials",
+      "unit": "SHEET",
+      "quantity": 400.0,
+      "unit_cost": 390.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "V",
+    "scope": "Backfilling Works",
+    "quantity": 20.94,
+    "unit": "CU.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "BACKFILLING MATERIALS",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 20.94,
+      "unit_cost": 500.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "VI",
+    "scope": "Concrete Works",
+    "quantity": 71.39,
+    "unit": "CU.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 2100.0,
+      "unit_cost": 280.0,
+      "notes": ""
+     },
+     {
+      "description": "WASH SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 90.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     },
+     {
+      "description": "3/4 GRAVEL",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 180.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "VII",
+    "scope": "Reinforcement Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "25MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 300.0,
+      "unit_cost": 1200.0,
+      "notes": ""
+     },
+     {
+      "description": "20MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 245.0,
+      "unit_cost": 740.0,
+      "notes": ""
+     },
+     {
+      "description": "16MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 402.0,
+      "unit_cost": 385.0,
+      "notes": ""
+     },
+     {
+      "description": "12MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 1900.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "10MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 1555.0,
+      "unit_cost": 140.0,
+      "notes": ""
+     },
+     {
+      "description": "G.I TIE WIRE #16",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 52.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "VIII",
+    "scope": "Masonry Works",
+    "quantity": 1066.8,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "6\"x 8\"x16\" CHB STD",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 8625.0,
+      "unit_cost": 23.0,
+      "notes": ""
+     },
+     {
+      "description": "10MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 1150.0,
+      "unit_cost": 175.0,
+      "notes": ""
+     },
+     {
+      "description": "G.I TIE WIRE #16",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 30.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     },
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 753.0,
+      "unit_cost": 180.0,
+      "notes": "For mortar"
+     },
+     {
+      "description": "MIXED SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 140.0,
+      "unit_cost": 1300.0,
+      "notes": "For mortar"
+     },
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 423.0,
+      "unit_cost": 280.0,
+      "notes": "For plastering"
+     },
+     {
+      "description": "FINE/SCREENED SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 75.0,
+      "unit_cost": 1300.0,
+      "notes": "For plastering"
+     }
+    ]
+   },
+   {
+    "item_no": "IX",
+    "scope": "Ceiling Works",
+    "quantity": 713.9,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PVC CEILING",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 796.0,
+      "unit_cost": 350.0,
+      "notes": ""
+     },
+     {
+      "description": "4.5MM THK HARDIFLEX FIBER",
+      "category": "materials",
+      "unit": "SHEET",
+      "quantity": 325.0,
+      "unit_cost": 400.0,
+      "notes": ""
+     },
+     {
+      "description": "19 X 50 X 5M DOUBLE FURRING",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 720.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "CARRYING CHANNEL WITH CLIP",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 435.0,
+      "unit_cost": 120.0,
+      "notes": ""
+     },
+     {
+      "description": "BLIND RIVETS 1/8 x 1/2",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 150.0,
+      "unit_cost": 350.0,
+      "notes": ""
+     },
+     {
+      "description": "BLACK SCREW W/ NUT",
+      "category": "materials",
+      "unit": "PC",
+      "quantity": 5000.0,
+      "unit_cost": 5.0,
+      "notes": ""
+     },
+     {
+      "description": "MASONRY DRILL BIT 1/4'' DIA.",
+      "category": "materials",
+      "unit": "PC",
+      "quantity": 415.0,
+      "unit_cost": 210.0,
+      "notes": ""
+     },
+     {
+      "description": "METAL DRILL BIT 1/8'' DIA.",
+      "category": "materials",
+      "unit": "PC",
+      "quantity": 320.0,
+      "unit_cost": 230.0,
+      "notes": ""
+     },
+     {
+      "description": "HARDWARE AND ACCESSORIES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 50000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "X",
+    "scope": "Cladding",
+    "quantity": 240.67,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "CLADDED WALL",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 200000.0,
+      "notes": "Wall"
+     },
+     {
+      "description": "CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 50000.0,
+      "notes": "Wall"
+     }
+    ]
+   },
+   {
+    "item_no": "XI",
+    "scope": "Doors",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "MAIN DOOR",
+      "category": "materials",
+      "unit": "SET",
+      "quantity": 18.0,
+      "unit_cost": 5000.0,
+      "notes": ""
+     },
+     {
+      "description": "CR AND SERVICE DOOR",
+      "category": "materials",
+      "unit": "SET",
+      "quantity": 16.0,
+      "unit_cost": 3500.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XII",
+    "scope": "Glass Windows And Sliding Doors",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "GLASS WINDOW (2x1.8)",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 200000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XIII",
+    "scope": "Roof Framing Works",
+    "quantity": 254.0,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "75X75X8MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 100.0,
+      "unit_cost": 2800.0,
+      "notes": ""
+     },
+     {
+      "description": "37.5X37.5X5MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 50.0,
+      "unit_cost": 850.0,
+      "notes": ""
+     },
+     {
+      "description": "50X50X8MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 60.0,
+      "unit_cost": 1800.0,
+      "notes": ""
+     },
+     {
+      "description": "50X50X6MM THK. ANGLE BAR",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 40.0,
+      "unit_cost": 1400.0,
+      "notes": ""
+     },
+     {
+      "description": "EPOXY ZINCHROMATE WHITE",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 65.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "WELDING RODS 6001X1/8",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 30.0,
+      "unit_cost": 3000.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC 3/8 X 4''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 35.0,
+      "unit_cost": 280.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC 3/8 X 7''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 35.0,
+      "unit_cost": 280.0,
+      "notes": ""
+     },
+     {
+      "description": "METAL DRILL BIT 20MM DIA.",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 35.0,
+      "unit_cost": 290.0,
+      "notes": ""
+     },
+     {
+      "description": "PAINT BRUSH 4''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 30.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "RED OXIDE ENAMEL",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 30.0,
+      "unit_cost": 500.0,
+      "notes": ""
+     },
+     {
+      "description": "HARDWARE AND ACCESSORIES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 30000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XIV",
+    "scope": "Roofing Works",
+    "quantity": 271.19,
+    "unit": "LOT",
+    "notes": "BOM lists the unit as LOT; likely sq.m.",
+    "lines": [
+     {
+      "description": "METAL ROOFING",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 450.0,
+      "unit_cost": 550.0,
+      "notes": ""
+     },
+     {
+      "description": "WALL CAPPING",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 150.0,
+      "unit_cost": 350.0,
+      "notes": ""
+     },
+     {
+      "description": "GUTTER",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 70.0,
+      "unit_cost": 410.0,
+      "notes": ""
+     },
+     {
+      "description": "BLIND RIVETS 1/8'' X 1/2''",
+      "category": "materials",
+      "unit": "BOX",
+      "quantity": 50.0,
+      "unit_cost": 320.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC 4'' X 3/32 X 5/8''",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 50.0,
+      "unit_cost": 110.0,
+      "notes": ""
+     },
+     {
+      "description": "SILICON SEALANT",
+      "category": "materials",
+      "unit": "TUBE",
+      "quantity": 80.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XV",
+    "scope": "Tile Works",
+    "quantity": 713.0,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "CERAMIC TILES 60X60CM",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 1980.0,
+      "unit_cost": 200.0,
+      "notes": ""
+     },
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 750.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "FINE SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 80.0,
+      "unit_cost": 1200.0,
+      "notes": ""
+     },
+     {
+      "description": "TILE GROUT ABC",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 250.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "TILE ADHESIVE",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 300.0,
+      "unit_cost": 480.0,
+      "notes": ""
+     },
+     {
+      "description": "5MM THK. STAINLESS STEEL INLAY",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 15.0,
+      "unit_cost": 1100.0,
+      "notes": ""
+     },
+     {
+      "description": "FLAT TRANSITION STRIP",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 15.0,
+      "unit_cost": 1100.0,
+      "notes": ""
+     },
+     {
+      "description": "CUTTING DISC SUPER THIN",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 300.0,
+      "unit_cost": 240.0,
+      "notes": ""
+     },
+     {
+      "description": "OTHER CONSUMABLES",
+      "category": "materials",
+      "unit": "LS",
+      "quantity": 1.0,
+      "unit_cost": 25000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XVI",
+    "scope": "Electrical Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PANEL BOARD",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 75000.0,
+      "notes": ""
+     },
+     {
+      "description": "ELECTRICAL ROUGHINS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 350000.0,
+      "notes": ""
+     },
+     {
+      "description": "ELECTRICAL PIPE & FITTINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 350000.0,
+      "notes": ""
+     },
+     {
+      "description": "HARDWARE AND ACCESSORIES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 50000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XVII",
+    "scope": "Electronic Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "CCTV CAMERA",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 150000.0,
+      "notes": ""
+     },
+     {
+      "description": "NVR",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 25000.0,
+      "notes": ""
+     },
+     {
+      "description": "OTHER CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 20000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XVIII",
+    "scope": "Painting Works",
+    "quantity": 1066.0,
+    "unit": "SQ.M",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PAINT",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 150.0,
+      "unit_cost": 1500.0,
+      "notes": ""
+     },
+     {
+      "description": "SEMI-GLOSS PAINT",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 35.0,
+      "unit_cost": 1250.0,
+      "notes": ""
+     },
+     {
+      "description": "MATTE SHIELD PAINT",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 35.0,
+      "unit_cost": 1250.0,
+      "notes": ""
+     },
+     {
+      "description": "SKIMCOAT",
+      "category": "materials",
+      "unit": "BAG",
+      "quantity": 250.0,
+      "unit_cost": 500.0,
+      "notes": ""
+     },
+     {
+      "description": "WATER PROOFING",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 50.0,
+      "unit_cost": 1350.0,
+      "notes": ""
+     },
+     {
+      "description": "CONCRETE PRIMER & SEALER",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 100.0,
+      "unit_cost": 600.0,
+      "notes": ""
+     },
+     {
+      "description": "CONCRETE PUTTY",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 100.0,
+      "unit_cost": 500.0,
+      "notes": ""
+     },
+     {
+      "description": "4'' BABY ROLLER",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 65.0,
+      "unit_cost": 135.0,
+      "notes": ""
+     },
+     {
+      "description": "2'' PAINT BRUSH",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 65.0,
+      "unit_cost": 22.0,
+      "notes": ""
+     },
+     {
+      "description": "BODY FILLER",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 50.0,
+      "unit_cost": 600.0,
+      "notes": ""
+     },
+     {
+      "description": "MARINE EPOXY",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 50.0,
+      "unit_cost": 2650.0,
+      "notes": ""
+     },
+     {
+      "description": "FLAT LATEX",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 35.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     },
+     {
+      "description": "CEILING TAPE",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 45.0,
+      "unit_cost": 150.0,
+      "notes": ""
+     },
+     {
+      "description": "SANDING SEALER",
+      "category": "materials",
+      "unit": "GAL",
+      "quantity": 70.0,
+      "unit_cost": 650.0,
+      "notes": ""
+     },
+     {
+      "description": "USED NEWSPAPER",
+      "category": "materials",
+      "unit": "KG",
+      "quantity": 150.0,
+      "unit_cost": 35.0,
+      "notes": ""
+     },
+     {
+      "description": "SAND PAPER NO. 80",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 150.0,
+      "unit_cost": 20.0,
+      "notes": ""
+     },
+     {
+      "description": "SAND PAPER NO. 120",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 150.0,
+      "unit_cost": 20.0,
+      "notes": ""
+     },
+     {
+      "description": "1'' MASKING TAPE",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 50.0,
+      "unit_cost": 35.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XIX",
+    "scope": "Plumbing Works",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "SANITARY LINES PIPING & FITTINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 155000.0,
+      "notes": ""
+     },
+     {
+      "description": "WATER LINE PIPING & FITTINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 105000.0,
+      "notes": ""
+     },
+     {
+      "description": "SEPTIC TANK",
+      "category": "materials",
+      "unit": "UNIT",
+      "quantity": 1.0,
+      "unit_cost": 35000.0,
+      "notes": ""
+     },
+     {
+      "description": "SHOWER",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 19,
+      "unit_cost": 0,
+      "notes": "No unit cost in the BOM yet."
+     },
+     {
+      "description": "FAUCET",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 57,
+      "unit_cost": 0,
+      "notes": "No unit cost in the BOM yet."
+     },
+     {
+      "description": "LAVATORY",
+      "category": "materials",
+      "unit": "PCS",
+      "quantity": 37,
+      "unit_cost": 0,
+      "notes": "No unit cost in the BOM yet."
+     },
+     {
+      "description": "OTHER ACCESSORIES & CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 30000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XX",
+    "scope": "Stairs And Railings",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "STAIRS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 360000.0,
+      "notes": ""
+     },
+     {
+      "description": "RAILINGS",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 140000.0,
+      "notes": ""
+     },
+     {
+      "description": "CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 30000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XXI",
+    "scope": "Fence",
+    "quantity": 26.33,
+    "unit": "LNM",
+    "notes": "",
+    "lines": [
+     {
+      "description": "FENCE",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 200000.0,
+      "notes": "Formworks"
+     },
+     {
+      "description": "CONSUMABLES",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 10000.0,
+      "notes": "Formworks"
+     }
+    ]
+   },
+   {
+    "item_no": "XXII",
+    "scope": "Floor Area (Out Door)",
+    "quantity": 191.5,
+    "unit": "SQM",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PORTLAND CEMENT",
+      "category": "materials",
+      "unit": "BAGS",
+      "quantity": 200.0,
+      "unit_cost": 280.0,
+      "notes": ""
+     },
+     {
+      "description": "WASH SAND",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 20.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     },
+     {
+      "description": "3/4 GRAVEL",
+      "category": "materials",
+      "unit": "CU.M",
+      "quantity": 40.0,
+      "unit_cost": 1300.0,
+      "notes": ""
+     },
+     {
+      "description": "G.I TIE WIRE #16",
+      "category": "materials",
+      "unit": "ROLL",
+      "quantity": 15.0,
+      "unit_cost": 1900.0,
+      "notes": ""
+     },
+     {
+      "description": "12MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 70.0,
+      "unit_cost": 250.0,
+      "notes": ""
+     },
+     {
+      "description": "10MM DIA. X 6M REBARS",
+      "category": "materials",
+      "unit": "LENGTH",
+      "quantity": 150.0,
+      "unit_cost": 140.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XXIV",
+    "scope": "Permits",
+    "quantity": 1.0,
+    "unit": "LOT",
+    "notes": "",
+    "lines": [
+     {
+      "description": "PROFESSIONAL FEE AND OBO PERMIT PROCESSING",
+      "category": "materials",
+      "unit": "LOT",
+      "quantity": 1.0,
+      "unit_cost": 170000.0,
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "item_no": "XXIV-B",
+    "scope": "Laundry Shop",
+    "quantity": 8.0,
+    "unit": "SQM",
+    "notes": "Not in the BOQ summary of the BOM. Check if it belongs to this project.",
+    "lines": [
+     {
+      "description": "LAUNDRY SHOP",
+      "category": "materials",
+      "unit": "SQM",
+      "quantity": 8.0,
+      "unit_cost": 25000.0,
+      "notes": ""
+     }
+    ]
+   }
+  ]
+ }
+]

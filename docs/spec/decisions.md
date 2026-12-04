@@ -425,6 +425,152 @@ Affects: `supabase/migrations/20261125000001_gmea_schema.sql`,
 `app/globals.css`, `lib/auth/routeAccess.ts`, `features/shell/server/getNavBadges.ts`,
 `next.config.ts` (CSS modules), `scripts/gmea-import.mjs`, `package.json`.
 
+## 2026-12-03
+
+### D-044 — PO and receipt are separate; a PO counts as project expense when uploaded
+Decided by: owner (2026-12-03, asked by Claude).
+Decision:
+- The purchaser's upload step asks what the file is: a **purchase order** (the agreement
+  with the supplier, not a payment) or a **receipt/invoice** (a payment).
+- Suppliers may deliver on credit before they are paid. The site engineer can record
+  deliveries once a PO is uploaded (today: only after the order is paid).
+- One order can be paid in **several payments**, each with its own amount, date,
+  OR/invoice number and receipt file. A payment cannot exceed the order's unpaid balance.
+- The PO is made outside ProBuild and uploaded as a file (ProBuild does not generate it).
+- The **full PO amount counts as a project expense** in cost tracking as soon as the PO
+  is uploaded, paid or not.
+- The PO file and payment details are visible only to the purchaser, the CEO and a new
+  **Accounting** role. Engineers and foremen see the expense in project tracking, not
+  the PO file or payments.
+- Paying in cash without a PO still works: the receipt is uploaded directly.
+Still open (owner follow-up task):
+- Accounting role: what it can do. → Decided in D-045.
+- A view of POs and unpaid balances, grouped by project first (owner's choice). → Part of
+  Accounting, see D-045.
+- What engineers and foremen see of each PO expense: unchanged for now.
+- How "PO uploaded = expense" maps onto D-030's pending / committed / actual buckets.
+Supersedes: D-030's "pay (receipt required) → paid" step and the order status `paid`.
+Affects (when built): `purchase_orders` statuses and the paid-has-receipt constraint, a
+new payments table, `features/costs/utils/costSummary.ts`, `features/purchasing/`,
+`lib/auth/routeAccess.ts` and `app_role` (Accounting).
+Design: canvas "ProBuild — Purchaser tracker", section "PO vs receipt".
+
+### D-045 — Accounting role: project expenses, company overhead, PO payments
+Decided by: owner (2026-12-03, asked by Claude); defaults marked (Claude).
+Decision:
+- New role **accounting** (`app_role`), with its own landing page and routes registered
+  in `lib/auth/routeAccess.ts`.
+- **Project expenses.** Accounting adds expenses to a project in four categories:
+  labor (workers' pay), subcontractor payments, equipment rental / fuel / hauling, and
+  permits / fees / misc. site costs.
+- **Labor** is entered as one total per payroll period per project (e.g. "Week of
+  11/24–11/30: ₱84,500"), tied to the approved estimate's **labor line(s)**, not to
+  work scopes. Other categories are tied to a BOQ scope/line of the approved estimate
+  (subcontractor payments to the matching subcontract line), so the Costs tab compares
+  planned vs actual for each.
+- **Proof is required** on every expense (receipt, invoice or payroll summary file).
+- **The CEO approves each expense before it counts** in cost tracking.
+  (Claude) The CEO can approve or return it with a required reason; Accounting revises
+  and resubmits. Approved expenses are never deleted: void with reason, actor, time.
+- **Company overhead** (not tied to any project, e.g. office rent, admin salaries,
+  utilities) is a separate list kept by Accounting. (Claude) Same proof and CEO-approval
+  rules as project expenses.
+- **PO payments:** both the purchaser and Accounting can record supplier payments and
+  upload receipts on POs (see D-044). Accounting sees POs and unpaid balances.
+- (owner, 2026-12-04) Labor entries also record the **number of workers**. Accounting
+  lands on a **"Things to do"** page (returned expenses, PO payments due, missing labor
+  entries). The **unpaid POs view, grouped by project**, is part of Accounting. Accounting
+  works on **desktop** first.
+- Mockup assumptions to confirm: weekly payroll periods; overhead types Rent, Salaries,
+  Utilities, Supplies/other; Export to Excel on unpaid POs and expenses.
+Still open:
+- What engineers and foremen see of approved expenses (amounts by line, or totals only).
+- Payroll module (`later.md`): when it is built, does it replace manual labor entries?
+Affects (when built): `app_role` enum, a new project-expenses table and an overhead table
+(with `version`, void fields, audit), their RPCs and RLS, `features/costs/`,
+`lib/auth/routeAccess.ts`, `docs/spec/roles.md`. Replaces Q-16 (manual project expenses).
+
+### D-046 — Follow-ups to D-044 / D-045, and how they were built
+Decided by: owner (2026-12-03, asked by Claude); defaults marked (Claude) — owner said
+"build it for now", to be adjusted after testing.
+Decision:
+- **Costs tab:** an uploaded PO counts as **actual** right away (full order amount, paid or
+  not, delivered or not). "Committed" now holds only approved orders with no PO and no
+  payment yet. Pending is unchanged.
+- **Cash with no PO:** the first receipt makes the full order amount actual, same as a PO.
+- **Closing short after a PO:** the full PO amount stays as the expense and stays owed
+  until the CEO changes the order. (Changing an issued order's price/quantity is not built.)
+- **PO amount:** always the CEO-approved order total (quantity × approved price). The PO
+  stores no amount of its own; a different price goes back through CEO price approval
+  before the PO is uploaded.
+- **Labor:** each payroll-period total is split across the estimate's labor lines; the
+  split must add up to the total.
+- **Over plan:** Accounting can submit an expense above its line's plan; the CEO's
+  approval card flags "Over plan by ₱X" (amber).
+- **Voiding:** only the CEO voids a supplier payment or an approved expense (reason
+  required). Accounting may cancel its own expense while it is not yet approved.
+- **Old data:** demo data only — re-seed. The migration still moves each old single
+  receipt into one payment so nothing is lost.
+- (Claude) Only the purchaser uploads POs; Accounting records payments only.
+- (Claude) A replaced PO stays in history (`replaced_at`, reason) — never overwritten.
+- (Claude) Order statuses: `ready_to_pay` → `approved` ("Approved — upload PO"),
+  `paid` → `issued` (PO uploaded or a payment exists), `received` → `settled` (all
+  delivered or closed short **and** fully paid). Voiding a payment moves a settled order
+  back to issued. Payment and delivery progress are computed, not stored.
+- (Claude) Returned and voided expenses don't count anywhere; expenses waiting for the CEO
+  show as pending on the Costs tab (they do not reduce what is left).
+- (Claude) Overhead categories are a fixed list: office rent, admin salaries, utilities,
+  office supplies, other (described).
+- (Claude) Non-labor expenses tie to one estimate line; equipment and permits/misc may
+  tie to a whole BOQ scope when no line fits (shown as "Other costs on this scope").
+- (Claude) Accounting reaches PO payments through each project's Purchases tab (the
+  grouped POs/unpaid view is still to be designed), and sees overview, purchases,
+  expenses and cost tracking on a project — not the estimate, progress or documents tabs.
+- (Claude) Foremen's public tracker shows "On the way" instead of "Paid" (no payments).
+Built in: `supabase/migrations/20261203000001..3`, `features/purchasing/` (order view,
+upload dialog), `features/accounting/`, `actions/accounting.ts`, `features/costs/`,
+`features/dashboard/` (expenses in the approval inbox), `lib/auth/routeAccess.ts`.
+Still open: the D-044/D-045 "still open" items, and a CEO tool to change an issued order.
+
+### D-047 — Order quote refs are assigned automatically
+Decided by: owner (2026-12-03).
+Decision: the purchaser no longer types a quote reference. When an order is placed, the
+server assigns `Q-YYYYMMDD-XXXX` (Manila date + 4 random characters, no 0/O/1/I). A
+revision keeps the order's existing ref. Not guaranteed unique; it is a label, not a key.
+Trade-off: the ref no longer matches the supplier's own quotation number; put that in
+Notes if needed.
+Built in: `actions/purchasing.ts` (`newQuoteRef`), `features/purchasing/components/OrderDialog.tsx`.
+
+### D-048 — Accounting screens, labor workers and weekly reminder (from the mockups)
+Decided by: owner (2026-12-04, asked by Claude); defaults marked (Claude).
+Decision:
+- Migrations `20261203000001–3` are already applied; changes go in a new migration
+  (`20261204000001_expense_workers.sql`), not edits to those files.
+- **Number of workers** is required on labor entries (`expenses.worker_count`, 1–999;
+  existing demo rows exempt — the check is `not valid`). `save_expense` takes `p_worker_count`.
+- **Payroll is weekly**, but the start day depends on Accounting: each project follows the
+  cycle of its last labor entry. "Labor not entered yet" expects the 7 days after the last
+  entry's end and shows once that week has ended; a project with none shows "Add first
+  labor entry". (Claude) Labor periods of one project may not overlap (one entry per period).
+- **Labor line:** the form picks one labor line (as in the mockup); "Split across lines"
+  stays available for the rare case (D-046's split is kept).
+- **Overhead types:** the 5 stored types stay; the page shows 4 tiles (Rent, Salaries,
+  Utilities, "Supplies, other"). An overhead entry belongs to the month of its date.
+- (Claude) Accounting's sidebar: Things to do, Unpaid POs, Project expenses, Company
+  overhead, Settings. Projects is not in its sidebar but stays reachable from links.
+- (Claude) Accounting sees work done % via `project_work_done()` (security definer; CEO,
+  Accounting, the project's engineers), without the Progress tab.
+- (Claude) Labor-vs-work-done warning: labor used % of plan (approved + this expense) more
+  than **10 points** ahead of the latest work done %. Warning color, not amber.
+- (Claude) Unpaid PO due date: the PO's balance due date; pay before delivery = PO date;
+  cash on delivery = "On delivery"; no PO = "No due date". "Due soon" = within 7 days.
+- (Claude) Export to Excel: one sheet, rows as filtered on screen, built in the browser.
+Built in: `supabase/migrations/20261204000001_expense_workers.sql`, `features/accounting/`
+(Things to do, Unpaid POs, Project expenses, Company overhead, expense form),
+`features/dashboard/` (labor card), `lib/auth/routeAccess.ts`, `features/shell/`,
+`scripts/seed-demo.mjs`.
+Still open: what engineers and foremen see of approved expenses; payroll module vs manual labor.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

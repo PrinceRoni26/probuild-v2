@@ -9,6 +9,7 @@ import { PurchasesTab } from "@/features/purchasing/components/PurchasesTab";
 import { ProgressList } from "@/features/progress/components/ProgressList";
 import { DocumentsList } from "@/features/documents/components/DocumentsList";
 import { CostsTab } from "@/features/costs/components/CostsTab";
+import { ExpensesTab } from "@/features/accounting/components/ExpensesTab";
 import { getCatalog } from "@/features/catalog/server/getCatalog";
 import { toCents } from "@/lib/money";
 import { currentSpentPct, progressSeries } from "@/features/progress/utils/progressSeries";
@@ -20,14 +21,14 @@ export default async function ProjectPage({
   params: Promise<{ projectId: string }>;
   searchParams: Promise<{ tab?: string }>;
 }) {
-  const session = await requireRole("ceo", "engineer");
+  const session = await requireRole("ceo", "engineer", "accounting");
   const [{ projectId }, { tab: requestedTab }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) notFound();
 
   const workspace = await getProjectWorkspace(projectId, session);
   if (!workspace) notFound();
   const { project, viewer } = workspace;
-  const tab = resolveTab(requestedTab, project.status);
+  const tab = resolveTab(requestedTab, project.status, viewer.role);
   const names = Object.fromEntries(workspace.people.map((person) => [person.id, person.full_name]));
   const needsCatalog = tab === "estimate" && viewer.isEstimateEngineer && project.status === "planning";
   const catalog = needsCatalog ? await getCatalog({ activeOnly: true }) : [];
@@ -60,6 +61,7 @@ export default async function ProjectPage({
         />
       ) : null}
       {tab === "costs" ? <CostsTab workspace={workspace} /> : null}
+      {tab === "expenses" ? <ExpensesTab workspace={workspace} /> : null}
     </>
   );
 }

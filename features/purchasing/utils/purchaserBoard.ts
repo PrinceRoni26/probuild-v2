@@ -2,7 +2,8 @@ import type { BadgeTone } from "@/components/app/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
 import { formatPeso, formatPesoValue, formatQuantity, sumCents, toCents } from "@/lib/money";
 import {
-  PRIORITY_LABELS, REQUEST_STATUS, deliveredQuantity, lastApprovedPrice, outstandingOnOrder, requestQuantities,
+  PRIORITY_LABELS, REQUEST_STATUS, UNISSUED_ORDER, deliveredQuantity, isDeliveryDone, lastApprovedPrice, orderMoney, outstandingOnOrder,
+  requestQuantities,
 } from "@/features/purchasing/utils/purchaseStatus";
 import type { OrderWithDeliveries, ProjectStatus, RequestWithOrders } from "@/types/app";
 
@@ -11,21 +12,21 @@ import type { OrderWithDeliveries, ProjectStatus, RequestWithOrders } from "@/ty
  * Pure helpers — built on the server and passed to the client board.
  */
 
-export type BoardStage = "returned" | "pay" | "order" | "first" | "with_ceo" | "arriving" | "done";
+export type BoardStage = "returned" | "upload" | "order" | "first" | "with_ceo" | "arriving" | "done";
 export type BoardTab = "mine" | "waiting" | "done";
 
 export const STAGE_META: Record<BoardStage, { label: string; tone: BadgeTone; tab: BoardTab }> = {
   returned: { label: "Price returned", tone: "danger", tab: "mine" },
-  pay: { label: "Ready to pay", tone: "warning", tab: "mine" },
+  upload: { label: "Upload PO or receipt", tone: "warning", tab: "mine" },
   order: { label: "Order the balance", tone: "warning", tab: "mine" },
   first: { label: "Needs first order", tone: "warning", tab: "mine" },
   with_ceo: { label: "Price with CEO", tone: "muted", tab: "waiting" },
-  arriving: { label: "Paid, arriving", tone: "info", tab: "waiting" },
+  arriving: { label: "PO issued, arriving", tone: "info", tab: "waiting" },
   done: { label: "Done", tone: "success", tab: "done" },
 };
 
 /** Quantities in hundredths of a unit, for the stacked progress bar. */
-export type QuantitySegments = { total: number; received: number; paid: number; ordered: number; notOrdered: number };
+export type QuantitySegments = { total: number; received: number; issued: number; ordered: number; notOrdered: number };
 
 export type DueInfo = { text: string; late: boolean };
 
@@ -36,7 +37,7 @@ export type BoardItem = {
   requestedByName: string;
   stage: BoardStage;
   stageLabel: string;
-  /** The order the next step is about (returned / ready-to-pay order). */
+  /** The order the next step is about (returned order, or approved order waiting for its PO). */
   focusOrderId: string | null;
   whereText: string;
   quantityText: string;
@@ -62,13 +63,15 @@ export function dueInfo(neededBy: string, today: string): DueInfo {
 export function quantitySegments(request: RequestWithOrders): QuantitySegments {
   const live = request.orders.filter((order) => order.status !== "cancelled");
   const received = live.reduce((sum, order) => sum + h(deliveredQuantity(order)), 0);
-  const paid = live.filter((order) => order.status === "paid").reduce((sum, order) => sum + h(outstandingOnOrder(order)), 0);
+  const issued = live
+    .filter((order) => order.status === "issued" && !order.closed_short)
+    .reduce((sum, order) => sum + Math.max(0, h(outstandingOnOrder(order))), 0);
   const ordered = live
-    .filter((order) => ["price_pending", "price_returned", "ready_to_pay"].includes(order.status))
+    .filter((order) => UNISSUED_ORDER.includes(order.status))
     .reduce((sum, order) => sum + h(order.quantity), 0);
   const total = h(request.quantity);
   const notOrdered = request.status === "approved" ? h(requestQuantities(request).balance) : 0;
-  return { total: Math.max(total, received + paid + ordered + notOrdered), received, paid, ordered, notOrdered };
+  return { total: Math.max(total, received + issued + ordered + notOrdered), received, issued, ordered, notOrdered };
 }
 
 function stageFor(request: RequestWithOrders): { stage: BoardStage; focus: OrderWithDeliveries | null } {
@@ -77,18 +80,20 @@ function stageFor(request: RequestWithOrders): { stage: BoardStage; focus: Order
   if (request.status !== "approved") return { stage: "done", focus: null };
   const returned = find("price_returned");
   if (returned) return { stage: "returned", focus: returned };
-  const pay = find("ready_to_pay");
-  if (pay) return { stage: "pay", focus: pay };
+  const upload = find("approved");
+  if (upload) return { stage: "upload", focus: upload };
   if (requestQuantities(request).balance > 0) return { stage: live.length ? "order" : "first", focus: null };
   const pending = find("price_pending");
   if (pending) return { stage: "with_ceo", focus: pending };
-  const paid = find("paid");
-  if (paid) return { stage: "arriving", focus: paid };
+  const issued = live.find((order) => order.status === "issued" && !isDeliveryDone(order)) ?? find("issued");
+  if (issued) return { stage: "arriving", focus: issued };
   return { stage: "done", focus: null };
 }
 
 function arrivingQuantity(request: RequestWithOrders) {
-  return request.orders.filter((order) => order.status === "paid").reduce((sum, order) => sum + h(outstandingOnOrder(order)), 0) / 100;
+  return request.orders
+    .filter((order) => order.status === "issued" && !order.closed_short)
+    .reduce((sum, order) => sum + Math.max(0, h(outstandingOnOrder(order))), 0) / 100;
 }
 
 export function buildBoardItem(
@@ -111,12 +116,12 @@ export function buildBoardItem(
       primaryLabel = "Revise price";
       ruleHint = "Change the supplier or price. It goes back to the CEO only if it still needs approval.";
       break;
-    case "pay":
+    case "upload":
       whereText = focus?.ceo_approved_at
         ? `${formatPesoValue(focus.total_price)} approved by the CEO`
         : `${formatPesoValue(focus?.total_price)} · within the approved price`;
-      primaryLabel = "Pay and upload receipt";
-      ruleHint = "After paying, attach the official receipt or invoice.";
+      primaryLabel = "Upload PO or receipt";
+      ruleHint = "Upload the signed PO (not a payment), or a receipt if you paid in cash with no PO.";
       break;
     case "order":
       whereText = arriving > 0
@@ -135,9 +140,14 @@ export function buildBoardItem(
     case "with_ceo":
       whereText = `${formatPesoValue(focus?.total_price)} waiting for the CEO`;
       break;
-    case "arriving":
-      whereText = `${formatQuantity(arriving)} ${unit} to arrive · site engineer records it`;
+    case "arriving": {
+      const unpaid = focus ? orderMoney(focus).unpaidCents : 0;
+      whereText = arriving > 0
+        ? `${formatQuantity(arriving)} ${unit} to arrive · site engineer records it`
+        : "Everything delivered";
+      if (unpaid > 0) whereText += ` · ${formatPeso(unpaid)} unpaid`;
       break;
+    }
     case "done":
       whereText = request.status === "approved" ? "Everything received" : REQUEST_STATUS[request.status].label;
       break;
@@ -194,24 +204,27 @@ export function pipelineStats(items: BoardItem[]): PipelineStat[] {
       .map((item) => Math.round((h(item.quantities.balance) * toCents(item.request.estimated_unit_cost)) / 100)),
   );
   const returned = ordersIn("price_returned");
-  const pay = ordersIn("ready_to_pay");
+  const upload = ordersIn("approved");
   const withCeo = ordersIn("price_pending");
-  const paid = ordersIn("paid");
+  const issued = ordersIn("issued");
 
   return [
     { key: "needs_order", step: 1, label: "Needs an order", count: needsOrder.length, yourMove: true,
       detail: estimated > 0 ? `≈ ${formatPeso(estimated)} to buy` : plural(needsOrder.length, "request") },
     { key: "returned", step: 2, label: "Price returned", count: returned.length, detail: total(returned), yourMove: true },
-    { key: "pay", step: 3, label: "Ready to pay", count: pay.length, detail: total(pay), yourMove: true },
+    { key: "upload", step: 3, label: "Upload PO or receipt", count: upload.length, detail: total(upload), yourMove: true },
     { key: "with_ceo", step: 4, label: "Price with CEO", count: withCeo.length, detail: total(withCeo), yourMove: false },
-    { key: "arriving", step: 5, label: "Paid, arriving", count: paid.length, detail: total(paid), yourMove: false },
+    { key: "arriving", step: 5, label: "PO issued, open", count: issued.length,
+      detail: `${formatPeso(sumCents(issued.map((order) => orderMoney(order).unpaidCents)))} unpaid`, yourMove: false },
   ];
 }
 
-/** Mobile summary: your-move count, amount ready to pay, late items. */
+/** Mobile summary: your-move count, unpaid balance on open orders, late items. */
 export function boardSummary(items: BoardItem[]) {
   const toPay = sumCents(
-    items.flatMap((item) => item.request.orders).filter((order) => order.status === "ready_to_pay").map((order) => toCents(order.total_price)),
+    items.flatMap((item) => item.request.orders)
+      .filter((order) => order.status === "approved" || order.status === "issued")
+      .map((order) => orderMoney(order).unpaidCents),
   );
   return {
     yourMove: items.filter((item) => STAGE_META[item.stage].tab === "mine").length,

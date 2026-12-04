@@ -53,10 +53,10 @@ export function buildEngineerHome(input: {
   const waiting: WaitingItem[] = [];
 
   for (const request of mine) {
-    for (const order of request.orders.filter((o) => o.status === "paid" && outstandingOnOrder(o) > 0)) {
+    for (const order of request.orders.filter((o) => o.status === "issued" && !o.closed_short && outstandingOnOrder(o) > 0)) {
       const late = days(request.needed_by, today);
       moves.push({
-        kind: "delivery", at: order.paid_at ?? order.updated_at, key: `d-${order.id}`, order, request, projectName: name(request.project_id),
+        kind: "delivery", at: order.po_issued_at ?? order.updated_at, key: `d-${order.id}`, order, request, projectName: name(request.project_id),
         title: `Record delivery · ${request.item_name}`,
         sub: `${name(request.project_id)} · Order #${order.order_no} · ${formatQuantity(outstandingOnOrder(order))} of ${formatQuantity(order.quantity)} ${request.unit} still to arrive`,
         late: late > 0 ? `needed ${plural(late, "day")} ago` : null,
@@ -76,7 +76,7 @@ export function buildEngineerHome(input: {
     }
     for (const order of request.orders) {
       if (order.status === "price_pending") waiting.push({ at: order.updated_at, key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Price with CEO"), sub: `Needed ${formatDate(request.needed_by)}` });
-      if (order.status === "ready_to_pay") waiting.push({ at: order.updated_at, key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Purchaser paying", "info"), sub: `Needed ${formatDate(request.needed_by)} · you record it when it arrives` });
+      if (order.status === "approved") waiting.push({ at: order.updated_at, key: `w-${order.id}`, title: `${request.item_name} · order #${order.order_no}`, status: status("Purchaser issuing the PO", "info"), sub: `Needed ${formatDate(request.needed_by)} · you record it when it arrives` });
     }
     if (request.status === "approved" && request.orders.every((o) => o.status === "cancelled") && requestQuantities(request).balance > 0) {
       waiting.push({ at: request.updated_at, key: `w-o-${request.id}`, title: `${request.item_name} · #${request.request_no}`, status: status("Purchaser ordering", "info"), sub: `Approved · needed ${formatDate(request.needed_by)}` });
@@ -121,7 +121,7 @@ export function buildEngineerHome(input: {
         progress: project.latestProgress === null ? null : Math.round(project.latestProgress),
         spent: baseline ? Math.round((actual / baseline) * 100) : null,
         openPurchases: own.filter((r) => r.status === "submitted" || r.status === "approved" || r.status === "returned").length,
-        toRecord: own.flatMap((r) => r.orders).filter((o) => o.status === "paid" && outstandingOnOrder(o) > 0).length,
+        toRecord: own.flatMap((r) => r.orders).filter((o) => o.status === "issued" && !o.closed_short && outstandingOnOrder(o) > 0).length,
         ends: formatDate(project.end_date),
       };
     }),

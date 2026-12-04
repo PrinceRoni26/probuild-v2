@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STAGES, type TrackerItem } from "@/features/site-requests/types";
 
-/** With CEO → Approved → Ordered → Paid → Delivered. Text labels, not color alone. */
+/** With CEO → Approved → Ordered → On the way → Delivered. Text labels, not color alone. */
 export function StageTimeline({ item }: { item: TrackerItem }) {
   const stopped = item.state === "cancelled" || item.state === "returned";
   return (

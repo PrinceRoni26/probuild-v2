@@ -38,6 +38,8 @@ export default function ProfileAvatar({
       className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-apple-mist font-semibold text-apple-charcoal ${sizeClassName} ${textClassName}`}
     >
       {avatarUrl ? (
+        // Avatar URLs are short-lived signed links; next/image optimization doesn't help here.
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={avatarUrl}
           alt={name?.trim() ? `${name} avatar` : "Profile avatar"}

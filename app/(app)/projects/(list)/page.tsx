@@ -12,12 +12,13 @@ import { ProjectHealth } from "@/features/dashboard/components/ProjectHealth";
 import { cn } from "@/lib/utils";
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string }> }) {
-  const { profile, userId } = await requireRole("ceo", "engineer");
+  const { profile, userId } = await requireRole("ceo", "engineer", "accounting");
   const { archived, view, tab } = await searchParams;
   const isCeo = profile.role === "ceo";
+  const isAccounting = profile.role === "accounting";
 
   // Engineers land on their work list; the plain table stays one click away.
-  if (!isCeo && view !== "table") {
+  if (profile.role === "engineer" && view !== "table") {
     const data = await getEngineerHome(userId);
     return (
       <>
@@ -43,17 +44,19 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     getPeople(),
     showHealth ? getCeoDashboard() : Promise.resolve(null),
   ]);
-  const base = isCeo ? "/projects" : "/projects?view=table";
+  const base = isCeo || isAccounting ? "/projects" : "/projects?view=table";
   const join = base.includes("?") ? "&" : "?";
 
   return (
     <>
       <PageHeader
-        title={isCeo ? "Projects" : "All my projects"}
-        description={isCeo ? "All construction projects." : "Projects where you are the estimate or site engineer."}
+        title={isCeo || isAccounting ? "Projects" : "All my projects"}
+        description={isCeo ? "All construction projects."
+          : isAccounting ? "Open a project for its expenses, PO payments and cost tracking."
+          : "Projects where you are the estimate or site engineer."}
         actions={
           <>
-            {!isCeo ? <Link href="/projects" className="text-sm text-primary underline underline-offset-4">← My projects</Link> : null}
+            {profile.role === "engineer" ? <Link href="/projects" className="text-sm text-primary underline underline-offset-4">← My projects</Link> : null}
             <Link href={showArchived ? base : `${base}${join}archived=1`} className="text-sm text-muted-foreground hover:underline">
               {showArchived ? "Hide archived" : "Show archived"}
             </Link>

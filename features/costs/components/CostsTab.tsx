@@ -5,7 +5,8 @@ import { CostsByScope } from "@/features/costs/components/CostsByScope";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 
 export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
-  const summary = buildCostSummary(workspace.project, workspace.approvedEstimate, workspace.purchases);
+  const summary = buildCostSummary(workspace.project, workspace.approvedEstimate, workspace.purchases, workspace.expenses);
+  const seesExpenses = workspace.viewer.role === "ceo" || workspace.viewer.role === "accounting";
   const base = summary.baselineCents || summary.ceilingCents;
   const leftUnder = base - summary.actualCents - summary.committedCents;
   const free = leftUnder - summary.pendingCents;
@@ -14,8 +15,8 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
   const used = summary.actualCents + summary.committedCents + summary.pendingCents;
 
   const parts = [
-    { key: "actual", label: "Actual — delivered", cents: summary.actualCents, note: `${Math.round(share(summary.actualCents))}% of estimate`, swatch: "bg-brand-deep" },
-    { key: "committed", label: "Committed — approved, not delivered", cents: summary.committedCents, note: `${Math.round(share(summary.committedCents))}%`, swatch: "bg-primary" },
+    { key: "actual", label: "Actual — PO issued, paid or approved", cents: summary.actualCents, note: `${Math.round(share(summary.actualCents))}% of estimate`, swatch: "bg-brand-deep" },
+    { key: "committed", label: "Committed — approved, no PO yet", cents: summary.committedCents, note: `${Math.round(share(summary.committedCents))}%`, swatch: "bg-primary" },
     { key: "pending", label: "Pending — waiting for approval", cents: summary.pendingCents, note: `${Math.round(share(summary.pendingCents))}% (estimated)`, swatch: "bg-chart-2" },
     { key: "free", label: "Free", cents: free, note: "after pending", swatch: "bg-border" },
   ];
@@ -50,7 +51,11 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
       </section>
 
       <CostsByScope rows={rows} totals={{ planned: summary.baselineCents, used, left: summary.baselineCents - used }} />
-      <p className="text-xs text-muted-foreground">Labor and subcontract lines show their planned amounts only, until expenses are added.</p>
+      <p className="text-xs text-muted-foreground">
+        {seesExpenses
+          ? "An order counts in full once its PO is uploaded or a payment is made, paid or not, delivered or not. Labor, subcontractor and other site costs count once the CEO approves Accounting's expense; expenses waiting for the CEO show as pending."
+          : "An order counts in full once its PO is uploaded or a payment is made. Labor and subcontract lines show their planned amounts only."}
+      </p>
     </div>
   );
 }

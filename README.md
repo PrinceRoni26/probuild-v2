@@ -25,7 +25,8 @@ npm.cmd run db:types     # regenerate types/database.ts after schema changes
 ## Demo accounts
 
 `npm.cmd run seed:demo` creates one account per role (password = `DEMO_SEED_PASSWORD`)
-and three sample projects. Rerunning it is safe.
+and sample projects, plus two real BOMs from `scripts/demo-data/` (18-Door Bachelor's Pad and
+Mr. Sizzlers Restaurant) as planning projects with a materials-only draft estimate. Rerunning it is safe.
 
 | Username | Role | Lands on |
 | --- | --- | --- |
@@ -33,13 +34,17 @@ and three sample projects. Rerunning it is safe.
 | `demo_engineer` | Engineer (estimate + site engineer of Dela Cruz Residence) | `/projects` |
 | `demo_engineer2` | Engineer (estimate engineer of Mabini Warehouse) | `/projects` |
 | `demo_purchaser` | Purchaser | `/purchasing` |
+| `demo_accounting` | Accounting | `/accounting` — expenses returned / waiting |
 | `demo_admin`, `demo_payroll`, `demo_gmea`, `demo_employee` | Out-of-scope roles | "coming later" page |
 
 Sample data:
 
 - **Dela Cruz Residence** — active; purchases at every stage (awaiting CEO request
-  approval, needs quote, price awaiting CEO, ready to pay, delivered awaiting site
-  confirmation, received), two progress updates, one document.
+  approval, needs quote, price awaiting CEO, approved waiting for the PO, PO on credit
+  with partial delivery and a downpayment, cash with no PO settled), Accounting expenses
+  (approved payroll, payroll waiting for the CEO, a returned subcontractor payment,
+  equipment on a whole scope), two progress updates, one document. Plus company overhead
+  (rent approved, utilities waiting).
 - **Mabini Warehouse** — planning; estimate submitted, waiting for the CEO.
 - **Santos Townhouse** — planning; draft estimate in progress.
 
@@ -58,15 +63,19 @@ Sample data:
    - The purchaser buys it in one or more orders. **CEO approves the price** on the first
      order, on any higher price, or when ordering more than the approved balance.
      Otherwise the order goes straight to ready-to-pay.
-   - Purchaser pays and uploads the receipt.
-   - Site engineer records each delivery (split deliveries allowed). The unordered
-     balance stays open until fully received or the engineer closes it.
-6. Site engineer posts progress updates; CEO and project engineers upload documents.
-7. Cost tracking: ceiling, approved estimate, pending, committed, and actual.
+   - Purchaser uploads the PO (agreement, not a payment) — or a receipt if paying cash
+     with no PO. Purchaser or Accounting records each payment with its receipt
+     (never more than the unpaid balance).
+   - Site engineer records each delivery once a PO or payment exists (split deliveries
+     allowed). An order is settled when all is delivered and all is paid.
+6. Accounting adds project expenses (labor per payroll period, subcontractors,
+   equipment, permits) and company overhead with proof; **the CEO approves each one.**
+7. Site engineer posts progress updates; CEO and project engineers upload documents.
+8. Cost tracking: ceiling, approved estimate, pending, committed, and actual (orders with
+   a PO or payment count in full; approved expenses count per estimate line).
 
 Dates display month first (MM/DD/YYYY).
 
-Not built yet: BOQ/BOM line import from Excel, CEO selling-price/markup view, non-material
-expenses, activity log, user management UI, payroll, GMEA. See `docs/spec/decisions.md`.
+Not built yet: BOQ/BOM line import from Excel, CEO selling-price/markup view, activity log, user management UI, payroll, GMEA. See `docs/spec/decisions.md`.
 
-`npm.cmd run seed:demo:reset` rebuilds only the three demo projects (other data is untouched).
+`npm.cmd run seed:demo:reset` rebuilds only the demo projects, BOM projects included (other data is untouched).

@@ -5,6 +5,8 @@ import { formatPeso } from "@/lib/money";
 import type { DecisionItem } from "@/features/dashboard/utils/decisions";
 import { BudgetImpactBar } from "@/features/dashboard/components/BudgetImpactBar";
 import { DecisionActions } from "@/features/dashboard/components/DecisionActions";
+import { ProofPreview } from "@/features/dashboard/components/ProofPreview";
+import { LaborDecisionPanel } from "@/features/dashboard/components/LaborDecisionPanel";
 
 function PriceBars({ item }: { item: DecisionItem }) {
   const max = Math.max(...(item.prices ?? []).map((bar) => bar.cents), 1);
@@ -49,9 +51,11 @@ export function DecisionDetail({ item, framed = true }: { item: DecisionItem; fr
       </header>
 
       {item.prices ? <div className="p-4"><PriceBars item={item} /></div> : null}
+      {item.labor ? <LaborDecisionPanel labor={item.labor} /> : null}
+      {item.proof ? <div className="p-4"><ProofPreview key={item.proof.expenseId} proof={item.proof} /></div> : null}
 
       <dl className="grid grid-cols-2 gap-3 p-4 text-sm">
-        {item.facts.map((fact) => (
+        {(item.labor ? item.facts.filter((fact) => !["Category", "Amount", "Date paid"].includes(fact.label)) : item.facts).map((fact) => (
           <div key={fact.label}>
             <dt className="text-xs text-muted-foreground">{fact.label}</dt>
             <dd className="font-semibold tabular-nums">{fact.value}</dd>

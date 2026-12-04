@@ -26,7 +26,7 @@ const CONDITIONS: { value: DeliveryCondition; label: string }[] = [
 const daysLate = (neededBy: string | undefined) =>
   neededBy ? Math.round((Date.parse(`${manilaToday()}T00:00:00Z`) - Date.parse(`${neededBy}T00:00:00Z`)) / 86_400_000) : 0;
 
-/** Site engineer records one delivery drop against a paid order. Big targets for use on site. */
+/** Site engineer records one delivery drop against an order with a PO or payment. Big targets for use on site. */
 export function DeliveryDialog({
   open, onOpenChange, order, unit, itemName, projectName, neededBy,
 }: {
@@ -75,7 +75,7 @@ export function DeliveryDialog({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-lg font-semibold">{itemName}</p>
-              <p className="text-sm text-muted-foreground">{order.supplier_name}{order.paid_at ? ` · paid ${formatDate(order.paid_at.slice(0, 10))}` : ""}</p>
+              <p className="text-sm text-muted-foreground">{order.supplier_name}{order.po_issued_at ? ` · PO issued ${formatDate(order.po_issued_at.slice(0, 10))}` : ""}</p>
             </div>
             {late > 0 ? <StatusBadge label={`${late} ${late === 1 ? "day" : "days"} late`} tone="danger" /> : null}
           </div>
@@ -155,7 +155,7 @@ export function DeliveryDialog({
         </form>
 
         <ReasonDialog open={closing} onOpenChange={setClosing} title="The rest will not arrive" requireReason pending={pending}
-          description={`${formatQuantity(received)} of ${formatQuantity(order.quantity)} ${unit} arrived. The order closes and the paid amount stays as actual cost.`}
+          description={`${formatQuantity(received)} of ${formatQuantity(order.quantity)} ${unit} arrived. Deliveries close. The full order amount stays as cost and stays owed until the CEO changes the order.`}
           confirmLabel="Close order"
           onConfirm={async (reason) => {
             const ok = await run(() => closeOrderShortAction({ id: order.id, version: order.version, reason }), { success: "Order closed." });

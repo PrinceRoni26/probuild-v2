@@ -40,11 +40,11 @@ type ProjectInput = {
 
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
 
-/** Paid orders still arriving after the request's needed-by date. */
+/** Ordered (PO or payment) and still arriving after the request's needed-by date. */
 export function lateDeliveries(requests: RequestWithOrders[], today: string): LateDelivery[] {
   return requests.flatMap((request) =>
     request.orders
-      .filter((order) => order.status === "paid" && outstandingOnOrder(order) > 0 && request.needed_by < today)
+      .filter((order) => order.status === "issued" && !order.closed_short && outstandingOnOrder(order) > 0 && request.needed_by < today)
       .map(() => ({ projectId: request.project_id, itemName: request.item_name, days: daysBetween(request.needed_by, today) })),
   ).sort((a, b) => b.days - a.days);
 }
@@ -116,7 +116,7 @@ export function dashboardStats(
   late: LateDelivery[],
   waiting: { count: number; oldestAge: string | null },
 ): DashboardStats {
-  const paid = requests.flatMap((request) => request.orders).filter((order) => order.status === "paid");
+  const paid = requests.flatMap((request) => request.orders).filter((order) => order.status === "issued" && !order.closed_short);
   const count = (status: ProjectStatus) => projects.filter((project) => project.status === status).length;
   return {
     waiting: waiting.count,

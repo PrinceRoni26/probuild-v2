@@ -40,7 +40,7 @@ export function trackerStage(request: SnapshotRequest): Pick<TrackerItem, "step"
   const delivered = deliveredQty(request);
   const lastDelivery = deliveries.map((d) => d.delivery_date).sort().at(-1) ?? null;
   const base = { delivered, lastDelivery, reason: null as string | null };
-  const reached = live.some((o) => o.status === "paid" || o.status === "received") ? (delivered > 0 ? 4 : 3) : live.length ? 2 : 1;
+  const reached = live.some((o) => o.status === "issued" || o.status === "settled") ? (delivered > 0 ? 4 : 3) : live.length ? 2 : 1;
 
   switch (request.status) {
     case "cancelled":
@@ -57,7 +57,7 @@ export function trackerStage(request: SnapshotRequest): Pick<TrackerItem, "step"
       return { ...base, step: reached, state: "closed", label: delivered > 0 ? "Closed — rest not needed" : "Closed", tone: "neutral", reason: request.close_reason };
     case "approved": {
       if (reached === 4) return { ...base, step: 4, state: "active", label: "Part delivered", tone: "info" };
-      if (reached === 3) return { ...base, step: 3, state: "active", label: "Paid — waiting for delivery", tone: "info" };
+      if (reached === 3) return { ...base, step: 3, state: "active", label: "Ordered — waiting for delivery", tone: "info" };
       if (reached === 2) {
         const priceWithCeo = live.some((o) => o.status === "price_pending");
         return { ...base, step: 2, state: "active", label: priceWithCeo ? "Ordered — price with CEO" : "Ordered", tone: "info" };

@@ -4,7 +4,9 @@ import type { ProjectStatus, PurchaseRequestStatus, RequestWithOrders } from "@/
 
 export type ProjectRef = { id: string; name: string; status: ProjectStatus };
 
-export const REQUEST_WITH_ORDERS = "*, orders:purchase_orders(*, deliveries:purchase_deliveries(*))";
+/** Orders with deliveries, PO files and payments. RLS returns no PO files or payments to engineers. */
+export const REQUEST_WITH_ORDERS =
+  "*, orders:purchase_orders(*, deliveries:purchase_deliveries(*), pos:purchase_order_pos(*), payments:purchase_payments(*))";
 
 /** Sorts nested orders and deliveries oldest first. */
 export function normalizeRequests(rows: RequestWithOrders[]): RequestWithOrders[] {
@@ -15,6 +17,8 @@ export function normalizeRequests(rows: RequestWithOrders[]): RequestWithOrders[
       .map((order) => ({
         ...order,
         deliveries: [...(order.deliveries ?? [])].sort((a, b) => (a.created_at < b.created_at ? -1 : 1)),
+        pos: [...(order.pos ?? [])].sort((a, b) => (a.created_at < b.created_at ? -1 : 1)),
+        payments: [...(order.payments ?? [])].sort((a, b) => (a.created_at < b.created_at ? -1 : 1)),
       })),
   }));
 }

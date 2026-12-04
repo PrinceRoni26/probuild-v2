@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { reviewPurchaseOrderAction, reviewPurchaseRequestAction } from "@/actions/purchasing";
+import { reviewExpenseAction } from "@/actions/accounting";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,19 +16,27 @@ import { BudgetImpactBar } from "@/features/dashboard/components/BudgetImpactBar
 
 function review(item: DecisionItem, decision: "approve" | "return", reason?: string) {
   const input = { ...item.target!, decision, reason };
+  if (item.kind === "expense") return reviewExpenseAction(input);
   return item.kind === "price" ? reviewPurchaseOrderAction(input) : reviewPurchaseRequestAction(input);
 }
+
+const WHAT: Record<DecisionItem["kind"], string> = { price: "price", request: "request", estimate: "estimate", expense: "expense" };
+const BACK_TO: Record<DecisionItem["kind"], string> = { price: "purchaser", request: "site engineer", estimate: "estimate engineer", expense: "Accounting" };
+const APPROVED: Record<DecisionItem["kind"], string> = {
+  price: "Price approved. The purchaser can upload the PO.",
+  request: "Request approved. The purchaser can order it.",
+  estimate: "Estimate approved.",
+  expense: "Expense approved. It now counts in cost tracking.",
+};
 
 const amountText = (item: DecisionItem) => (item.amountCents === null ? "" : `${item.approx ? "≈ " : ""}${formatPeso(item.amountCents)}`);
 
 /** Short confirm sheet: what is approved, for how much, and what it does to the budget. */
 function ApproveSheet({ item, open, onOpenChange }: { item: DecisionItem; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { pending, run } = useRunAction();
-  const what = item.kind === "price" ? "price" : "request";
+  const what = WHAT[item.kind];
   async function approve() {
-    const ok = await run(() => review(item, "approve"), {
-      success: item.kind === "price" ? "Price approved. The purchaser can pay." : "Request approved. The purchaser can order it.",
-    });
+    const ok = await run(() => review(item, "approve"), { success: APPROVED[item.kind] });
     if (ok) onOpenChange(false);
   }
   return (
@@ -62,7 +71,7 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState("");
   const { pending, run } = useRunAction();
-  const back = item.kind === "price" ? "purchaser" : "site engineer";
+  const back = BACK_TO[item.kind];
 
   if (!item.target) {
     return (
@@ -76,7 +85,7 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
   }
 
   const sendBack = (text: string) =>
-    run(() => review(item, "return", text), { success: `Returned to the ${back}.`, onSuccess: () => setReason("") });
+    run(() => review(item, "return", text), { success: `Returned to ${item.kind === "expense" ? "" : "the "}${back}.`, onSuccess: () => setReason("") });
 
   if (layout === "card") {
     return (
@@ -86,8 +95,9 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
           <Button className="h-11" onClick={() => setSheet(true)}>Approve</Button>
         </div>
         <ApproveSheet item={item} open={sheet} onOpenChange={setSheet} />
-        <ReasonDialog open={returning} onOpenChange={setReturning} title={`Return to the ${back}`} requireReason pending={pending}
-          description="Say what to change, e.g. get one more quote." confirmLabel="Return" onConfirm={sendBack} />
+        <ReasonDialog open={returning} onOpenChange={setReturning} title={`Return to ${item.kind === "expense" ? "" : "the "}${back}`} requireReason pending={pending}
+          description={item.kind === "expense" ? "Say what to fix, e.g. attach the signed payroll." : "Say what to change, e.g. get one more quote."}
+          confirmLabel="Return" onConfirm={sendBack} />
       </>
     );
   }
@@ -95,14 +105,14 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
   return (
     <div className="grid gap-3">
       <Button size="lg" className="h-11 w-full text-base" onClick={() => setSheet(true)}>
-        Approve {item.kind === "price" ? "price" : "request"} · {amountText(item)}
+        Approve {WHAT[item.kind]} · {amountText(item)}
       </Button>
       <label htmlFor={`return-${item.key}`} className="text-sm font-medium">Reason for returning (required)</label>
       <Textarea id={`return-${item.key}`} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000}
-        placeholder="Say what to change, e.g. get one more quote." />
+        placeholder={item.kind === "expense" ? "Say what to fix, e.g. attach the signed payroll." : "Say what to change, e.g. get one more quote."} />
       <Button variant="outline" className="h-10 border-danger/60 text-danger hover:bg-danger-soft hover:text-danger"
         disabled={pending || reason.trim().length === 0} onClick={() => sendBack(reason.trim())}>
-        Return {item.kind === "price" ? "price" : "request"} to the {back}
+        Return {WHAT[item.kind]} to {item.kind === "expense" ? "" : "the "}{back}
       </Button>
       <ApproveSheet item={item} open={sheet} onOpenChange={setSheet} />
     </div>

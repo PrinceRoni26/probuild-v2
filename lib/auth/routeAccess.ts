@@ -3,7 +3,7 @@ import type { Database } from "@/types/database";
 export type AppRole = Database["public"]["Enums"]["app_role"];
 
 export const ALL_ROLES: readonly AppRole[] = [
-  "admin", "ceo", "payroll_manager", "engineer", "purchaser", "gmea", "employee",
+  "admin", "ceo", "payroll_manager", "engineer", "purchaser", "gmea", "employee", "accounting",
 ];
 
 export const ROLE_LABELS: Record<AppRole, string> = {
@@ -14,6 +14,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   purchaser: "Purchaser",
   gmea: "GMEA",
   employee: "Employee",
+  accounting: "Accounting",
 };
 
 /** Landing page after sign-in, and where a role is sent when it opens a route it may not use. */
@@ -25,15 +26,18 @@ export const ROLE_HOME: Record<AppRole, string> = {
   purchaser: "/purchasing",
   gmea: "/gmea-dashboard",
   employee: "/home",
+  accounting: "/accounting",
 };
 
 export type NavIcon =
-  | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home";
+  | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home"
+  | "accounting" | "overhead" | "unpaid" | "expenses";
 
 export type RouteRule = {
   prefix: string;
   roles: readonly AppRole[];
-  nav?: { label: string; icon: NavIcon };
+  /** `hideFor`: roles that may open the route but don't get it in the sidebar. */
+  nav?: { label: string; icon: NavIcon; hideFor?: readonly AppRole[] };
 };
 
 /**
@@ -43,8 +47,15 @@ export type RouteRule = {
  */
 export const ROUTES: readonly RouteRule[] = [
   { prefix: "/dashboard", roles: ["ceo"], nav: { label: "Dashboard", icon: "dashboard" } },
-  { prefix: "/projects", roles: ["ceo", "engineer"], nav: { label: "Projects", icon: "projects" } },
+  // Accounting (D-045, D-048): Things to do, Unpaid POs, Project expenses, Company overhead.
+  // Accounting can still open a project (Purchases, Expenses, Costs tabs) from a link,
+  // but Projects is not in its sidebar.
+  { prefix: "/accounting", roles: ["accounting"], nav: { label: "Things to do", icon: "accounting" } },
+  { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid" } },
+  { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project expenses", icon: "expenses" } },
+  { prefix: "/projects", roles: ["ceo", "engineer", "accounting"], nav: { label: "Projects", icon: "projects", hideFor: ["accounting"] } },
   { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing" } },
+  { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Company overhead", icon: "overhead" } },
   { prefix: "/catalog", roles: ["ceo", "engineer"], nav: { label: "Cost catalog", icon: "catalog" } },
   { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users" } },
   { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll" } },
@@ -90,7 +101,7 @@ export function canAccessPath(role: AppRole, pathname: string) {
 }
 
 export function navItemsForRole(role: AppRole) {
-  return ROUTES.filter((rule) => rule.nav && rule.roles.includes(role)).map((rule) => ({
+  return ROUTES.filter((rule) => rule.nav && rule.roles.includes(role) && !rule.nav.hideFor?.includes(role)).map((rule) => ({
     href: rule.prefix,
     label: rule.nav!.label,
     icon: rule.nav!.icon,

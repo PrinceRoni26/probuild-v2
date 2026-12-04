@@ -12,6 +12,8 @@ import {
 export function paymentTermInput(
   term: ContractPaymentTerm,
 ): ContractPaymentTermInput {
+  // Drop receipts: they are read-only and not part of the input shape.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { receipts: _receipts, ...input } = term;
   return input;
 }

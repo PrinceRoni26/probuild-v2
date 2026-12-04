@@ -11,6 +11,8 @@
 // created through the real RPCs, signed in as each demo user, so the seed
 // exercises the same role and workflow checks as the app.
 
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import ExcelJS from "exceljs";
 
@@ -26,7 +28,10 @@ const RESET = process.argv.includes("--reset");
 const NAMES_ONLY = process.argv.includes("--names");
 
 const EMAIL_DOMAIN = "probuild.local";
-const DEMO_PROJECTS = ["Dela Cruz Residence", "Mabini Warehouse", "Santos Townhouse"];
+const DEMO_PROJECTS = ["Dela Cruz Residence", "Bautista Commercial Building", "Mabini Warehouse", "Santos Townhouse"];
+// Real Prodisenyo BOMs (materials only), loaded as planning projects with a draft estimate.
+const DEMO_DATA_DIR = new URL("./demo-data/", import.meta.url);
+const BOM_PROJECTS = JSON.parse(await readFile(new URL("bom-projects.json", DEMO_DATA_DIR), "utf8"));
 const USERS = [
   { key: "admin", username: "demo_admin", full_name: "Patrick Stewart", role: "admin" },
   { key: "ceo", username: "demo_ceo", full_name: "Ruel Dumaguit", role: "ceo" },
@@ -36,6 +41,7 @@ const USERS = [
   { key: "payroll", username: "demo_payroll", full_name: "Robbie Rivera", role: "payroll_manager" },
   { key: "gmea", username: "demo_gmea", full_name: "GMEA Office", role: "gmea" },
   { key: "employee", username: "demo_employee", full_name: "Jun Dela Rosa", role: "employee" },
+  { key: "accounting", username: "demo_accounting", full_name: "Liza Mercado", role: "accounting" },
 ];
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -106,13 +112,36 @@ async function must(promise, label) {
   if (error) throw new Error(`${label}: ${error.message}`);
 }
 
+/** Company overhead entered by the demo Accounting account (no project, so not covered below). */
+async function resetDemoOverhead(accountingId) {
+  const { data: rows } = await admin.from("expenses").select("id").is("project_id", null).eq("created_by", accountingId);
+  const expenseIds = (rows ?? []).map((row) => row.id);
+  if (expenseIds.length === 0) return;
+  console.log(`Resetting ${expenseIds.length} demo overhead entries`);
+  await must(admin.from("expenses").delete().in("id", expenseIds), "demo overhead");
+  for (const id of expenseIds) {
+    const { data: files } = await admin.storage.from("expense-proofs").list(`overhead/${id}`, { limit: 100 });
+    if (files?.length) await admin.storage.from("expense-proofs").remove(files.map((file) => `overhead/${id}/${file.name}`));
+  }
+}
+
 async function resetDemoProjects() {
-  const { data: projects } = await admin.from("projects").select("id, name").in("name", DEMO_PROJECTS);
+  const { data: projects } = await admin.from("projects").select("id, name").in("name", [...DEMO_PROJECTS, ...BOM_PROJECTS.map((project) => project.name)]);
   const ids = (projects ?? []).map((project) => project.id);
   if (ids.length === 0) return;
   console.log(`Resetting demo projects: ${projects.map((project) => project.name).join(", ")}`);
+  // Rows that point at the projects and are not business records: notifications and the
+  // public site feed.
+  await must(admin.from("public_site_events").delete().in("project_id", ids), "public site events");
+  await must(admin.from("notifications").delete().in("project_id", ids), "notifications");
   const { data: estimates } = await admin.from("estimates").select("id").in("project_id", ids);
   const estimateIds = (estimates ?? []).map((estimate) => estimate.id);
+  const { data: expenses } = await admin.from("expenses").select("id").in("project_id", ids);
+  const expenseIds = (expenses ?? []).map((expense) => expense.id);
+  if (expenseIds.length) await must(admin.from("expense_allocations").delete().in("expense_id", expenseIds), "expense allocations");
+  await must(admin.from("expenses").delete().in("project_id", ids), "expenses");
+  await must(admin.from("purchase_payments").delete().in("project_id", ids), "payments");
+  await must(admin.from("purchase_order_pos").delete().in("project_id", ids), "PO files");
   await must(admin.from("purchase_deliveries").delete().in("project_id", ids), "deliveries");
   await must(admin.from("purchase_orders").delete().in("project_id", ids), "orders");
   await must(admin.from("purchase_requests").delete().in("project_id", ids), "requests");
@@ -125,7 +154,7 @@ async function resetDemoProjects() {
   }
   await must(admin.from("audit_logs").delete().in("project_id", ids), "audit");
   await must(admin.from("projects").delete().in("id", ids), "projects");
-  for (const bucket of ["project-documents", "purchase-receipts", "estimate-files"]) {
+  for (const bucket of ["project-documents", "purchase-receipts", "estimate-files", "expense-proofs"]) {
     for (const projectId of ids) {
       const { data: files } = await admin.storage.from(bucket).list(projectId, { limit: 1000 });
       for (const entry of files ?? []) {
@@ -249,7 +278,12 @@ async function request(clients, ids, projectId, spec) {
   return id;
 }
 
-/** Places an order and moves it to `stage`: price_pending | ready_to_pay | paid | received. */
+/**
+ * Places an order and moves it along (D-044, D-046):
+ *   stage "price_pending" stops at the CEO; "approved" stops before the PO;
+ *   spec.po uploads a PO; spec.payments records payments (or "paid" pays it all with no PO);
+ *   spec.deliveries records drops (allowed once a PO or payment exists).
+ */
 async function order(clients, projectId, requestId, spec, stage) {
   const { ceo, engineer, purchaser } = clients;
   const id = await rpc(purchaser, "create_purchase_order", {
@@ -257,18 +291,35 @@ async function order(clients, projectId, requestId, spec, stage) {
     p_quotation_ref: spec.quote, p_unit_price: spec.price, p_notes: spec.notes ?? "",
   });
   const v = () => versionOf(purchaser, "purchase_orders", id);
-  const { data: created } = await purchaser.from("purchase_orders").select("status").eq("id", id).single();
+  const { data: created } = await purchaser.from("purchase_orders").select("status, total_price").eq("id", id).single();
   if (stage === "price_pending") return id;
   if (created.status === "price_pending") {
     await rpc(ceo, "review_purchase_order", { p_id: id, p_version: await v(), p_decision: "approve", p_reason: "" });
   }
-  if (stage === "ready_to_pay") return id;
-  const path = `${projectId}/${id}/demo-receipt.pdf`;
-  await uploadFile("purchase-receipts", path, DEMO_PDF, "application/pdf");
-  await rpc(purchaser, "record_order_payment", {
-    p_id: id, p_version: await v(), p_payment_ref: `OR-${spec.quote}`, p_receipt_path: path,
-    p_receipt_file_name: "official-receipt.pdf", p_receipt_mime_type: "application/pdf",
-  });
+  if (stage === "approved") return id;
+  if (spec.po) {
+    const path = `${projectId}/${id}/demo-po.pdf`;
+    await uploadFile("purchase-receipts", path, DEMO_PDF, "application/pdf");
+    const onCredit = spec.po.terms === "credit" || spec.po.terms === "downpayment_credit";
+    await rpc(purchaser, "upload_order_po", {
+      p_id: id, p_version: await v(), p_po_number: spec.po.number, p_po_date: manilaDate(-(spec.po.daysAgo ?? 7)),
+      p_payment_terms: spec.po.terms, p_credit_days: spec.po.terms === "credit" ? spec.po.creditDays ?? 30 : null,
+      p_downpayment: spec.po.terms === "downpayment_credit" ? spec.po.downpayment : null,
+      p_balance_due_date: onCredit ? manilaDate(spec.po.dueIn ?? 14) : null,
+      p_file_path: path, p_file_name: `${spec.po.number}.pdf`, p_mime_type: "application/pdf", p_replace_reason: "",
+    });
+  }
+  const payments = spec.payments ?? (stage === "paid" ? [{ amount: Number(created.total_price), daysAgo: 7, method: "cash" }] : []);
+  for (const [index, payment] of payments.entries()) {
+    const path = `${projectId}/${id}/demo-receipt-${index + 1}.pdf`;
+    await uploadFile("purchase-receipts", path, DEMO_PDF, "application/pdf");
+    await rpc(payment.byAccounting ? clients.accounting : purchaser, "record_order_payment", {
+      p_id: id, p_version: await v(), p_amount: payment.amount, p_paid_on: manilaDate(-(payment.daysAgo ?? 0)),
+      p_method: payment.method ?? "check", p_or_number: `OR-${spec.quote}-${index + 1}`,
+      p_receipt_path: path, p_receipt_file_name: `official-receipt-${index + 1}.pdf`, p_receipt_mime_type: "application/pdf",
+      p_notes: payment.notes ?? "",
+    });
+  }
   for (const drop of spec.deliveries ?? []) {
     await rpc(engineer, "record_delivery", {
       p_order_id: id, p_order_version: await v(), p_delivery_date: manilaDate(drop.daysAgo ? -drop.daysAgo : 0),
@@ -278,6 +329,27 @@ async function order(clients, projectId, requestId, spec, stage) {
   return id;
 }
 
+// Accounting expenses (D-045) --------------------------------------------------------------
+
+async function expense(accounting, projectId, spec) {
+  const id = randomUUID();
+  const path = `${projectId ?? "overhead"}/${id}/demo-proof.pdf`;
+  await uploadFile("expense-proofs", path, DEMO_PDF, "application/pdf");
+  await rpc(accounting, "save_expense", {
+    p_id: id, p_version: null, p_project_id: projectId, p_category: spec.category,
+    p_period_start: spec.from === undefined ? null : manilaDate(spec.from), p_period_end: spec.to === undefined ? null : manilaDate(spec.to),
+    p_amount: spec.amount, p_expense_date: manilaDate(-(spec.daysAgo ?? 1)), p_payee: spec.payee ?? "", p_reference_no: spec.ref ?? "",
+    p_description: spec.description ?? "", p_notes: spec.notes ?? "", p_allocations: spec.allocations ?? [],
+    p_proof_path: path, p_proof_file_name: spec.file ?? "proof.pdf", p_proof_mime_type: "application/pdf",
+    p_worker_count: spec.workers ?? null,
+  });
+  return id;
+}
+
+async function reviewExpense(ceo, id, decision, reason = "") {
+  await rpc(ceo, "review_expense", { p_id: id, p_version: await versionOf(ceo, "expenses", id), p_decision: decision, p_reason: reason });
+}
+
 // Projects ------------------------------------------------------------------------------------
 
 async function seedProjects(ids) {
@@ -285,6 +357,7 @@ async function seedProjects(ids) {
   const engineer = await signIn("demo_engineer");
   const engineer2 = await signIn("demo_engineer2");
   const purchaser = await signIn("demo_purchaser");
+  const accounting = await signIn("demo_accounting");
 
   const { data: existing } = await ceo.from("projects").select("id").in("name", DEMO_PROJECTS);
   if (existing?.length) {
@@ -292,7 +365,7 @@ async function seedProjects(ids) {
     return;
   }
   const catalog = await seedCatalog(engineer);
-  const clients = { ceo, engineer, purchaser };
+  const clients = { ceo, engineer, purchaser, accounting };
 
   // A: active project with purchases at every stage. -------------------------------------
   const a = await createProject(ceo, {
@@ -320,33 +393,45 @@ async function seedProjects(ids) {
   await rpc(ceo, "review_estimate", { p_id: aEstimate, p_version: await versionOf(ceo, "estimates", aEstimate), p_decision: "approve", p_reason: "" });
   await rpc(ceo, "activate_project", { p_id: a, p_version: await versionOf(ceo, "projects", a), p_site_engineer_id: ids.engineer });
 
-  const { data: aItems } = await engineer.from("estimate_items").select("id, description").eq("estimate_id", aEstimate);
+  const { data: aItems } = await engineer.from("estimate_items").select("id, description, category, boq_item_id").eq("estimate_id", aEstimate);
   const item = (name) => aItems.find((row) => row.description === name).id;
 
-  // Cement: 200 bags approved; 160 bought now (two drops), 40 still open on the request.
+  // Cement: 200 bags approved; 160 bought on a PO (downpayment, balance on credit), 120 delivered,
+  // only the downpayment paid -> "owed for goods already delivered". 40 still open on the request.
   const cement = await request(clients, ids, a, { itemId: item("Portland cement (40 kg)"), quantity: 200, neededIn: 3, approve: true });
   await order(clients, a, cement, {
     quantity: 160, supplier: "Antipolo Hardware", quote: "AH-1102", price: 270,
-    deliveries: [{ quantity: 100, daysAgo: 6 }, { quantity: 60, daysAgo: 2 }],
-  }, "paid");
-  // Plywood: fully bought and delivered -> request completed.
+    po: { number: "PO-2026-0311", terms: "downpayment_credit", downpayment: 21600, daysAgo: 8, dueIn: 13 },
+    payments: [{ amount: 21600, daysAgo: 8, method: "check", notes: "Downpayment per PO" }],
+    deliveries: [{ quantity: 70, daysAgo: 6 }, { quantity: 50, daysAgo: 2 }],
+  }, "issued");
+  // Plywood: cash with no PO, paid in full, delivered -> settled, request completed.
   const plywood = await request(clients, ids, a, { itemId: item("Marine plywood 3/4"), quantity: 60, neededIn: 4, approve: true });
   await order(clients, a, plywood, {
     quantity: 60, supplier: "Rizal Lumber", quote: "RL-5531", price: 1295,
     deliveries: [{ quantity: 60, daysAgo: 3, condition: "partly_damaged", notes: "3 sheets with chipped edges; supplier will replace." }],
   }, "paid");
-  // Rebar: paid, nothing delivered yet.
+  // Rebar: PO on credit (30 days), nothing delivered or paid yet.
   const rebar = await request(clients, ids, a, { itemId: item("Deformed bar 12mm x 6m"), quantity: 150, neededIn: 5, approve: true });
-  await order(clients, a, rebar, { quantity: 150, supplier: "Steelmasters Inc.", quote: "SM-889", price: 379 }, "paid");
-  // Gravel: first order paid; second order at a higher price waits for the CEO.
+  await order(clients, a, rebar, {
+    quantity: 150, supplier: "Steelmasters Inc.", quote: "SM-889", price: 379,
+    po: { number: "SM-PO-4471", terms: "credit", creditDays: 30, daysAgo: 1, dueIn: 29 },
+  }, "issued");
+  // Gravel: first order paid before delivery (PO + Accounting paid it), delivered -> settled;
+  // second order at a higher price waits for the CEO.
   const gravel = await request(clients, ids, a, { itemId: item("Gravel 3/4"), quantity: 30, neededIn: 7, priority: "high", approve: true });
-  await order(clients, a, gravel, { quantity: 20, supplier: "Montalban Aggregates", quote: "MA-301", price: 1650, deliveries: [{ quantity: 20, daysAgo: 1 }] }, "paid");
+  await order(clients, a, gravel, {
+    quantity: 20, supplier: "Montalban Aggregates", quote: "MA-301", price: 1650,
+    po: { number: "MA-PO-301", terms: "pay_before_delivery", daysAgo: 4 },
+    payments: [{ amount: 33000, daysAgo: 4, method: "bank_transfer", byAccounting: true }],
+    deliveries: [{ quantity: 20, daysAgo: 1 }],
+  }, "issued");
   await order(clients, a, gravel, { quantity: 10, supplier: "Montalban Aggregates", quote: "MA-322", price: 1720, notes: "Supplier raised prices this week." }, "price_pending");
   // Sand: approved, no order yet (needs a quote).
   await request(clients, ids, a, { itemId: item("Washed sand"), quantity: 15, neededIn: 7, approve: true });
-  // Tiles: approved, ready to pay (first price approved by the CEO).
+  // Tiles: price approved by the CEO; the purchaser uploads the PO next.
   const tiles = await request(clients, ids, a, { itemId: item("Floor tile 60x60"), quantity: 150, neededIn: 14, approve: true });
-  await order(clients, a, tiles, { quantity: 150, supplier: "Tile Depot Marikina", quote: "TD-7740", price: 705 }, "ready_to_pay");
+  await order(clients, a, tiles, { quantity: 150, supplier: "Tile Depot Marikina", quote: "TD-7740", price: 705 }, "approved");
   // Above the estimate: more CHB than planned, waiting for the CEO.
   await request(clients, ids, a, {
     itemId: item("CHB 6 inch"), quantity: 4300, neededIn: 10,
@@ -372,6 +457,158 @@ async function seedProjects(ids) {
     p_project_id: a, p_category: "plans", p_file_name: "Floor plan (demo).pdf", p_storage_path: docPath,
     p_mime_type: "application/pdf", p_file_size: DEMO_PDF.length,
   });
+
+  // Accounting on Dela Cruz (D-045, D-048). Weekly payroll: week -21..-15 split across two
+  // labor lines (approved); week -14..-8 on one line, waiting for the CEO — labor runs ahead
+  // of work done (24%), so the CEO card warns. Week -7..-1 is not entered yet -> Things to do.
+  const labor = aItems.filter((row) => row.category === "labor");
+  const week46 = await expense(accounting, a, {
+    category: "labor", from: -21, to: -15, amount: 71900, workers: 12, daysAgo: 14, ref: "PR-2026-46", file: "Payroll summary week 46.pdf",
+    allocations: [{ estimate_item_id: labor[0].id, amount: 44000 }, { estimate_item_id: labor[1].id, amount: 27900 }],
+  });
+  await reviewExpense(ceo, week46, "approve");
+  await expense(accounting, a, {
+    category: "labor", from: -14, to: -8, amount: 84500, workers: 14, daysAgo: 7, ref: "PR-2026-47", file: "Payroll summary week 47.pdf",
+    notes: "Includes 6 hours overtime for the slab pour.", allocations: [{ estimate_item_id: labor[0].id, amount: 84500 }],
+  });
+  const sub = await expense(accounting, a, {
+    category: "subcontractor", amount: 115500, daysAgo: 3, payee: "Volt Masters Electrical", ref: "VM-INV-0091",
+    description: "Electrical mobilization (30%)", file: "Invoice VM-INV-0091.pdf",
+    allocations: [{ estimate_item_id: item("Electrical roughing-in and fixtures") }],
+  });
+  await reviewExpense(ceo, sub, "return", "Attach the signed progress billing, not just the invoice.");
+  const concreteScope = aItems.find((row) => row.description === "Portland cement (40 kg)").boq_item_id;
+  await expense(accounting, a, {
+    category: "equipment", amount: 19000, daysAgo: 2, payee: "Rizal Heavy Equipment", ref: "RHE-2231",
+    description: "Backhoe, 2 days", file: "Invoice RHE-2231.pdf", allocations: [{ boq_item_id: concreteScope }],
+  });
+  const permitA = await expense(accounting, a, {
+    category: "permits_misc", amount: 6500, daysAgo: 20, payee: "City of Antipolo", ref: "OR-5520193",
+    description: "Building permit renewal", file: "Official receipt OR-5520193.pdf", allocations: [{ estimate_item_id: item("Building permit") }],
+  });
+  await reviewExpense(ceo, permitA, "approve");
+
+  // D: second active project, set up to show every Accounting screen. ------------------------
+  const engineer2Clients = { ...clients, engineer: engineer2 };
+  const d = await createProject(ceo, {
+    name: "Bautista Commercial Building", location: "J.P. Rizal Ave., Cainta, Rizal", client: "Bautista Holdings Inc.",
+    budget: 6200000, startOffset: -60, endOffset: 150, estimateEngineer: ids.engineer2,
+  });
+  const dBoq = [
+    { item_no: "I", scope: "Site works and excavation", quantity: 1, unit: "lot", lines: [line(catalog, "Backhoe rental", 8)] },
+    { item_no: "II", scope: "Concrete works", quantity: 140, unit: "cu.m", lines: [
+      line(catalog, "Portland cement (40 kg)", 900), line(catalog, "Deformed bar 12mm x 6m", 700),
+      line(catalog, "Marine plywood 3/4", 150), line(catalog, "Gravel 3/4", 60),
+      line(catalog, "Mason (daily)", 300), line(catalog, "Helper (daily)", 420),
+    ] },
+    { item_no: "III", scope: "Masonry works", quantity: 320, unit: "sqm", lines: [line(catalog, "CHB 6 inch", 5000)] },
+    { item_no: "IV", scope: "Painting", quantity: 1, unit: "lot", lines: [
+      subcon("Painting, supply and labor", "J&R Painting Services", "JR-26-077", 150000),
+    ] },
+    { item_no: "V", scope: "Permits and fees", quantity: 1, unit: "lot", lines: [line(catalog, "Building permit", 1)] },
+  ];
+  const dEstimate = await prepareEstimate(engineer2, d, "Bautista Commercial Building", dBoq, { submit: true });
+  await rpc(ceo, "review_estimate", { p_id: dEstimate, p_version: await versionOf(ceo, "estimates", dEstimate), p_decision: "approve", p_reason: "" });
+  await rpc(ceo, "activate_project", { p_id: d, p_version: await versionOf(ceo, "projects", d), p_site_engineer_id: ids.engineer2 });
+  const { data: dItems } = await engineer2.from("estimate_items").select("id, description, category, boq_item_id").eq("estimate_id", dEstimate);
+  const dItem = (name) => dItems.find((row) => row.description === name).id;
+
+  // Unpaid POs on D: overdue, due in 4 days (all delivered), on delivery, partly paid with goods owed.
+  const dPlywood = await request(engineer2Clients, ids, d, { itemId: dItem("Marine plywood 3/4"), quantity: 60, neededIn: 2, approve: true });
+  await order(engineer2Clients, d, dPlywood, {
+    quantity: 60, supplier: "Rizal Lumber", quote: "RL-5602", price: 1280,
+    po: { number: "PO-305", terms: "pay_before_delivery", daysAgo: 9 },
+  }, "issued");
+  const dChb = await request(engineer2Clients, ids, d, { itemId: dItem("CHB 6 inch"), quantity: 3000, neededIn: 5, approve: true });
+  await order(engineer2Clients, d, dChb, {
+    quantity: 3000, supplier: "Cainta Hollowblocks", quote: "CH-322", price: 18.5,
+    po: { number: "PO-322", terms: "credit", creditDays: 30, daysAgo: 26, dueIn: 4 },
+    deliveries: [{ quantity: 1800, daysAgo: 20 }, { quantity: 1200, daysAgo: 12 }],
+  }, "issued");
+  const dCement = await request(engineer2Clients, ids, d, { itemId: dItem("Portland cement (40 kg)"), quantity: 120, neededIn: 3, approve: true });
+  await order(engineer2Clients, d, dCement, {
+    quantity: 120, supplier: "San Mateo Hardware", quote: "SMH-311", price: 265,
+    po: { number: "PO-311", terms: "cash_on_delivery", daysAgo: 2 },
+  }, "issued");
+  const dRebar = await request(engineer2Clients, ids, d, { itemId: dItem("Deformed bar 12mm x 6m"), quantity: 100, neededIn: 2, approve: true });
+  await order(engineer2Clients, d, dRebar, {
+    quantity: 100, supplier: "Teresa Steel", quote: "TS-324", price: 385,
+    po: { number: "PO-324", terms: "downpayment_credit", downpayment: 19250, daysAgo: 10, dueIn: 12 },
+    payments: [{ amount: 19250, daysAgo: 10, method: "bank_transfer", byAccounting: true, notes: "50% downpayment" }],
+    deliveries: [{ quantity: 60, daysAgo: 3 }],
+  }, "issued");
+
+  await rpc(engineer2, "create_progress_update", {
+    p_project_id: d, p_progress_date: manilaDate(-20), p_overall_percent: 30,
+    p_summary: "Excavation and footings done. Ground floor columns poured.", p_remarks: null,
+  });
+  await rpc(engineer2, "create_progress_update", {
+    p_project_id: d, p_progress_date: manilaDate(-5), p_overall_percent: 41,
+    p_summary: "Second floor slab formworks and CHB laying ongoing.", p_remarks: null,
+  });
+
+  // Accounting on D: two approved payroll weeks, then a returned one (worker count wrong) ->
+  // "Labor not entered yet" points to the returned entry. Plus every status of expense.
+  const dLabor = dItems.filter((row) => row.category === "labor");
+  for (const week of [
+    { from: -29, to: -23, amount: 62400, workers: 11, ref: "PR-D-44" },
+    { from: -22, to: -16, amount: 68900, workers: 12, ref: "PR-D-45" },
+  ]) {
+    const id = await expense(accounting, d, {
+      category: "labor", ...week, daysAgo: -week.to - 1, file: `Payroll summary ${week.ref}.pdf`,
+      allocations: [{ estimate_item_id: dLabor[0].id, amount: week.amount }],
+    });
+    await reviewExpense(ceo, id, "approve");
+  }
+  const dWeek3 = await expense(accounting, d, {
+    category: "labor", from: -15, to: -9, amount: 112400, workers: 18, daysAgo: 8, ref: "PR-D-46", file: "Payroll summary PR-D-46.pdf",
+    allocations: [{ estimate_item_id: dLabor[0].id, amount: 112400 }],
+  });
+  await reviewExpense(ceo, dWeek3, "return", "Payroll summary shows 16 workers, you entered 18. Fix the count.");
+  const backhoe = await expense(accounting, d, {
+    category: "equipment", amount: 18000, daysAgo: 6, payee: "ABC Equipment Rentals", ref: "Q-1128",
+    description: "Backhoe rental, 1 day", file: "Quotation Q-1128.pdf", allocations: [{ estimate_item_id: dItem("Backhoe rental") }],
+  });
+  await reviewExpense(ceo, backhoe, "return", "Attach the rental invoice, not the quotation.");
+  const painting = await expense(accounting, d, {
+    category: "subcontractor", amount: 45000, daysAgo: 14, payee: "J&R Painting Services", ref: "INV-0451",
+    description: "Painting downpayment (30%)", file: "Invoice INV-0451.pdf", allocations: [{ estimate_item_id: dItem("Painting, supply and labor") }],
+  });
+  await reviewExpense(ceo, painting, "approve");
+  const mixer = await expense(accounting, d, {
+    category: "equipment", amount: 21400, daysAgo: 30, payee: "ABC Equipment Rentals", ref: "SI-09811",
+    description: "Concrete mixer rental, 2 weeks", file: "Invoice SI-09811.pdf", allocations: [{ estimate_item_id: dItem("Backhoe rental") }],
+  });
+  await reviewExpense(ceo, mixer, "approve");
+  const fuel = await expense(accounting, d, {
+    category: "equipment", amount: 3200, daysAgo: 22, payee: "Petron Cainta", ref: "OR-118802",
+    description: "Fuel for mixer", file: "Receipt OR-118802.pdf", allocations: [{ estimate_item_id: dItem("Backhoe rental") }],
+  });
+  await reviewExpense(ceo, fuel, "approve");
+  await rpc(ceo, "void_expense", { p_id: fuel, p_version: await versionOf(ceo, "expenses", fuel), p_reason: "Duplicate entry — same receipt was entered twice." });
+  await expense(accounting, d, {
+    category: "permits_misc", amount: 2000, daysAgo: 1, payee: "Barangay San Isidro", ref: "BC-2026-1187",
+    description: "Barangay clearance", file: "Official receipt BC-2026-1187.pdf", allocations: [{ estimate_item_id: dItem("Building permit") }],
+  });
+
+  // Company overhead for this month: approved, waiting, returned. -------------------------
+  const { count: overheadCount } = await accounting.from("expenses").select("id", { count: "exact", head: true }).is("project_id", null);
+  if (!overheadCount) {
+    const approve = async (spec) => reviewExpense(ceo, await expense(accounting, null, spec), "approve");
+    await approve({ category: "office_rent", amount: 45000, daysAgo: 3, payee: "Building owner", ref: "OR-88812",
+      description: "Office rent, this month", file: "Official receipt OR-88812.pdf" });
+    await approve({ category: "utilities", amount: 8450, daysAgo: 2, payee: "Electric company", ref: "MER-1125",
+      description: "Electricity, last month's bill", file: "Bill and receipt MER-1125.pdf" });
+    await approve({ category: "utilities", amount: 2999, daysAgo: 2, payee: "Internet provider", ref: "PLDT-7781",
+      description: "Internet", file: "Receipt PLDT-7781.pdf" });
+    await approve({ category: "utilities", amount: 1240, daysAgo: 2, payee: "Water utility", ref: "MW-5512",
+      description: "Water, last month's bill", file: "Bill and receipt MW-5512.pdf" });
+    await expense(accounting, null, { category: "admin_salaries", from: -18, to: -4, amount: 62000, daysAgo: 2, payee: "Office staff payroll",
+      ref: "PR-OFC-22", description: "Admin salaries, 4 staff", file: "Payroll summary office.pdf" });
+    const supplies = await expense(accounting, null, { category: "office_supplies", amount: 1860, daysAgo: 2, payee: "Office supply store",
+      ref: "OS-4471", description: "Office supplies", file: "Receipt OS-4471.jpg" });
+    await reviewExpense(ceo, supplies, "return", "Receipt unreadable — upload a clearer photo.");
+  }
 
   // B: planning, estimate submitted and waiting for the CEO. ------------------------------
   const b = await createProject(ceo, {
@@ -400,7 +637,46 @@ async function seedProjects(ids) {
     ],
   });
 
-  console.log("Seeded: Dela Cruz Residence (active), Mabini Warehouse (estimate awaiting CEO), Santos Townhouse (draft).");
+  console.log("Seeded: Dela Cruz Residence and Bautista Commercial Building (active, with POs, payments and Accounting expenses),");
+  console.log("        company overhead for this month, Mabini Warehouse (estimate awaiting CEO), Santos Townhouse (draft).");
+}
+
+// BOM projects (materials only) ----------------------------------------------------------------
+
+/**
+ * Each BOM in demo-data/ becomes a planning project with a draft estimate of its material lines,
+ * prepared by Julito Ochia (the quantity surveyor on the BOMs), with the original workbook attached.
+ * Left as a draft so the engineer can price the open lines before submitting.
+ * Skips any that already exist, so it also runs on a database that was seeded before.
+ */
+async function seedBomProjects(ids) {
+  const ceo = await signIn("demo_ceo");
+  const engineer = await signIn("demo_engineer2");
+  const { data: existing } = await ceo.from("projects").select("name").in("name", BOM_PROJECTS.map((project) => project.name));
+  const have = new Set((existing ?? []).map((row) => row.name));
+  for (const project of BOM_PROJECTS) {
+    if (have.has(project.name)) continue;
+    const projectId = await rpc(ceo, "create_project", {
+      p_name: project.name, p_location: project.location, p_client_name: project.client,
+      p_description: `From the Prodisenyo BOM dated ${project.bomDate}. Estimate holds the material lines only.`,
+      p_budget_ceiling: project.budget, p_start_date: manilaDate(30), p_end_date: manilaDate(390),
+      p_estimate_engineer_id: ids.engineer2, p_vat_mode: "exclusive", p_vat_rate: 12,
+    });
+    const estimateId = await rpc(engineer, "save_estimate", {
+      p_project_id: projectId, p_estimate_id: null, p_version: null,
+      p_notes: "Materials only, from the BOM. Labor, equipment and indirect costs are not included.", p_boq: project.boq,
+    });
+    const bytes = await readFile(new URL(project.source, DEMO_DATA_DIR));
+    const path = `${projectId}/${estimateId}/bom.xlsx`;
+    await uploadFile("estimate-files", path, bytes, XLSX_TYPE);
+    await rpc(engineer, "record_estimate_file", {
+      p_estimate_id: estimateId, p_kind: "workbook", p_file_name: project.file, p_storage_path: path,
+      p_mime_type: XLSX_TYPE, p_file_size: bytes.length, p_detected_total: project.budget,
+      p_total_label: "GRAND TOTAL (VAT EXCLUSIVE) (BOQ)",
+    });
+    const lines = project.boq.reduce((sum, item) => sum + item.lines.length, 0);
+    console.log(`Seeded ${project.name}: ${project.boq.length} BOQ items, ${lines} material lines (draft).`);
+  }
 }
 
 const ids = await ensureUsers();
@@ -408,7 +684,11 @@ if (NAMES_ONLY) {
   console.log("Demo account names updated.");
   process.exit(0);
 }
-if (RESET) await resetDemoProjects();
+if (RESET) {
+  await resetDemoProjects();
+  await resetDemoOverhead(ids.accounting);
+}
 await seedProjects(ids);
+await seedBomProjects(ids);
 console.log("Done.");
 process.exit(0);

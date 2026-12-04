@@ -1,8 +1,9 @@
 import type { BadgeTone } from "@/components/app/StatusBadge";
 import type { AppRole } from "@/lib/auth/routeAccess";
+import { formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
 import type {
-  DeliveryCondition, OrderWithDeliveries, ProjectStatus, PurchasePriority, PurchaseOrderStatus,
-  PurchaseRequestStatus, RequestWithOrders,
+  DeliveryCondition, OrderWithDeliveries, PaymentMethod, PoPaymentTerms, ProjectStatus, PurchaseOrderPoRow,
+  PurchasePriority, PurchaseOrderStatus, PurchaseRequestStatus, RequestWithOrders,
 } from "@/types/app";
 
 export const REQUEST_STATUS: Record<PurchaseRequestStatus, { label: string; tone: BadgeTone }> = {
@@ -34,9 +35,9 @@ export function requestStatusMeta(request: { status: PurchaseRequestStatus; retu
 export const ORDER_STATUS: Record<PurchaseOrderStatus, { label: string; tone: BadgeTone }> = {
   price_pending: { label: "Price awaiting CEO", tone: "warning" },
   price_returned: { label: "Price returned", tone: "danger" },
-  ready_to_pay: { label: "Ready to pay", tone: "info" },
-  paid: { label: "Paid — awaiting delivery", tone: "info" },
-  received: { label: "Received", tone: "success" },
+  approved: { label: "Approved — upload PO", tone: "info" },
+  issued: { label: "PO issued", tone: "info" },
+  settled: { label: "Settled", tone: "success" },
   cancelled: { label: "Cancelled", tone: "muted" },
 };
 
@@ -56,7 +57,22 @@ export const CONDITION_LABELS: Record<DeliveryCondition, string> = {
   damaged: "Damaged",
 };
 
-const OPEN_ORDER: PurchaseOrderStatus[] = ["price_pending", "price_returned", "ready_to_pay", "paid"];
+export const PAYMENT_TERMS_LABELS: Record<PoPaymentTerms, string> = {
+  pay_before_delivery: "Pay before delivery",
+  cash_on_delivery: "Cash on delivery",
+  downpayment_credit: "Downpayment, balance on credit",
+  credit: "Credit — pay within N days",
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  check: "Check",
+  bank_transfer: "Bank transfer",
+  cash: "Cash",
+};
+
+const OPEN_ORDER: PurchaseOrderStatus[] = ["price_pending", "price_returned", "approved", "issued"];
+/** No PO and no payment yet: the order can still be revised or cancelled. */
+export const UNISSUED_ORDER: PurchaseOrderStatus[] = ["price_pending", "price_returned", "approved"];
 
 /** Quantities in hundredths to avoid float drift. */
 const h = (value: number | string | null | undefined) => Math.round(Number(value ?? 0) * 100);
@@ -67,6 +83,50 @@ export function deliveredQuantity(order: OrderWithDeliveries) {
 
 export function outstandingOnOrder(order: OrderWithDeliveries) {
   return (h(order.quantity) - Math.round(deliveredQuantity(order) * 100)) / 100;
+}
+
+/** Everything arrived, or the site engineer closed the rest short. */
+export function isDeliveryDone(order: OrderWithDeliveries) {
+  return order.closed_short || outstandingOnOrder(order) <= 0;
+}
+
+/** The PO on file (a replaced PO stays as history). Empty for roles that cannot see POs. */
+export function activePo(order: OrderWithDeliveries): PurchaseOrderPoRow | null {
+  return order.pos.find((po) => !po.replaced_at) ?? null;
+}
+
+export function livePayments(order: OrderWithDeliveries) {
+  return order.payments.filter((payment) => !payment.voided_at).sort((a, b) => a.paid_on.localeCompare(b.paid_on));
+}
+
+/** Money on one order, computed (never stored as a status). */
+export function orderMoney(order: OrderWithDeliveries) {
+  const totalCents: Cents = toCents(order.total_price);
+  const paidCents = livePayments(order).reduce((sum, payment) => sum + toCents(payment.amount), 0);
+  const deliveredCents = Math.min(totalCents, lineTotalCents(Math.round(deliveredQuantity(order) * 100), toCents(order.unit_price)));
+  return {
+    totalCents,
+    paidCents,
+    unpaidCents: Math.max(0, totalCents - paidCents),
+    deliveredCents,
+    /** Value of goods delivered but not yet paid for. */
+    owedForDeliveredCents: Math.max(0, deliveredCents - paidCents),
+  };
+}
+
+/**
+ * Status label with the detail that matters: PO or not, and what is still open.
+ * `showMoney` is false for engineers: they never see whether an order is paid (D-044).
+ */
+export function orderStatusMeta(order: OrderWithDeliveries, showMoney = true): { label: string; tone: BadgeTone } {
+  if (order.status === "issued" || (order.status === "settled" && !showMoney)) {
+    const outstanding = outstandingOnOrder(order);
+    const head = order.po_issued_at ? "PO issued" : "Ordered (no PO)";
+    if (!isDeliveryDone(order)) return { label: `${head} · ${formatQuantity(outstanding)} to arrive`, tone: "info" };
+    if (!showMoney) return { label: order.closed_short ? "Closed short" : "Delivered", tone: "success" };
+    return { label: `${head} · delivered, not fully paid`, tone: "info" };
+  }
+  return ORDER_STATUS[order.status];
 }
 
 export function requestQuantities(request: RequestWithOrders) {
@@ -97,14 +157,15 @@ export type PurchaseViewer = {
 };
 
 export type RequestActionKey = "approve" | "return" | "resubmit" | "withdraw" | "cancel" | "close" | "order" | "requestMore";
-export type OrderActionKey = "approvePrice" | "returnPrice" | "revise" | "pay" | "cancel" | "recordDelivery" | "closeShort";
+export type OrderActionKey =
+  | "approvePrice" | "returnPrice" | "revise" | "upload" | "cancel" | "recordDelivery" | "closeShort" | "voidPayment";
 
 /** Request-level actions for this viewer. Mirrors the purchasing RPC checks. */
 export function requestActionsFor(request: RequestWithOrders, viewer: PurchaseViewer): RequestActionKey[] {
   const active = viewer.projectStatus === "active";
   const running = active || viewer.projectStatus === "on_hold";
   const hasOrders = request.orders.some((order) => order.status !== "cancelled");
-  const hasUnpaidOrders = request.orders.some((order) => ["price_pending", "price_returned", "ready_to_pay"].includes(order.status));
+  const hasUnissuedOrders = request.orders.some((order) => UNISSUED_ORDER.includes(order.status));
   const actions: RequestActionKey[] = [];
 
   if (viewer.role === "ceo") {
@@ -118,7 +179,7 @@ export function requestActionsFor(request: RequestWithOrders, viewer: PurchaseVi
     if (active && request.status === "returned") actions.push("resubmit");
     if (request.status === "submitted") actions.push("withdraw");
     if (["submitted", "returned"].includes(request.status)) actions.push("cancel");
-    if (running && request.status === "approved" && !hasUnpaidOrders) actions.push("close");
+    if (running && request.status === "approved" && !hasUnissuedOrders) actions.push("close");
     if (active && ["approved", "completed", "closed"].includes(request.status)) actions.push("requestMore");
   }
   return actions;
@@ -129,18 +190,22 @@ export function orderActionsFor(order: OrderWithDeliveries, viewer: PurchaseView
   const active = viewer.projectStatus === "active";
   const running = active || viewer.projectStatus === "on_hold";
   const actions: OrderActionKey[] = [];
-  const unpaid = ["price_pending", "price_returned", "ready_to_pay"].includes(order.status);
+  const unissued = UNISSUED_ORDER.includes(order.status);
+  const canUpload = running && (order.status === "approved" || order.status === "issued");
 
   if (viewer.role === "ceo") {
     if (active && order.status === "price_pending") actions.push("approvePrice", "returnPrice");
-    if (unpaid) actions.push("cancel");
+    if (unissued) actions.push("cancel");
+    if (order.payments.some((payment) => !payment.voided_at)) actions.push("voidPayment");
   }
   if (viewer.role === "purchaser" && order.purchaser_id === viewer.userId && running) {
-    if (unpaid) actions.push("revise");
-    if (order.status === "ready_to_pay") actions.push("pay");
-    if (unpaid) actions.push("cancel");
+    if (unissued) actions.push("revise");
+    if (canUpload) actions.push("upload");
+    if (unissued) actions.push("cancel");
   }
-  if (viewer.role === "engineer" && viewer.isSiteEngineer && running && order.status === "paid") {
+  // Accounting records supplier payments on any order (receipts only; the PO is the purchaser's).
+  if (viewer.role === "accounting" && canUpload && orderMoney(order).unpaidCents > 0) actions.push("upload");
+  if (viewer.role === "engineer" && viewer.isSiteEngineer && running && order.status === "issued" && !isDeliveryDone(order)) {
     actions.push("recordDelivery", "closeShort");
   }
   return actions;
@@ -158,8 +223,8 @@ export const PURCHASER_QUEUES: { title: string; needsAction: boolean; match: (re
     match: (request) => request.status === "approved" && requestQuantities(request).balance > 0,
   },
   { title: "Price returned by the CEO", needsAction: true, match: (request) => request.orders.some((order) => order.status === "price_returned") },
-  { title: "Ready to pay", needsAction: true, match: (request) => request.orders.some((order) => order.status === "ready_to_pay") },
+  { title: "Approved — upload the PO or pay", needsAction: true, match: (request) => request.orders.some((order) => order.status === "approved") },
   { title: "Waiting for CEO price approval", needsAction: false, match: (request) => request.orders.some((order) => order.status === "price_pending") },
-  { title: "Paid — waiting for delivery", needsAction: false, match: (request) => request.orders.some((order) => order.status === "paid") },
+  { title: "PO issued — delivery or payment still open", needsAction: false, match: (request) => request.orders.some((order) => order.status === "issued") },
   { title: "Completed or closed", needsAction: false, match: (request) => ["completed", "closed", "cancelled"].includes(request.status) },
 ];

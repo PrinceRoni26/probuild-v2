@@ -1,0 +1,26 @@
+import { requireRole } from "@/lib/auth/session";
+import { manilaToday } from "@/lib/dates";
+import { EmptyState, PageHeader } from "@/components/app/PageHeader";
+import { getExpenseProjects } from "@/features/accounting/server/getAccounting";
+import { getExpenses } from "@/features/accounting/server/getExpenses";
+import { AccountingDialogs } from "@/features/accounting/components/AccountingDialogs";
+import { AddExpenseButton } from "@/features/accounting/components/AddExpenseButton";
+import { ProjectExpenses, ProjectPicker } from "@/features/accounting/components/ProjectExpenses";
+
+export default async function ProjectExpensesPage({ searchParams }: { searchParams: Promise<{ project?: string }> }) {
+  await requireRole("accounting");
+  const [{ project: requested }, projects] = await Promise.all([searchParams, getExpenseProjects()]);
+  const project = projects.find((entry) => entry.id === requested) ?? projects.find((entry) => entry.status === "active") ?? projects[0];
+  const expenses = project ? await getExpenses({ projectId: project.id }) : [];
+
+  return (
+    <AccountingDialogs projects={projects} expenses={expenses}>
+      <PageHeader title="Project expenses"
+        description={project ? <ProjectPicker projects={projects} value={project.id} /> : null}
+        actions={project?.hasEstimate ? <AddExpenseButton projectId={project.id} /> : null} />
+      {project ? <ProjectExpenses project={project} expenses={expenses} today={manilaToday()} /> : (
+        <EmptyState title="No projects to show.">Expenses can be added once a project is active.</EmptyState>
+      )}
+    </AccountingDialogs>
+  );
+}

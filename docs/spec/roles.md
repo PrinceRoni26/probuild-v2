@@ -9,7 +9,7 @@ Source: old `lib/supabase/middleware.ts`, `proxy.ts`, `lib/auth.ts`,
 Route names below are the old ones. They carry over unless a decision renames them.
 
 Postgres enum `app_role`: `admin`, `ceo`, `payroll_manager`, `engineer`,
-`purchaser`, `gmea`, `employee`. A profile has exactly one role and an
+`purchaser`, `gmea`, `employee`, `accounting` (V2 only, D-045). A profile has exactly one role and an
 `is_active` flag. An inactive or missing profile is signed out and returned to
 `/auth/login` with an error.
 
@@ -26,6 +26,7 @@ Every role may also open `/settings` (profile, password, avatar).
 | purchaser | `/purchaser-dashboard` | Yes — purchase orders and delivery |
 | gmea | `/gmea-dashboard` | No (GMEA is in `later.md`) |
 | employee | `/home` | No (overtime requests only) |
+| accounting (V2) | `/accounting` | Yes — project expenses, company overhead, PO payments |
 
 Logged-in users who open `/auth/login` are sent to their landing page.
 Opening a route the role may not use redirects to that role's landing page.
@@ -93,6 +94,32 @@ Opening a route the role may not use redirects to that role's landing page.
 - Allowed: `/gmea-dashboard`, `/gmea-projects/**`, `/gmea-rentals/**`,
   `/gmea-operation-expenses`, `/gmea-overview/**` (legacy redirect), `/settings`
 - Separate company workspace; no access to construction projects.
+
+## accounting (V2 — D-045, D-046, D-048)
+
+- Landing: `/accounting` — **Things to do**: expenses the CEO returned (fix and resubmit),
+  supplier PO payments overdue or due in 7 days (record payment), projects missing their
+  next weekly labor entry, and a side list of what is waiting for the CEO. The sidebar
+  count is returned + payments due + missing labor.
+- Sidebar: Things to do (`/accounting`), Unpaid POs (`/accounting/unpaid-pos`, grouped by
+  project, filters, Export to Excel), Project expenses (`/accounting/expenses?project=`,
+  approved vs planned per kind, status filters, Export to Excel), Company overhead
+  (`/accounting/overhead?month=`), Settings.
+- Also allowed (from links, not in the sidebar): `/projects/[projectId]` (tabs: overview,
+  purchases, expenses, cost tracking). Sees work done % through `project_work_done()`,
+  not the Progress tab.
+- Reads (RLS): every project, its approved estimate, all purchase requests/orders/
+  deliveries, PO files and payments, all expenses.
+- Does: adds project expenses (labor per payroll period with the number of workers, on
+  one labor line or split across several,
+  subcontractor payments, equipment/fuel/hauling, permits/fees/misc.) and company
+  overhead, each with a proof file; fixes and resends returned ones; cancels its own
+  unapproved ones. Records supplier payments with receipts on any approved/issued order
+  (not POs). Cannot void payments or approved expenses (CEO only).
+- CEO: approves or returns each expense from the dashboard inbox (proof preview), voids
+  approved expenses and payments, and can open `/accounting/overhead`.
+- PO files and payment details: purchaser (own orders), CEO and Accounting only.
+  Engineers and foremen see the order and its cost, not the PO or payments.
 
 ## employee
 
