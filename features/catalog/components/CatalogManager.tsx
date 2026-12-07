@@ -1,109 +1,114 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { saveCatalogItemAction, type CatalogItemInput } from "@/actions/catalog";
+import { ChevronRight, Pencil, Plus, Search } from "lucide-react";
+import type { CatalogItemInput } from "@/actions/catalog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FormField, NativeSelect } from "@/components/app/FormField";
 import { EmptyState } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
-import { useRunAction } from "@/components/app/useRunAction";
+import { cn } from "@/lib/utils";
 import { formatPesoValue } from "@/lib/money";
-import { categoryLabel, COST_CATEGORIES } from "@/features/estimates/utils/estimateLines";
-import type { CatalogItemRow, CostCategory } from "@/types/app";
+import { categoryLabel } from "@/features/estimates/utils/estimateLines";
+import { matchesQuery, workTypesOf } from "@/features/catalog/utils/catalogSearch";
+import { CatalogItemDialog, catalogForm } from "@/features/catalog/components/CatalogItemDialog";
+import type { CatalogItemRow } from "@/types/app";
 
-function toForm(item?: CatalogItemRow): CatalogItemInput {
-  return item
-    ? { id: item.id, version: item.version, name: item.name, category: item.category, unit: item.unit, unitCost: Number(item.unit_cost).toFixed(2), isActive: item.is_active }
-    : { id: null, version: null, name: "", category: "materials", unit: "", unitCost: "", isActive: true };
-}
-
+/**
+ * Cost catalog (D-055, D-067): one folding group per work type, like the BOQ items. Groups start
+ * folded; searching opens every group that has a match.
+ */
 export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
   const [form, setForm] = useState<CatalogItemInput | null>(null);
-  const { pending, run } = useRunAction();
+  const [query, setQuery] = useState("");
+  const [openTypes, setOpenTypes] = useState<Set<string>>(() => new Set());
 
-  async function save(event: React.FormEvent) {
-    event.preventDefault();
-    if (!form) return;
-    const ok = await run(() => saveCatalogItemAction(form), { success: "Catalog item saved." });
-    if (ok) setForm(null);
-  }
-
-  const set = <K extends keyof CatalogItemInput>(key: K, value: CatalogItemInput[K]) =>
-    setForm((current) => (current ? { ...current, [key]: value } : current));
+  const workTypes = workTypesOf(items);
+  const searching = query.trim().length > 0;
+  const groups = workTypes
+    .map((type) => ({ type, rows: items.filter((item) => item.work_type === type && matchesQuery(item, query)) }))
+    .filter((group) => group.rows.length > 0);
+  const allOpen = workTypes.every((type) => openTypes.has(type));
+  const toggle = (type: string) => setOpenTypes((current) => {
+    const next = new Set(current);
+    if (next.has(type)) next.delete(type); else next.add(type);
+    return next;
+  });
 
   return (
     <div className="grid gap-4">
-      <Button className="justify-self-start" onClick={() => setForm(toForm())}><Plus /> Add item</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-60 flex-1">
+          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input className="pl-8" type="search" aria-label="Search the catalog" placeholder="Search items, e.g. cement, furring, skilled…"
+            value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        {!searching && items.length ? (
+          <Button variant="ghost" onClick={() => setOpenTypes(allOpen ? new Set() : new Set(workTypes))}>{allOpen ? "Fold all" : "Open all"}</Button>
+        ) : null}
+        <Button onClick={() => setForm(catalogForm(undefined, "General"))}><Plus /> Add item</Button>
+      </div>
+
       {items.length === 0 ? (
         <EmptyState title="The catalog is empty.">Add materials and rates the estimators can reuse.</EmptyState>
+      ) : groups.length === 0 ? (
+        <EmptyState title="No items match.">Try another word.</EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Item</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Unit</TableHead>
-                <TableHead className="text-right">Unit cost</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id} className={item.is_active ? "" : "opacity-60"}>
-                  <TableCell className="font-medium">
-                    {item.name} {item.is_active ? null : <StatusBadge label="Inactive" tone="muted" />}
-                  </TableCell>
-                  <TableCell>{categoryLabel(item.category)}</TableCell>
-                  <TableCell>{item.unit}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatPesoValue(item.unit_cost)}</TableCell>
-                  <TableCell className="text-right">
-                    <Button size="sm" variant="ghost" onClick={() => setForm(toForm(item))}>Edit</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid gap-2">
+          {groups.map((group) => {
+            const open = searching || openTypes.has(group.type);
+            return (
+              <section key={group.type} className="overflow-hidden rounded-xl border bg-card shadow-xs">
+                <div className="flex items-center gap-2 bg-brand-soft px-4 py-2 text-secondary-foreground">
+                  <button type="button" onClick={() => toggle(group.type)} aria-expanded={open} disabled={searching}
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                    <ChevronRight className={cn("size-4 shrink-0 transition-transform", open && "rotate-90")} aria-hidden />
+                    {group.type}
+                    <span className="text-sm font-normal opacity-70">· {group.rows.length} {group.rows.length === 1 ? "item" : "items"}</span>
+                  </button>
+                  <Button size="sm" variant="outline" className="bg-background" onClick={() => setForm(catalogForm(undefined, group.type))}>
+                    <Plus /> Add
+                  </Button>
+                </div>
+                {open ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[560px] text-sm">
+                      <thead className="text-xs text-muted-foreground">
+                        <tr className="border-b">
+                          <th className="px-4 py-2 text-left font-medium">Item</th>
+                          <th className="w-28 px-2 py-2 text-left font-medium">Type</th>
+                          <th className="w-24 px-2 py-2 text-left font-medium">Unit</th>
+                          <th className="w-32 px-2 py-2 text-right font-medium">Unit cost</th>
+                          <th className="w-24" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {group.rows.map((item) => (
+                          <tr key={item.id} className={cn("border-b last:border-b-0", !item.is_active && "opacity-60")}>
+                            <td className="px-4 py-2 font-medium">
+                              <span className="mr-1.5">{item.name}</span>
+                              {item.owner_supplied ? <StatusBadge label="OSM" tone="info" /> : null}
+                              {item.is_active ? null : <StatusBadge label="Inactive" tone="muted" />}
+                            </td>
+                            <td className="px-2 py-2 text-muted-foreground">{categoryLabel(item.category)}</td>
+                            <td className="px-2 py-2 text-muted-foreground">{item.unit}</td>
+                            <td className="px-2 py-2 text-right tabular-nums">{formatPesoValue(item.unit_cost)}</td>
+                            <td className="px-2 py-2 text-right">
+                              <Button size="sm" variant="ghost" onClick={() => setForm(catalogForm(item))}><Pencil /> Edit</Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </section>
+            );
+          })}
         </div>
       )}
 
-      <Dialog open={Boolean(form)} onOpenChange={(open) => !open && setForm(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>{form?.id ? "Edit catalog item" : "New catalog item"}</DialogTitle></DialogHeader>
-          {form ? (
-            <form onSubmit={save} className="grid gap-3">
-              <FormField label="Name" htmlFor="c-name">
-                <Input id="c-name" name="name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} />
-              </FormField>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <FormField label="Category" htmlFor="c-category">
-                  <NativeSelect id="c-category" name="category" value={form.category} onChange={(e) => set("category", e.target.value as CostCategory)}>
-                    {COST_CATEGORIES.filter((category) => category.value !== "subcontract").map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
-                  </NativeSelect>
-                </FormField>
-                <FormField label="Unit" htmlFor="c-unit">
-                  <Input id="c-unit" name="unit" value={form.unit} onChange={(e) => set("unit", e.target.value)} required maxLength={40} />
-                </FormField>
-                <FormField label="Unit cost (₱)" htmlFor="c-cost">
-                  <Input id="c-cost" name="unitCost" data-kind="peso" data-allow-zero inputMode="decimal" value={String(form.unitCost)} onChange={(e) => set("unitCost", e.target.value)} required />
-                </FormField>
-              </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} />
-                Active (available in new estimates)
-              </label>
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setForm(null)} disabled={pending}>Cancel</Button>
-                <Button type="submit" loading={pending}>{pending ? "Saving…" : "Save"}</Button>
-              </DialogFooter>
-            </form>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      {form ? <CatalogItemDialog key={form.id ?? `new-${form.workType}`} initial={form} workTypes={workTypes} onClose={() => setForm(null)} /> : null}
     </div>
   );
 }

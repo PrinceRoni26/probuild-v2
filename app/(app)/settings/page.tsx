@@ -1,17 +1,23 @@
 import { requireRole } from "@/lib/auth/session";
-import { canRunSite, ROLE_LABELS } from "@/lib/auth/routeAccess";
+import { canEstimate, canRunSite, ROLE_LABELS } from "@/lib/auth/routeAccess";
 import { PageHeader } from "@/components/app/PageHeader";
 import { SignOutButton } from "@/components/app/SignOutButton";
 import { AlertSettings } from "@/features/notifications/components/AlertSettings";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
 import { ChangePasswordForm } from "@/features/settings/components/ChangePasswordForm";
 import { ForemanLinkCard } from "@/features/settings/components/ForemanLinkCard";
+import { JobTitleForm } from "@/features/settings/components/JobTitleForm";
+import { createClient } from "@/lib/supabase/server";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
 
 export default async function SettingsPage() {
   const { profile } = await requireRole();
   const sharesForemanLink = profile.role === "ceo" || canRunSite(profile.role);
+  const showsJobTitle = canEstimate(profile.role);
+  const { data: me } = showsJobTitle
+    ? await (await createClient()).from("profiles").select("job_title").eq("id", profile.id).maybeSingle()
+    : { data: null };
 
   return (
     <>
@@ -30,6 +36,12 @@ export default async function SettingsPage() {
           </dl>
         </div>
       </SettingsSection>
+
+      {showsJobTitle ? (
+        <SettingsSection title="Job title" description="Printed under your name as “Prepared by” on BOQ quotations.">
+          <JobTitleForm initial={me?.job_title ?? ""} />
+        </SettingsSection>
+      ) : null}
 
       <SettingsSection title="Notifications" description="Sound and vibration for new updates on this device, and pop-ups when ProBuild is closed.">
         <AlertSettings />

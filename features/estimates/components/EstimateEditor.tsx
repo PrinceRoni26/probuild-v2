@@ -1,24 +1,34 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useDraftSaverRef } from "@/features/estimates/components/EstimateDraftSaver";
 import { toast } from "sonner";
-import { flagField, validateFields } from "@/lib/fieldErrors";
-import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, Check, CloudUpload, FileDown, ListPlus, Loader2, Percent, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/app/FormField";
-import { Notice } from "@/components/app/PageHeader";
+import { EmptyState, Notice } from "@/components/app/PageHeader";
 import { formatPeso } from "@/lib/money";
-import { BoqItemEditor } from "@/features/estimates/components/BoqItemEditor";
+import { BoqSection } from "@/features/estimates/components/BoqSection";
+import { BoqItemDialog, type BoqItemValues } from "@/features/estimates/components/BoqItemDialog";
+import { MaterialPicker } from "@/features/estimates/components/MaterialPicker";
+import { QuotationDialog } from "@/features/estimates/components/QuotationDialog";
+import { PricingDialog } from "@/features/estimates/components/PricingDialog";
+import { draftBoqCents, toRoman, usedLocations } from "@/features/estimates/utils/estimateLines";
+import { computeQuotation, parseDraftQuote } from "@/features/estimates/utils/quotation";
 import { useEstimateEditor } from "@/features/estimates/hooks/useEstimateEditor";
-import type { CatalogItemRow } from "@/types/app";
+import type { SaveState } from "@/features/estimates/hooks/useEstimateAutosave";
+import type { CatalogItemRow, VatMode } from "@/types/app";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
 
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+type BoqDialog = { key: string | null; values: BoqItemValues };
 
+/**
+ * Estimate editor (D-057): one "Add BOQ item" and one "Add material" button for the whole
+ * estimate, each opening a dialog. BOQ items show as wide tables; only qty and unit cost are
+ * edited in place. The draft saves itself (D-058); the status sits next to the buttons.
+ */
 export function EstimateEditor({
-  projectId, estimate, seed, catalog, ceilingCents, hasWorkbook,
+  projectId, estimate, seed, catalog, ceilingCents, vat,
 }: {
   projectId: string;
   /** The open draft/returned estimate, or null to start a new one. */
@@ -27,89 +37,190 @@ export function EstimateEditor({
   seed: EstimateWithItems | null;
   catalog: CatalogItemRow[];
   ceilingCents: number;
-  hasWorkbook: boolean;
+  vat: { mode: VatMode; rate: number };
 }) {
   const editor = useEstimateEditor(projectId, estimate, seed);
-  // Every BOQ and line field is checked before saving (D-050).
-  const boqRef = useRef<HTMLDivElement>(null);
-  // The files panel can ask for a checked save before the first Excel upload.
-  const draftSaverRef = useDraftSaverRef();
-  useEffect(() => {
-    if (!draftSaverRef) return;
-    draftSaverRef.current = async () => (validateFields(boqRef.current) ? editor.save() : null);
-    return () => { draftSaverRef.current = null; };
-  });
-  const overCeiling = editor.totalCents > ceilingCents;
-  // What still stops a submit, said plainly with the reason (D-050). The CEO reviews the
-  // saved version, and the Excel workbook's grand total is checked against it (D-016).
-  const submitBlocker: { short: string; message: string; target: "save" | "workbook" } | null = !estimate
-    ? { short: "Save the draft first", message: "Save the draft first. Submit sends the saved estimate to the CEO.", target: "save" }
-    : editor.dirty
-      ? { short: "Save your changes first", message: "You have unsaved changes. Save the draft first, so the CEO gets this version.", target: "save" }
-      : estimate.status !== "draft"
-        ? { short: "Save the revision first", message: "Save the revision first. Submit sends the saved estimate to the CEO.", target: "save" }
-        : !hasWorkbook
-          ? {
-              short: "Upload the Excel estimate first",
-              message: "Upload the Excel estimate (.xlsx) before submitting. The CEO checks its grand total against this estimate.",
-              target: "workbook",
-            }
-          : null;
-  const saveButton = useRef<HTMLButtonElement>(null);
-
-  function trySubmit() {
-    if (!submitBlocker) return editor.submit();
-    if (submitBlocker.target === "workbook") {
-      flagField("estimate-workbook-file", submitBlocker.message);
-      document.getElementById("estimate-workbook-file")?.scrollIntoView({ block: "center", behavior: "smooth" });
-      return;
-    }
-    toast.error(submitBlocker.message, { id: "form-validation" });
-    saveButton.current?.focus();
+  const [boqDialog, setBoqDialog] = useState<BoqDialog | null>(null);
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  // The top "Add material" / ⌘K always asks where first; an item's own "Add" uses its last location (D-066).
+  const [askWhere, setAskWhere] = useState(true);
+  const openPickerFor = (key: string, ask: boolean) => { setAskWhere(ask); setPickerFor(key); };
+  const [lastKey, setLastKey] = useState<string | null>(null);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [pricingOpen, setPricingOpen] = useState(false);
+  // Last location used per BOQ item, so "Add material" goes straight to the search (D-064).
+  const [lastLocation, setLastLocation] = useState<Record<string, string>>({});
+  const locationFor = (key: string) => {
+    if (key in lastLocation) return lastLocation[key];
+    return editor.boq.find((item) => item.key === key)?.lines.at(-1)?.location;
+  };
+  // BOQ items start folded, showing only their totals; the one being worked on opens (D-062).
+  const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
+  const toggle = (key: string, force?: boolean) =>
+    setOpenKeys((current) => {
+      const next = new Set(current);
+      if (force ?? !next.has(key)) next.add(key); else next.delete(key);
+      return next;
+    });
+  const allOpen = editor.boq.length > 0 && editor.boq.every((item) => openKeys.has(item.key));
+  // The PDF opens through a plain link (D-072): Safari leaves a tab blank when a script sends it
+  // somewhere after waiting for a save. The link is ready once everything is saved.
+  const pdfHref = editor.draftId && editor.saveState === "saved" ? `/projects/${projectId}/estimate-pdf?estimate=${editor.draftId}` : null;
+  function openQuote() {
+    setQuoteOpen(true);
+    void editor.retrySave();
   }
+  const hasBoq = editor.boq.length > 0;
+  const targetKey = (editor.boq.find((item) => item.key === lastKey) ?? editor.boq.at(-1))?.key ?? null;
+
+  const openBoqDialog = () =>
+    setBoqDialog({ key: null, values: { itemNo: toRoman(editor.boq.length + 1), scope: "", quantity: "1", unit: "lot" } });
+  const openPicker = () => (targetKey ? openPickerFor(targetKey, true) : openBoqDialog());
+
+  // ⌘K / Ctrl+K opens "Add material" (D-055).
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (targetKey) openPickerFor(targetKey, true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [targetKey]);
+
+  const overCeiling = editor.totalCents > ceilingCents;
+  // Direct cost + CP + OCM, as in the Excel's "TOTAL COST ITEM (DIRECT + INDIRECT COST)" (D-061).
+  const quoteNumbers = parseDraftQuote(editor.quote);
+  const quoteTotals = quoteNumbers
+    ? computeQuotation(editor.boq.map((item) => ({ ...item, directCents: draftBoqCents(item) })), quoteNumbers, vat)
+    : null;
 
   return (
     <div className="grid gap-4">
       {estimate?.status === "returned" && estimate.return_reason ? (
         <Notice tone="danger"><strong>Returned by the CEO:</strong> {estimate.return_reason}</Notice>
       ) : null}
-      <p className="text-xs text-muted-foreground">
-        Each BOQ item is a scope of work with its own quantity and unit. Its total is the sum of its detailed lines;
-        the unit cost shown is that total divided by the quantity.
-      </p>
-      <div ref={boqRef} className="grid gap-3">
-        {editor.boq.map((item, index) => (
-          <BoqItemEditor key={item.key} item={item} editor={editor} catalog={catalog}
-            isFirst={index === 0} isLast={index === editor.boq.length - 1} />
-        ))}
-        <Button type="button" variant="outline" onClick={editor.addItem} className="justify-self-start">
-          <Plus /> Add BOQ item
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" onClick={openBoqDialog}><ListPlus /> Add BOQ item</Button>
+        <Button type="button" onClick={openPicker} disabled={!hasBoq}>
+          <Plus /> Add material
+          <kbd className="ml-1 rounded border border-current/30 px-1 text-[10px] opacity-80">⌘K</kbd>
         </Button>
+        <Button type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Pricing</Button>
+        {hasBoq ? (
+          <Button type="button" variant="ghost" size="sm"
+            onClick={() => setOpenKeys(allOpen ? new Set() : new Set(editor.boq.map((item) => item.key)))}>
+            {allOpen ? "Fold all" : "Open all"}
+          </Button>
+        ) : null}
+        {hasBoq || editor.hasDraft ? <SaveStatus state={editor.saveState} error={editor.saveError} onRetry={() => void editor.retrySave()} /> : null}
       </div>
+
+      <div className="grid gap-4">
+        {hasBoq ? editor.boq.map((item) => (
+          <BoqSection key={item.key} item={item} editor={editor} open={openKeys.has(item.key)} onToggle={() => toggle(item.key)}
+            onAddMaterial={() => { setLastKey(item.key); openPickerFor(item.key, false); }}
+            onCopy={async () => {
+              const ok = await editor.confirm({
+                title: `Duplicate ${item.scope || `BOQ ${item.itemNo}`}?`,
+                description: `A copy with all ${item.lines.length} ${item.lines.length === 1 ? "line" : "lines"} is added right below it.`,
+                confirmLabel: "Duplicate",
+              });
+              if (!ok) return;
+              const key = editor.duplicateItem(item.key);
+              if (!key) return;
+              setLastKey(key);
+              setLastLocation((current) => (item.key in current ? { ...current, [key]: current[item.key] } : current));
+              toggle(key, true);
+              toast.success(`Duplicated ${item.scope}. Use Edit to rename it and set its quantity.`);
+            }}
+            onEdit={() => setBoqDialog({ key: item.key, values: { itemNo: item.itemNo, scope: item.scope, quantity: item.quantity, unit: item.unit } })} />
+        )) : (
+          <EmptyState title="No BOQ items yet.">Start with <strong>Add BOQ item</strong>, e.g. Flooring works · 834.2 sqm.</EmptyState>
+        )}
+      </div>
+
       <FormField label="Notes for the CEO (optional)" htmlFor="estimate-notes">
         <Textarea id="estimate-notes" value={editor.notes} maxLength={2000} onChange={(e) => editor.setNotes(e.target.value)} />
       </FormField>
+
       <div className="sticky bottom-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur">
         <div>
-          <p className="text-xs text-muted-foreground">Estimate total (cost)</p>
-          <p className={`text-lg font-semibold tabular-nums ${overCeiling ? "text-danger" : ""}`}>{formatPeso(editor.totalCents)}</p>
-          {overCeiling ? <p className="text-xs text-danger">Above the budget ceiling of {formatPeso(ceilingCents)}.</p> : null}
+          <p className="text-xs text-muted-foreground">
+            Total project cost (with {editor.quote.indirect1Pct || 0}% {editor.quote.indirect1Label} + {editor.quote.indirect2Pct || 0}% {editor.quote.indirect2Label}
+            {editor.quote.indirect3Applied ? ` + ${editor.quote.indirect3Pct || 0}% ${editor.quote.indirect3Label}` : ""})
+          </p>
+          <p className="text-lg font-semibold tabular-nums">{formatPeso(quoteTotals ? quoteTotals.projectCents : editor.totalCents)}</p>
+          <p className={`text-xs tabular-nums ${overCeiling ? "text-danger" : "text-muted-foreground"}`}>
+            Direct cost {formatPeso(editor.totalCents)}{overCeiling ? ` · above the budget ceiling of ${formatPeso(ceilingCents)}` : ""}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {estimate ? <Button variant="ghost" onClick={editor.discard} loading={editor.isRunning("discard")} disabled={editor.pending}>Discard draft</Button> : null}
-          <Button ref={saveButton} variant="outline" onClick={() => validateFields(boqRef.current) && editor.save()} loading={editor.isRunning("save")} disabled={editor.pending}>{editor.isRunning("save") ? "Saving…" : "Save draft"}</Button>
-          <Button onClick={trySubmit} loading={editor.isRunning("submit")} disabled={editor.pending}
-            aria-describedby={submitBlocker ? "submit-blocker" : undefined}>
+          {hasBoq ? (
+            <Button variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
+          ) : null}
+          {editor.hasDraft ? <Button variant="ghost" onClick={editor.discard} loading={editor.isRunning("discard")} disabled={editor.pending}>Discard draft</Button> : null}
+          <Button onClick={editor.submit} loading={editor.isRunning("submit")}
+            disabled={editor.pending || !hasBoq || editor.saveState === "saving"}>
             Submit to CEO
           </Button>
         </div>
-        {submitBlocker ? (
-          <div id="submit-blocker" className="w-full sm:flex sm:justify-end">
-            <Notice tone="warning">Before you can submit: {lowerFirst(submitBlocker.short)}.</Notice>
-          </div>
-        ) : null}
       </div>
+
+      {boqDialog ? (
+        <BoqItemDialog initial={boqDialog.values} isNew={!boqDialog.key} onClose={() => setBoqDialog(null)}
+          onSave={(values) => {
+            if (boqDialog.key) {
+              editor.updateItem(boqDialog.key, values);
+              toast.success(`Saved BOQ ${values.itemNo} · ${values.scope}.`);
+            } else {
+              toast.success(`Added BOQ ${values.itemNo} · ${values.scope}.`);
+              // A new BOQ item goes straight on to its materials (D-064).
+              const key = editor.addItem(values);
+              setLastKey(key);
+              toggle(key, true);
+              openPickerFor(key, false);
+            }
+          }} />
+      ) : null}
+      {pickerFor ? (
+        <MaterialPicker boq={editor.boq} initialBoqKey={pickerFor} initialLocation={askWhere ? undefined : locationFor(pickerFor)} catalog={catalog} locations={usedLocations(editor.boq)}
+          canSaveToCatalog onClose={() => setPickerFor(null)}
+          onAdd={(boqKey, line) => {
+            editor.addPickedLine(boqKey, line);
+            setLastKey(boqKey);
+            setLastLocation((current) => ({ ...current, [boqKey]: line.location }));
+            toggle(boqKey, true);
+          }} />
+      ) : null}
+      {quoteOpen ? (
+        <QuotationDialog editor={editor} pdfHref={pdfHref} onClose={() => setQuoteOpen(false)} />
+      ) : null}
+      {pricingOpen ? (
+        <PricingDialog editor={editor} vat={vat} onClose={() => setPricingOpen(false)} />
+      ) : null}
       {editor.confirmDialog}
     </div>
   );
+}
+
+/** Canva-style save status (D-058). */
+function SaveStatus({ state, error, onRetry }: { state: SaveState; error: string | null; onRetry: () => void }) {
+  const base = "ml-auto inline-flex items-center gap-1.5 text-sm";
+  if (state === "saving") return <span className={`${base} text-muted-foreground`} aria-live="polite"><Loader2 className="size-4 animate-spin" aria-hidden /> Saving…</span>;
+  if (state === "pending") return <span className={`${base} text-muted-foreground`} aria-live="polite"><CloudUpload className="size-4" aria-hidden /> Unsaved changes</span>;
+  if (state === "incomplete") {
+    return <span className={`${base} text-muted-foreground`} aria-live="polite"><AlertCircle className="size-4" aria-hidden /> Fill in every quantity and unit cost to save</span>;
+  }
+  if (state === "error") {
+    return (
+      <span className={`${base} text-danger`} aria-live="polite" title={error ?? undefined}>
+        <AlertCircle className="size-4" aria-hidden /> Couldn&apos;t save
+        <button type="button" className="font-medium underline underline-offset-2" onClick={onRetry}>Retry</button>
+      </span>
+    );
+  }
+  return <span className={`${base} text-muted-foreground`} aria-live="polite"><Check className="size-4" aria-hidden /> All changes saved</span>;
 }

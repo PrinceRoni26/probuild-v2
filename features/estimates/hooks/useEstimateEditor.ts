@@ -1,34 +1,67 @@
 "use client";
 
 import { useState } from "react";
-import { discardEstimateAction, saveEstimateAction, submitEstimateAction } from "@/actions/estimates";
+import { toast } from "sonner";
+import { discardEstimateAction, submitEstimateAction } from "@/actions/estimates";
 import { useRunAction } from "@/components/app/useRunAction";
 import { useConfirm } from "@/components/app/useConfirm";
 import {
-  blankBoqItem, blankLine, draftFromBoq, draftTotalCents, type DraftBoqItem, type DraftLine,
+  blankBoqItem, blankLine, draftFromBoq, draftTotalCents, newKey, toRoman, type DraftBoqItem, type DraftLine,
 } from "@/features/estimates/utils/estimateLines";
-import type { CatalogItemRow, CostCategory } from "@/types/app";
+import { useEstimateAutosave } from "@/features/estimates/hooks/useEstimateAutosave";
+import { draftQuote, type DraftQuote } from "@/features/estimates/utils/quotation";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
 
 export function useEstimateEditor(projectId: string, estimate: EstimateWithItems | null, seed: EstimateWithItems | null) {
-  const source = estimate ?? seed;
-  const [boq, setBoq] = useState<DraftBoqItem[]>(() => (source?.boq.length ? draftFromBoq(source.boq) : [blankBoqItem(1)]));
+  const startBoq = () => {
+    const source = estimate ?? seed;
+    return source?.boq.length ? draftFromBoq(source.boq) : [];
+  };
+  const [boq, setBoq] = useState<DraftBoqItem[]>(startBoq);
   const [notes, setNotes] = useState(estimate?.notes ?? "");
-  const [dirty, setDirty] = useState(!estimate);
+  const [quote, setQuote] = useState<DraftQuote>(() => draftQuote(estimate ?? seed));
   const { pending, run, isRunning } = useRunAction();
   const { confirm, confirmDialog } = useConfirm();
+  const autosave = useEstimateAutosave({ projectId, estimate, boq, notes, quote });
 
   function change(next: DraftBoqItem[]) {
     setBoq(next);
-    setDirty(true);
+    autosave.touch();
   }
   const mapItem = (key: string, fn: (item: DraftBoqItem) => DraftBoqItem) =>
     change(boq.map((item) => (item.key === key ? fn(item) : item)));
 
   const editor = {
     updateItem: (key: string, patch: Partial<Omit<DraftBoqItem, "lines">>) => mapItem(key, (item) => ({ ...item, ...patch })),
-    addItem: () => change([...boq, blankBoqItem(boq.length + 1)]),
-    removeItem: (key: string) => change(boq.filter((item) => item.key !== key)),
+    /** Appends a BOQ item; returns its key (D-057: added from a dialog). */
+    addItem: (values: Pick<DraftBoqItem, "itemNo" | "scope" | "quantity" | "unit">) => {
+      const item = { ...blankBoqItem(boq.length + 1), ...values };
+      change([...boq, item]);
+      return item.key;
+    },
+    /** Deletes a BOQ item (after the confirm) and offers "Undo" for a few seconds (D-076). */
+    removeItem: (key: string) => {
+      const index = boq.findIndex((item) => item.key === key);
+      if (index < 0) return;
+      const removed = boq[index];
+      change(boq.filter((item) => item.key !== key));
+      toast(`Deleted BOQ ${removed.itemNo} · ${removed.scope}`, {
+        id: `deleted-boq-${key}`,
+        duration: 6000,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            setBoq((current) => {
+              if (current.some((item) => item.key === key)) return current;
+              const next = [...current];
+              next.splice(Math.min(index, next.length), 0, removed);
+              return next;
+            });
+            autosave.touch();
+          },
+        },
+      });
+    },
     moveItem: (key: string, direction: -1 | 1) => {
       const index = boq.findIndex((item) => item.key === key);
       const target = index + direction;
@@ -37,58 +70,71 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
       [next[index], next[target]] = [next[target], next[index]];
       change(next);
     },
-    addLine: (key: string, category?: CostCategory) => mapItem(key, (item) => ({ ...item, lines: [...item.lines, blankLine(category)] })),
+    /** Adds a filled line from the material picker (D-055). The unit cost may differ from the catalog. */
+    addPickedLine: (key: string, values: Pick<DraftLine, "catalogItemId" | "description" | "category" | "unit" | "quantity" | "unitCost" | "location">) =>
+      mapItem(key, (item) => ({ ...item, lines: [...item.lines, { ...blankLine(values.category, values.location), ...values }] })),
     updateLine: (key: string, lineKey: string, patch: Partial<DraftLine>) =>
       mapItem(key, (item) => ({ ...item, lines: item.lines.map((line) => (line.key === lineKey ? { ...line, ...patch } : line)) })),
-    removeLine: (key: string, lineKey: string) =>
-      mapItem(key, (item) => ({ ...item, lines: item.lines.filter((line) => line.key !== lineKey) })),
-    // Picking a catalog item fills the line, but a price the engineer already typed is kept (D-052).
-    applyCatalogItem: (key: string, lineKey: string, catalogItem: CatalogItemRow) => {
-      const line = boq.find((item) => item.key === key)?.lines.find((entry) => entry.key === lineKey);
-      editor.updateLine(key, lineKey, {
-        catalogItemId: catalogItem.id, description: catalogItem.name, category: catalogItem.category,
-        unit: catalogItem.unit, unitCost: line?.unitCost.trim() ? line.unitCost : Number(catalogItem.unit_cost).toFixed(2),
+    /** Deletes a line at once and offers "Undo" for a few seconds (D-065). */
+    removeLine: (key: string, lineKey: string) => {
+      const item = boq.find((entry) => entry.key === key);
+      const index = item?.lines.findIndex((line) => line.key === lineKey) ?? -1;
+      if (!item || index < 0) return;
+      const removed = item.lines[index];
+      mapItem(key, (entry) => ({ ...entry, lines: entry.lines.filter((line) => line.key !== lineKey) }));
+      toast(`Deleted ${removed.description}`, {
+        id: `deleted-${lineKey}`,
+        duration: 6000,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            setBoq((current) => current.map((entry) => {
+              if (entry.key !== key || entry.lines.some((line) => line.key === lineKey)) return entry;
+              const lines = [...entry.lines];
+              lines.splice(Math.min(index, lines.length), 0, removed);
+              return { ...entry, lines };
+            }));
+            autosave.touch();
+          },
+        },
       });
+    },
+    /** Copies a BOQ item and its lines right below it; returns the copy's key (D-065). */
+    duplicateItem: (key: string) => {
+      const index = boq.findIndex((item) => item.key === key);
+      if (index < 0) return null;
+      const source = boq[index];
+      const copy: DraftBoqItem = {
+        ...source, key: newKey("boq"), itemNo: toRoman(boq.length + 1), scope: `${source.scope} (copy)`.slice(0, 300),
+        lines: source.lines.map((line) => ({ ...line, key: newKey("line") })),
+      };
+      change([...boq.slice(0, index + 1), copy, ...boq.slice(index + 1)]);
+      return copy.key;
     },
   };
 
-  /** Saves the draft; resolves to the estimate's id, or null if it failed. */
-  async function save(): Promise<string | null> {
-    let savedId: string | null = null;
-    const ok = await run(
-      () =>
-        saveEstimateAction({
-          projectId,
-          estimateId: estimate?.id ?? null,
-          version: estimate?.version ?? null,
-          notes,
-          boq: boq.map((item) => ({
-            itemNo: item.itemNo, scope: item.scope, quantity: item.quantity, unit: item.unit, notes: item.notes,
-            lines: item.lines.map((line) => ({
-              description: line.description, category: line.category, unit: line.unit, quantity: line.quantity,
-              unitCost: line.unitCost, catalogItemId: line.catalogItemId, subcontractorName: line.subcontractorName,
-              quoteRef: line.quoteRef, notes: line.notes,
-            })),
-          })),
-        }),
-      { success: "Estimate saved.", onSuccess: (data) => { savedId = data.estimateId; setDirty(false); }, key: "save" },
-    );
-    return ok ? savedId : null;
-  }
-
+  /** Saves any pending changes first, then asks to submit (no separate "Save draft" step, D-058). */
   async function submit() {
-    if (!estimate) return;
+    const saved = await autosave.saveNow({ force: true });
+    const target = autosave.target();
+    if (!saved || !target) {
+      toast.error("Finish the highlighted fields first: every line needs a quantity and unit cost.", { id: "estimate-submit" });
+      return;
+    }
     const ok = await confirm({
       title: "Submit this estimate to the CEO?",
       description: "You cannot edit it while it is under review. You can withdraw it before the CEO reviews it.",
       confirmLabel: "Submit to CEO",
     });
     if (!ok) return;
-    run(() => submitEstimateAction({ id: estimate.id, version: estimate.version }), { success: "Estimate submitted to the CEO.", key: "submit" });
+    const latest = autosave.target() ?? target;
+    run(() => submitEstimateAction({ id: latest.id, version: latest.version }), { success: "Estimate submitted to the CEO.", key: "submit" });
   }
 
   async function discard() {
-    if (!estimate) return;
+    await autosave.saveNow();
+    const target = autosave.target();
+    if (!target) return;
     const ok = await confirm({
       title: "Discard this draft?",
       description: "It is kept in history but no longer used.",
@@ -96,13 +142,27 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
       destructive: true,
     });
     if (!ok) return;
-    run(() => discardEstimateAction({ id: estimate.id, version: estimate.version }), { success: "Draft discarded.", key: "discard" });
+    run(() => discardEstimateAction({ id: target.id, version: target.version }), {
+      success: "Draft discarded.", key: "discard",
+      onSuccess: () => {
+        setBoq(seed?.boq.length ? draftFromBoq(seed.boq) : []);
+        setNotes("");
+        setQuote(draftQuote(seed));
+        autosave.reset();
+      },
+    });
   }
 
   return {
-    boq, notes, dirty, pending, isRunning, totalCents: draftTotalCents(boq),
-    setNotes: (value: string) => { setNotes(value); setDirty(true); },
-    ...editor, save, submit, discard, confirm, confirmDialog,
+    boq, notes, quote, pending, isRunning, totalCents: draftTotalCents(boq),
+    saveState: autosave.state, saveError: autosave.error, hasDraft: autosave.hasDraft, retrySave: () => autosave.saveNow({ force: true }),
+    /** Saves pending changes; resolves to the saved draft id, or null. */
+    saveForDownload: async () => ((await autosave.saveNow()) ? autosave.target()?.id ?? null : null),
+    /** The saved draft's id, or null before the first save. */
+    draftId: autosave.target()?.id ?? null,
+    setNotes: (value: string) => { setNotes(value); autosave.touch(); },
+    setQuote: (patch: Partial<DraftQuote>) => { setQuote((current) => ({ ...current, ...patch })); autosave.touch(); },
+    ...editor, submit, discard, confirm, confirmDialog,
   };
 }
 

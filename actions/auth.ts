@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { ALL_ROLES, canAccessPath, ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
-import { runAction, UserError } from "@/lib/actionResult";
+import { runAction, throwIfRpcError, UserError } from "@/lib/actionResult";
 
 const LOGIN_EMAIL_DOMAIN = "probuild.local";
 
@@ -68,6 +68,17 @@ export async function changePasswordAction(input: z.input<typeof passwordSchema>
     if (check.error) throw new UserError("Your current password is not correct.");
     const { error } = await supabase.auth.updateUser({ password: value.next });
     if (error) throw new UserError("Could not change the password. Try a different one.");
+    return null;
+  });
+}
+
+/** Any signed-in user: job title printed under "Prepared by" on quotations (D-059). */
+export async function setJobTitleAction(input: { title: string }) {
+  return runAction([...ALL_ROLES], async () => {
+    const title = z.string().trim().max(80, "Job title must be 80 characters or fewer.").parse(input.title);
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_my_job_title", { p_title: title });
+    throwIfRpcError(error);
     return null;
   });
 }

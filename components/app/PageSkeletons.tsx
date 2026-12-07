@@ -97,3 +97,63 @@ export function TabContentSkeleton({ variant = "cards" }: { variant?: "cards" | 
     </PageSkeleton>
   );
 }
+
+/**
+ * "My estimates" / "My projects" (D-071, D-073): 4 count tiles in a row, the "Your move" box,
+ * then the project cards (2–3 columns), same sizes as the real page.
+ */
+export function WorkHomeSkeleton({ cards = 6, moves = 3 }: { cards?: number; moves?: number }) {
+  return (
+    <div className="grid gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3">
+            <Skeleton className="size-9 rounded-lg" />
+            <div className="grid gap-1.5">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-5 w-8" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl border bg-card">
+        <div className="border-b px-4 py-3"><Skeleton className="h-5 w-28" /></div>
+        {Array.from({ length: moves }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 border-b px-4 py-3 last:border-b-0">
+            <div className="grid flex-1 gap-1.5">
+              <Skeleton className="h-4 w-1/2 max-w-72" />
+              <Skeleton className="h-3 w-2/3 max-w-96" />
+            </div>
+            <Skeleton className="hidden h-10 w-36 sm:block" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3">
+        <Skeleton className="h-6 w-36" />
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: cards }, (_, i) => (
+            <div key={i} className="grid gap-3 rounded-xl border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="grid flex-1 gap-1.5">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {Array.from({ length: 3 }, (_, s) => <Skeleton key={s} className="h-1 rounded-full" />)}
+              </div>
+              <div className="grid gap-1.5">
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-2/3" />
+              </div>
+              <Skeleton className="h-1.5 w-full rounded-full" />
+              <Skeleton className="h-9 w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

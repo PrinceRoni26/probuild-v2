@@ -39,6 +39,8 @@ export type DraftLine = {
   subcontractorName: string;
   quoteRef: string;
   notes: string;
+  /** Area inside the BOQ item, e.g. "Comfort rooms" (D-055). Empty = no location. */
+  location: string;
 };
 
 /** Editable BOQ item (scope of work) with its detailed lines. */
@@ -75,16 +77,31 @@ export function toRoman(value: number) {
   }, "");
 }
 
-export function blankLine(category: CostCategory = "materials"): DraftLine {
+export function blankLine(category: CostCategory = "materials", location = ""): DraftLine {
   return {
     key: newKey("line"), description: "", category, unit: category === "subcontract" ? "lot" : "",
     quantity: category === "subcontract" ? "1" : "", unitCost: "", catalogItemId: null,
-    subcontractorName: "", quoteRef: "", notes: "",
+    subcontractorName: "", quoteRef: "", notes: "", location,
   };
 }
 
+/** Lines grouped by location, in the order each location first appears (D-055). */
+export function groupByLocation<T extends { location: string | null }>(lines: T[]) {
+  const groups = new Map<string, T[]>();
+  for (const line of lines) {
+    const location = line.location?.trim() ?? "";
+    groups.set(location, [...(groups.get(location) ?? []), line]);
+  }
+  return [...groups.entries()].map(([location, items]) => ({ location, lines: items }));
+}
+
+/** Locations already used anywhere in the estimate, for the picker's suggestions. */
+export function usedLocations(boq: DraftBoqItem[]) {
+  return [...new Set(boq.flatMap((item) => item.lines.map((line) => line.location.trim()).filter(Boolean)))];
+}
+
 export function blankBoqItem(position: number): DraftBoqItem {
-  return { key: newKey("boq"), itemNo: toRoman(position), scope: "", quantity: "1", unit: "lot", notes: "", lines: [blankLine()] };
+  return { key: newKey("boq"), itemNo: toRoman(position), scope: "", quantity: "1", unit: "lot", notes: "", lines: [] };
 }
 
 export function draftFromBoq(boq: BoqItemWithLines[]): DraftBoqItem[] {
@@ -106,6 +123,7 @@ export function draftFromBoq(boq: BoqItemWithLines[]): DraftBoqItem[] {
       subcontractorName: line.subcontractor_name ?? "",
       quoteRef: line.quote_ref ?? "",
       notes: line.notes ?? "",
+      location: line.location ?? "",
     })),
   }));
 }

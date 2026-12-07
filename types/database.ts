@@ -63,10 +63,12 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          owner_supplied: boolean
           unit: string
           unit_cost: number
           updated_at: string
           version: number
+          work_type: string
         }
         Insert: {
           category: Database["public"]["Enums"]["cost_category"]
@@ -75,10 +77,12 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          owner_supplied?: boolean
           unit: string
           unit_cost: number
           updated_at?: string
           version?: number
+          work_type?: string
         }
         Update: {
           category?: Database["public"]["Enums"]["cost_category"]
@@ -87,10 +91,12 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          owner_supplied?: boolean
           unit?: string
           unit_cost?: number
           updated_at?: string
           version?: number
+          work_type?: string
         }
         Relationships: [
           {
@@ -223,6 +229,7 @@ export type Database = {
           id: string
           item_no: string | null
           line_total: number
+          location: string | null
           notes: string | null
           quantity: number
           quote_ref: string | null
@@ -240,6 +247,7 @@ export type Database = {
           id?: string
           item_no?: string | null
           line_total: number
+          location: string | null
           notes?: string | null
           quantity: number
           quote_ref?: string | null
@@ -257,6 +265,7 @@ export type Database = {
           id?: string
           item_no?: string | null
           line_total?: number
+          location?: string | null
           notes?: string | null
           quantity?: number
           quote_ref?: string | null
@@ -294,6 +303,16 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          terms: string | null
+          indirect2_pct: number
+          indirect3_applied: boolean
+          indirect3_label: string
+          indirect3_pct: number
+          indirect2_label: string
+          indirect1_pct: number
+          indirect1_label: string
+          exclusions: string | null
+          discount: number
           notes: string | null
           project_id: string
           return_reason: string | null
@@ -310,6 +329,16 @@ export type Database = {
           created_at?: string
           created_by: string
           id?: string
+          terms?: string | null
+          indirect2_pct?: number
+          indirect3_applied?: boolean
+          indirect3_label?: string
+          indirect3_pct?: number
+          indirect2_label?: string
+          indirect1_pct?: number
+          indirect1_label?: string
+          exclusions?: string | null
+          discount?: number
           notes?: string | null
           project_id: string
           return_reason?: string | null
@@ -326,6 +355,16 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          terms?: string | null
+          indirect2_pct?: number
+          indirect3_applied?: boolean
+          indirect3_label?: string
+          indirect3_pct?: number
+          indirect2_label?: string
+          indirect1_pct?: number
+          indirect1_label?: string
+          exclusions?: string | null
+          discount?: number
           notes?: string | null
           project_id?: string
           return_reason?: string | null
@@ -1721,6 +1760,7 @@ export type Database = {
           decisions_cleared_at: string | null
           full_name: string
           id: string
+          job_title: string | null
           is_active: boolean
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
@@ -1731,6 +1771,7 @@ export type Database = {
           decisions_cleared_at?: string | null
           full_name: string
           id: string
+          job_title?: string | null
           is_active?: boolean
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
@@ -1741,6 +1782,7 @@ export type Database = {
           decisions_cleared_at?: string | null
           full_name?: string
           id?: string
+          job_title?: string | null
           is_active?: boolean
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
@@ -3408,20 +3450,27 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_job_title: {
+        Args: { p_title: string }
+        Returns: undefined
+      }
       save_catalog_item: {
         Args: {
           p_category: Database["public"]["Enums"]["cost_category"]
           p_id: string
           p_is_active: boolean
           p_name: string
+          p_owner_supplied: boolean
           p_unit: string
           p_unit_cost: number
           p_version: number
+          p_work_type: string
         }
         Returns: string
       }
       save_estimate: {
         Args: {
+          p_quote: Json
           p_boq: Json
           p_estimate_id: string
           p_notes: string

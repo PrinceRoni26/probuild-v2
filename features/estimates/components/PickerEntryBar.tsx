@@ -1,0 +1,95 @@
+"use client";
+
+import { forwardRef, useState } from "react";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/app/FormField";
+import { formatPeso, lineTotalCents, parsePesoToCents, parseQuantityToHundredths } from "@/lib/money";
+import type { CatalogItemRow, CostCategory } from "@/types/app";
+
+export type EntryValues = {
+  catalogItem: CatalogItemRow | null;
+  name: string;
+  category: CostCategory;
+  unit: string;
+  unitCost: string;
+  quantity: string;
+  saveToCatalog: boolean;
+};
+
+const NEW_ITEM_CATEGORIES: { value: CostCategory; label: string }[] = [
+  { value: "materials", label: "Material" },
+  { value: "labor", label: "Labor" },
+  { value: "equipment", label: "Equipment" },
+];
+
+/**
+ * Bottom bar of the material picker (D-057): quantity and unit cost for the picked catalog
+ * item, or the details of a new item that is not in the catalog yet.
+ */
+export const PickerEntryBar = forwardRef<HTMLInputElement, {
+  initial: EntryValues;
+  busy: boolean;
+  onAdd: (values: EntryValues) => void;
+  onCancel: () => void;
+}>(function PickerEntryBar({ initial, busy, onAdd, onCancel }, firstFieldRef) {
+  const [form, setForm] = useState(initial);
+  const set = <K extends keyof EntryValues>(key: K, value: EntryValues[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const isNew = !form.catalogItem;
+  const qty = parseQuantityToHundredths(form.quantity);
+  const cost = parsePesoToCents(form.unitCost);
+  const amount = qty && cost !== null ? lineTotalCents(qty, cost) : null;
+  const ready = Boolean(qty && cost !== null && form.unit.trim() && form.name.trim());
+
+  return (
+    // Opens right under the row that was clicked (D-070), so the eye stays where it was.
+    <form className="grid gap-3 border-b bg-brand-soft/40 px-5 py-3" onSubmit={(event) => { event.preventDefault(); if (ready && !busy) onAdd(form); }}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-xs font-semibold text-muted-foreground uppercase">
+          {isNew ? "New item (not in the catalog)" : form.catalogItem!.owner_supplied ? "Supplied by the owner (OSM)" : "Quantity"}
+        </p>
+        <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={onCancel}>Cancel</button>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+        <div className="grid gap-3 sm:grid-cols-4">
+          {isNew ? (
+            <>
+              <label className="grid gap-1 text-xs font-medium sm:col-span-2">Name
+                <Input autoFocus value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} />
+              </label>
+              <label className="grid gap-1 text-xs font-medium">Type
+                <NativeSelect value={form.category} onChange={(e) => set("category", e.target.value as CostCategory)}>
+                  {NEW_ITEM_CATEGORIES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </NativeSelect>
+              </label>
+              <label className="grid gap-1 text-xs font-medium">Unit
+                <Input value={form.unit} maxLength={40} placeholder="bag, pcs, sqm…" onChange={(e) => set("unit", e.target.value)} />
+              </label>
+            </>
+          ) : null}
+          <label className="grid gap-1 text-xs font-medium">Quantity{isNew ? "" : ` (${form.unit})`}
+            <Input ref={firstFieldRef} autoFocus={!isNew} data-kind="quantity" inputMode="decimal" className="text-base" value={form.quantity}
+              onChange={(e) => set("quantity", e.target.value)} />
+          </label>
+          <label className="grid gap-1 text-xs font-medium">Unit cost (₱)
+            <Input data-kind="peso" data-allow-zero inputMode="decimal" className="text-base" value={form.unitCost}
+              onChange={(e) => set("unitCost", e.target.value)} />
+          </label>
+          <div className="grid content-end gap-1 pb-2 text-xs font-medium">Amount
+            <span className="text-base font-semibold tabular-nums">{amount === null ? "—" : formatPeso(amount)}</span>
+          </div>
+        </div>
+        <div className="flex items-end">
+          <Button type="submit" disabled={!ready} loading={busy} className="w-full sm:w-auto"><Plus /> Add to estimate</Button>
+        </div>
+      </div>
+      {isNew ? (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.saveToCatalog} onChange={(e) => set("saveToCatalog", e.target.checked)} />
+          Also save it to the cost catalog, so it can be searched next time
+        </label>
+      ) : null}
+    </form>
+  );
+});

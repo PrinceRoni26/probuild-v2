@@ -30,6 +30,7 @@ const lineSchema = z
     subcontractorName: optionalText("Subcontractor", 200),
     quoteRef: optionalText("Quote reference", 100),
     notes: optionalText("Line notes", 500),
+    location: optionalText("Location", 120),
   })
   .refine((line) => line.category !== "subcontract" || (line.subcontractorName && line.quoteRef), {
     message: "Subcontract lines need the subcontractor and quote reference.",
@@ -44,8 +45,22 @@ const boqSchema = z.object({
   lines: z.array(lineSchema).max(300, "A BOQ item can have at most 300 lines."),
 });
 
+const quoteSchema = z.object({
+  indirect1Label: optionalText("Indirect cost name", 60),
+  indirect1Pct: z.coerce.number({ message: "Enter the indirect cost %." }).min(0).max(100, "Indirect cost must be 100% or less."),
+  indirect2Label: optionalText("Indirect cost name", 60),
+  indirect2Pct: z.coerce.number({ message: "Enter the indirect cost %." }).min(0).max(100, "Indirect cost must be 100% or less."),
+  indirect3Label: optionalText("Indirect cost name", 60),
+  indirect3Pct: z.coerce.number({ message: "Enter the indirect cost %." }).min(0).max(100, "Indirect cost must be 100% or less."),
+  indirect3Applied: z.boolean(),
+  discount: z.union([z.literal(""), pesoAmount("Discount", { allowZero: true })]).optional(),
+  exclusions: optionalText("Exclusions", 4000),
+  terms: optionalText("Terms and conditions", 4000),
+});
+
 const saveSchema = z.object({
   projectId: id,
+  quote: quoteSchema,
   estimateId: id.nullable(),
   version: version.nullable(),
   notes: optionalText("Notes", 2000),
@@ -63,6 +78,12 @@ export async function saveEstimateAction(input: SaveEstimateInput) {
       p_estimate_id: sqlNull(value.estimateId),
       p_version: sqlNull(value.version),
       p_notes: value.notes ?? "",
+      p_quote: {
+        indirect1_label: value.quote.indirect1Label, indirect1_pct: value.quote.indirect1Pct,
+        indirect2_label: value.quote.indirect2Label, indirect2_pct: value.quote.indirect2Pct,
+        indirect3_label: value.quote.indirect3Label, indirect3_pct: value.quote.indirect3Pct, indirect3_applied: value.quote.indirect3Applied,
+        discount: value.quote.discount || 0, exclusions: value.quote.exclusions, terms: value.quote.terms,
+      },
       p_boq: value.boq.map((item) => ({
         item_no: item.itemNo,
         scope: item.scope,
@@ -79,11 +100,14 @@ export async function saveEstimateAction(input: SaveEstimateInput) {
           subcontractor_name: line.subcontractorName,
           quote_ref: line.quoteRef,
           notes: line.notes,
+          location: line.location,
         })),
       })),
     });
     throwIfRpcError(error);
-    return { estimateId: data as string };
+    // The editor autosaves (D-058) and keeps going with the new version, without reloading.
+    const { data: saved } = await supabase.from("estimates").select("version").eq("id", data as string).single();
+    return { estimateId: data as string, version: saved?.version ?? null };
   });
 }
 
@@ -138,18 +162,17 @@ export async function reviewEstimateAction(input: z.input<typeof reviewSchema>) 
 
 // Files ---------------------------------------------------------------------------------
 
-/** Uploads the Excel estimate (kind "workbook") or a subcontractor quote. Reads the workbook total. */
+/** Attaches a subcontractor quote. The Excel estimate upload was removed (D-056). */
 export async function uploadEstimateFileAction(formData: FormData) {
   return runAction([...ESTIMATOR_ROLES], async () => {
     const value = z
-      .object({ estimateId: id, kind: z.enum(["workbook", "subcontract_quote"]) })
+      .object({ estimateId: id, kind: z.enum(["subcontract_quote"]) })
       .parse({ estimateId: formData.get("estimateId"), kind: formData.get("kind") });
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) throw new UserError("Choose a file to upload.");
     if (file.size > MAX_FILE_BYTES) throw new UserError("Files must be 10 MB or smaller.");
     const isXlsx = file.type === XLSX_TYPE || file.name.toLowerCase().endsWith(".xlsx");
-    if (value.kind === "workbook" && !isXlsx) throw new UserError("Upload the estimate as an Excel .xlsx file.");
-    if (value.kind === "subcontract_quote" && !QUOTE_TYPES.has(file.type) && !isXlsx) {
+    if (!QUOTE_TYPES.has(file.type) && !isXlsx) {
       throw new UserError("Upload the quote as PDF, PNG, JPEG, or Excel .xlsx.");
     }
 

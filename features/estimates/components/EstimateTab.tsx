@@ -1,3 +1,4 @@
+import { Download, FileDown } from "lucide-react";
 import { canEstimate, canRunSite } from "@/lib/auth/routeAccess";
 import { EmptyState, Notice } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
@@ -7,7 +8,6 @@ import { personName } from "@/features/projects/server/getProjects";
 import { ESTIMATE_STATUS } from "@/features/estimates/utils/estimateLines";
 import { EstimateLinesTable } from "@/features/estimates/components/EstimateLinesTable";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
-import { EstimateDraftSaverProvider } from "@/features/estimates/components/EstimateDraftSaver";
 import { EstimateFilesPanel } from "@/features/estimates/components/EstimateFilesPanel";
 import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
 import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
@@ -24,6 +24,18 @@ function EstimateHeading({ estimate, workspace, title }: { estimate: EstimateWit
         {estimate.submitted_at ? ` · submitted ${formatDateTime(estimate.submitted_at)}` : ""}
         {estimate.reviewed_at && estimate.status === "approved" ? ` · approved ${formatDateTime(estimate.reviewed_at)}` : ""}
       </span>
+      {workspace.viewer.role === "ceo" || canEstimate(workspace.viewer.role) ? (
+        <a className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline"
+          href={`/projects/${workspace.project.id}/estimate-pdf?estimate=${estimate.id}`} target="_blank" rel="noopener">
+          <FileDown className="size-4" aria-hidden /> BOQ PDF
+        </a>
+      ) : null}
+      {workspace.viewer.role === "ceo" || canEstimate(workspace.viewer.role) ? (
+        <a className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline"
+          href={`/projects/${workspace.project.id}/estimate-pdf?estimate=${estimate.id}&download=1`} download>
+          <Download className="size-4" aria-hidden /> Download
+        </a>
+      ) : null}
     </div>
   );
 }
@@ -32,7 +44,7 @@ function ReadOnlyEstimate({ estimate, workspace, title }: { estimate: EstimateWi
   return (
     <section className="grid gap-3">
       <EstimateHeading estimate={estimate} workspace={workspace} title={title} />
-      <EstimateFilesPanel estimateId={estimate.id} files={estimate.files} canEdit={false} systemTotalCents={toCents(estimate.total)} />
+      {estimate.files.length ? <EstimateFilesPanel estimateId={estimate.id} files={estimate.files} canEdit={false} systemTotalCents={toCents(estimate.total)} /> : null}
       <EstimateLinesTable boq={estimate.boq} total={estimate.total} />
     </section>
   );
@@ -54,23 +66,16 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {!openEstimate && approvedEstimate ? (
           <Notice>Starting a revision copies the approved BOQ. The approved estimate stays the baseline until the CEO approves the revision.</Notice>
         ) : null}
-        <EstimateDraftSaverProvider>
-        <EstimateFilesPanel
-          estimateId={openEstimate?.id ?? null}
-          files={openEstimate?.files ?? []}
-          canEdit
-          systemTotalCents={openEstimate ? toCents(openEstimate.total) : 0}
-        />
         <EstimateEditor
-          key={openEstimate ? `${openEstimate.id}-${openEstimate.version}` : "new"}
+          // Stable key: the editor autosaves and keeps its own state across saves (D-058).
+          key="estimate-editor"
           projectId={project.id}
           estimate={openEstimate}
           seed={openEstimate ? null : approvedEstimate}
           catalog={catalog}
           ceilingCents={ceilingCents}
-          hasWorkbook={Boolean(openEstimate?.files.some((file) => file.kind === "workbook"))}
+          vat={{ mode: project.vat_mode, rate: Number(project.vat_rate) }}
         />
-        </EstimateDraftSaverProvider>
       </section>,
     );
   } else if (openEstimate && (openEstimate.status === "submitted" || viewer.role === "ceo")) {
@@ -89,7 +94,7 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
-        <EstimateFilesPanel estimateId={openEstimate.id} files={openEstimate.files} canEdit={false} systemTotalCents={toCents(openEstimate.total)} />
+        {openEstimate.files.length ? <EstimateFilesPanel estimateId={openEstimate.id} files={openEstimate.files} canEdit={false} systemTotalCents={toCents(openEstimate.total)} /> : null}
         <EstimateLinesTable boq={openEstimate.boq} total={openEstimate.total} />
       </section>,
     );

@@ -1,11 +1,12 @@
-import { CardListSkeleton, HeaderSkeleton, PageSkeleton } from "@/components/app/PageSkeletons";
+import { HeaderSkeleton, PageSkeleton, WorkHomeSkeleton } from "@/components/app/PageSkeletons";
 
-// Engineers land on a work list and the CEO on a table; cards fit both without a jarring swap.
+// Most people opening /projects are engineers and estimators: 4 count tiles, "Your move" and
+// the project cards, the same shapes as their page (D-073).
 export default function Loading() {
   return (
     <PageSkeleton label="Loading projects">
-      <HeaderSkeleton withAction />
-      <CardListSkeleton cards={4} />
+      <HeaderSkeleton />
+      <WorkHomeSkeleton />
     </PageSkeleton>
   );
 }

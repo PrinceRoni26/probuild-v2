@@ -44,7 +44,6 @@ export function EstimateFilesPanel({
   const [previewId, setPreviewId] = useState<string | null>(null);
   const { pending, run, isRunning } = useRunAction();
   const { confirm, confirmDialog } = useConfirm();
-  const workbookInput = useRef<HTMLInputElement>(null);
   const quoteInput = useRef<HTMLInputElement>(null);
   const workbook = files.find((file) => file.kind === "workbook");
   const quotes = files.filter((file) => file.kind !== "workbook");
@@ -54,7 +53,7 @@ export function EstimateFilesPanel({
   async function upload(kind: EstimateFileKind, input: HTMLInputElement | null) {
     const file = input?.files?.[0];
     if (!file) {
-      if (input) flagField(input.id, kind === "workbook" ? "Choose the Excel estimate (.xlsx) first, then press Upload." : "Choose the quote file first, then press Attach quote.");
+      if (input) flagField(input.id, "Choose the quote file first, then press Attach quote.");
       return;
     }
     // No draft yet: save it first (with the usual checks), then upload to it (D-052).
@@ -64,7 +63,7 @@ export function EstimateFilesPanel({
     data.set("estimateId", targetId);
     data.set("kind", kind);
     data.set("file", file);
-    run(() => uploadEstimateFileAction(data), { success: kind === "workbook" ? "Excel estimate uploaded." : "Quote uploaded.", key: kind })
+    run(() => uploadEstimateFileAction(data), { success: "Quote uploaded.", key: kind })
       .then(() => { if (input) input.value = ""; });
   }
 
@@ -96,30 +95,20 @@ export function EstimateFilesPanel({
   return (
     <section className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs">
       <div>
-        <h3 className="font-semibold">Excel estimate and quotes</h3>
-        <p className="text-xs text-muted-foreground">The Excel estimate is required before submitting. Subcontractor quotes back the lump-sum lines.</p>
+        <h3 className="font-semibold">Attached files</h3>
+        <p className="text-xs text-muted-foreground">Files attached to this estimate before uploads were removed (D-056, D-057).</p>
       </div>
       {!estimateId && canEdit ? <Notice>Uploading saves your draft first.</Notice> : null}
 
-      <div className="grid gap-1">
-        <p className="text-sm font-medium">Excel estimate (.xlsx)</p>
-        {workbook ? <ul>{fileRow(workbook)}</ul> : <p className="text-sm text-muted-foreground">Not uploaded yet.</p>}
-        {workbook ? <TotalCheck workbook={workbook} systemTotalCents={systemTotalCents} /> : null}
-        {canEdit ? (
-          <>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input ref={workbookInput} id="estimate-workbook-file" type="file" accept=".xlsx" className="max-w-xs" aria-label="Excel estimate file" />
-            <Button size="sm" loading={isRunning("workbook")} disabled={pending} onClick={() => upload("workbook", workbookInput.current)}>
-              {workbook ? "Replace" : "Upload"}
-            </Button>
-          </div>
-          <p id="estimate-workbook-file-error" aria-live="polite" className="text-xs font-medium text-danger empty:hidden" />
-          </>
-        ) : null}
-      </div>
+      {workbook ? (
+        <div className="grid gap-1">
+          <p className="text-sm font-medium">Excel estimate (uploaded earlier)</p>
+          <ul>{fileRow(workbook)}</ul>
+          <TotalCheck workbook={workbook} systemTotalCents={systemTotalCents} />
+        </div>
+      ) : null}
 
       <div className="grid gap-1">
-        <p className="text-sm font-medium">Subcontractor quotes</p>
         {quotes.length ? <ul className="divide-y">{quotes.map(fileRow)}</ul> : <p className="text-sm text-muted-foreground">None attached.</p>}
         {canEdit ? (
           <>

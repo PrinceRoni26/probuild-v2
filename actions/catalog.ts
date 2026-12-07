@@ -17,6 +17,8 @@ const catalogSchema = z.object({
   unit: requiredText("Unit", 40),
   unitCost: pesoAmount("Unit cost", { allowZero: true }),
   isActive: z.boolean(),
+  workType: requiredText("Work type", 60),
+  ownerSupplied: z.boolean(),
 });
 
 export type CatalogItemInput = z.input<typeof catalogSchema>;
@@ -33,6 +35,8 @@ export async function saveCatalogItemAction(input: CatalogItemInput) {
       p_unit: value.unit,
       p_unit_cost: value.unitCost,
       p_is_active: value.isActive,
+      p_work_type: value.workType,
+      p_owner_supplied: value.ownerSupplied,
     });
     throwIfRpcError(error);
     return { id: data as string };

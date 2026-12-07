@@ -9,6 +9,8 @@ import { getEngineerHome } from "@/features/projects/server/getEngineerHome";
 import { ProjectsTable } from "@/features/projects/components/ProjectsTable";
 import { NewProjectButton } from "@/features/projects/components/NewProjectButton";
 import { EngineerHome } from "@/features/projects/components/EngineerHome";
+import { EstimatorHome } from "@/features/projects/components/EstimatorHome";
+import { getEstimatorHome } from "@/features/projects/server/getEstimatorHome";
 import { getCeoDashboard } from "@/features/dashboard/server/getCeoDashboard";
 import { ProjectHealth } from "@/features/dashboard/components/ProjectHealth";
 import { PendingTabsProvider, TabLink, TabPanel } from "@/components/app/PendingTabs";
@@ -24,6 +26,26 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const isAccounting = profile.role === "accounting";
 
   // Engineers land on their work list; the plain table stays one click away.
+  // Estimators get their own page: estimates to fix, finish or start (D-071).
+  if (profile.role === "estimator" && view !== "table") {
+    const data = await getEstimatorHome(userId);
+    return (
+      <>
+        <PageHeader
+          title="My estimates"
+          description="Returned estimates first, then drafts to finish and projects to start."
+          actions={
+            <>
+              <span className="text-sm text-muted-foreground">{formatDate(manilaToday())}</span>
+              <Link href="/projects?view=table" className="text-sm text-primary underline underline-offset-4">All my projects</Link>
+            </>
+          }
+        />
+        <EstimatorHome data={data} />
+      </>
+    );
+  }
+
   if (isEngineerRole(profile.role) && view !== "table") {
     const data = await getEngineerHome(userId);
     return (

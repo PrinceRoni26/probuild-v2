@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatPeso, formatPesoValue, formatQuantity } from "@/lib/money";
-import { boqUnitCostCents, categoryLabel, storedBoqCents } from "@/features/estimates/utils/estimateLines";
+import { boqUnitCostCents, categoryLabel, groupByLocation, storedBoqCents } from "@/features/estimates/utils/estimateLines";
 import type { BoqItemWithLines } from "@/types/app";
 
 /** BOQ items with their detailed lines (read-only). */
@@ -35,7 +35,17 @@ export function EstimateLinesTable({ boq, total }: { boq: BoqItemWithLines[]; to
                   <TableCell className="text-right tabular-nums">{unitCents === null ? "—" : formatPeso(unitCents)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatPeso(totalCents)}</TableCell>
                 </TableRow>
-                {item.lines.map((line) => (
+                {groupByLocation(item.lines).map((group, _, groups) => (
+                  <Fragment key={group.location || "none"}>
+                  {groups.some((entry) => entry.location) ? (
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell />
+                      <TableCell colSpan={6} className="pl-6 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                        {group.location || "No location"}
+                      </TableCell>
+                    </TableRow>
+                  ) : null}
+                  {group.lines.map((line) => (
                   <TableRow key={line.id} className="text-muted-foreground">
                     <TableCell />
                     <TableCell className="pl-6">
@@ -51,6 +61,8 @@ export function EstimateLinesTable({ boq, total }: { boq: BoqItemWithLines[]; to
                     <TableCell className="text-right tabular-nums">{formatPesoValue(line.unit_cost)}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatPesoValue(line.line_total)}</TableCell>
                   </TableRow>
+                  ))}
+                  </Fragment>
                 ))}
               </Fragment>
             );

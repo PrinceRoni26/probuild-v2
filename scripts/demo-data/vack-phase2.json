@@ -1,0 +1,564 @@
+{
+ "project": {
+  "name": "VACK- 4 STOREY COMMERCIAL BUILDING",
+  "location": "Blk 14 lot 14, pueblo business park, Cagayan De Oro City.",
+  "client": "Phil Agro Industrial Corp",
+  "budget": 4245360
+ },
+ "source": "VACK-PHASE-2-LABOR-AND-MAT-QUOTATION-9-11.xlsx (DE and BOQ tabs, 2026-09-11, prepared by Julito C. Ochia Jr)",
+ "quote": {
+  "indirect1_label": "CP",
+  "indirect1_pct": 10,
+  "indirect2_label": "OCM",
+  "indirect2_pct": 10,
+  "discount": 18404.16,
+  "exclusions": "Glass works (Materials and labor)\nLandscaping\nPvc panel (Ceiling)\nTiles ( Matte tile)\nControl Access\nLight and electrical fixtures\nPlumbing fixtures\nCctv and Network supply and installation\nPlumbing works\nElectrical works\nRailing works",
+  "terms": "Payment Terms: 40% DP; progress billing and 10% during complete test, commissioning and turn over.\nPrice validity: 90 days\nAll check payments payable to PRODISENYO BUILDERS CORPORATION.\nWork Duration: On or before 60 days from start of work\nContract will be provided before the start of work.",
+  "indirect3_label": "VAT",
+  "indirect3_pct": 2,
+  "indirect3_applied": false
+ },
+ "boq": [
+  {
+   "item_no": "I",
+   "scope": "SUPERVISION & MONITORING",
+   "quantity": 1,
+   "unit": "lot",
+   "excel_total": 198000,
+   "lines": [
+    {
+     "name": "Site engineer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 55,
+     "unit_cost": 2000,
+     "location": ""
+    },
+    {
+     "name": "Foreman",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 55,
+     "unit_cost": 1000,
+     "location": ""
+    }
+   ]
+  },
+  {
+   "item_no": "II",
+   "scope": "MOBILIZATION & DEMOBILIZATION",
+   "quantity": 1,
+   "unit": "lot",
+   "excel_total": 86400,
+   "lines": [
+    {
+     "name": "Skilled worker",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 45,
+     "unit_cost": 800,
+     "location": "",
+     "note": "15 days x 3 workers"
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 45,
+     "unit_cost": 600,
+     "location": "",
+     "note": "15 days x 3 workers"
+    },
+    {
+     "name": "Truck",
+     "category": "equipment",
+     "unit": "eqp't day",
+     "quantity": 15,
+     "unit_cost": 600,
+     "location": ""
+    }
+   ]
+  },
+  {
+   "item_no": "III",
+   "scope": "SCAFFOLDINGS (LABOR ONLY)",
+   "quantity": 1,
+   "unit": "lot",
+   "excel_total": 75600,
+   "lines": [
+    {
+     "name": "G.I. pipe with fixed and swivel clamp",
+     "category": "materials",
+     "unit": "lot",
+     "quantity": 1,
+     "unit_cost": 0,
+     "location": ""
+    },
+    {
+     "name": "Skilled worker",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 45,
+     "unit_cost": 800,
+     "location": "",
+     "note": "15 days x 3 workers"
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 45,
+     "unit_cost": 600,
+     "location": "",
+     "note": "15 days x 3 workers"
+    }
+   ]
+  },
+  {
+   "item_no": "IV",
+   "scope": "FLOORING WORKS",
+   "quantity": 834.2,
+   "unit": "sqm",
+   "excel_total": 607032,
+   "lines": [
+    {
+     "name": "60x60 non-slip matte tiles",
+     "category": "materials",
+     "unit": "pcs",
+     "quantity": 2040,
+     "unit_cost": 0,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Portland cement",
+     "category": "materials",
+     "unit": "bag",
+     "quantity": 200,
+     "unit_cost": 300,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Fine sand",
+     "category": "materials",
+     "unit": "cu.m",
+     "quantity": 30,
+     "unit_cost": 1300,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Tile adhesive",
+     "category": "materials",
+     "unit": "bag",
+     "quantity": 147,
+     "unit_cost": 480,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Tile grout",
+     "category": "materials",
+     "unit": "bag",
+     "quantity": 20,
+     "unit_cost": 150,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Tiling consumables",
+     "category": "materials",
+     "unit": "lot",
+     "quantity": 1,
+     "unit_cost": 10000,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "60x60 matte tiles",
+     "category": "materials",
+     "unit": "pcs",
+     "quantity": 144,
+     "unit_cost": 0,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Portland cement",
+     "category": "materials",
+     "unit": "bag",
+     "quantity": 50,
+     "unit_cost": 300,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Fine sand",
+     "category": "materials",
+     "unit": "cu.m",
+     "quantity": 3,
+     "unit_cost": 1300,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Tile adhesive",
+     "category": "materials",
+     "unit": "bag",
+     "quantity": 45,
+     "unit_cost": 480,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Tile grout",
+     "category": "materials",
+     "unit": "bag",
+     "quantity": 10,
+     "unit_cost": 150,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Tiling consumables",
+     "category": "materials",
+     "unit": "lot",
+     "quantity": 1,
+     "unit_cost": 5000,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Waterproofing and tiling works",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 48.2,
+     "unit_cost": 1500,
+     "location": "Utility area (48.2 sqm)"
+    },
+    {
+     "name": "Tile setter",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 120,
+     "unit_cost": 800,
+     "location": "",
+     "note": "60 days x 2 workers"
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 180,
+     "unit_cost": 600,
+     "location": "",
+     "note": "60 days x 3 workers"
+    }
+   ]
+  },
+  {
+   "item_no": "V",
+   "scope": "CEILING WORKS",
+   "quantity": 786,
+   "unit": "sqm",
+   "excel_total": 380640,
+   "lines": [
+    {
+     "name": "PVC panel 2900mm x 250mm x 8mm, wood color",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 850,
+     "unit_cost": 0,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Double metal furring",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 450,
+     "unit_cost": 180,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Carrying channel",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 296,
+     "unit_cost": 150,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Wall angle",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 152,
+     "unit_cost": 100,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Blind rivets 1/8 x 1/2",
+     "category": "materials",
+     "unit": "box",
+     "quantity": 10,
+     "unit_cost": 380,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "Ceiling hardware and accessories",
+     "category": "materials",
+     "unit": "lot",
+     "quantity": 1,
+     "unit_cost": 10000,
+     "location": "Common/public areas (734 sqm)"
+    },
+    {
+     "name": "PVC panel 2900mm x 250mm x 8mm, flat white",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 72,
+     "unit_cost": 0,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "U-clip",
+     "category": "materials",
+     "unit": "pcs",
+     "quantity": 300,
+     "unit_cost": 10,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Double metal furring",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 80,
+     "unit_cost": 180,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Carrying channel",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 40,
+     "unit_cost": 150,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Wall angle",
+     "category": "materials",
+     "unit": "length",
+     "quantity": 15,
+     "unit_cost": 100,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Blind rivets 1/8 x 1/2",
+     "category": "materials",
+     "unit": "box",
+     "quantity": 5,
+     "unit_cost": 380,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Ceiling hardware and accessories",
+     "category": "materials",
+     "unit": "lot",
+     "quantity": 1,
+     "unit_cost": 10000,
+     "location": "Comfort rooms (52 sqm)"
+    },
+    {
+     "name": "Skilled worker",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 90,
+     "unit_cost": 800,
+     "location": "",
+     "note": "45 days x 2 workers"
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 90,
+     "unit_cost": 600,
+     "location": "",
+     "note": "45 days x 2 workers"
+    }
+   ]
+  },
+  {
+   "item_no": "VI",
+   "scope": "FINISHING WORKS",
+   "quantity": 1039.26,
+   "unit": "sqm",
+   "excel_total": 714584.16,
+   "lines": [
+    {
+     "name": "Faux concrete finish",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 220,
+     "unit_cost": 800,
+     "location": ""
+    },
+    {
+     "name": "Textured stucco finish",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 738.78,
+     "unit_cost": 300,
+     "location": ""
+    },
+    {
+     "name": "Faux concrete finish, light matte gray tiles",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 80.48,
+     "unit_cost": 110,
+     "location": ""
+    },
+    {
+     "name": "Skilled worker",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 135,
+     "unit_cost": 800,
+     "location": "",
+     "note": "45 days x 3 workers"
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 135,
+     "unit_cost": 600,
+     "location": "",
+     "note": "45 days x 3 workers"
+    }
+   ]
+  },
+  {
+   "item_no": "VII",
+   "scope": "WATERPROOFING WITH PRIMER AND FINAL COLOR OF FIREWALLS",
+   "quantity": 1373.2,
+   "unit": "sqm",
+   "excel_total": 2105748,
+   "lines": [
+    {
+     "name": "Powerflex (firewalls)",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 1038.3,
+     "unit_cost": 700,
+     "location": ""
+    },
+    {
+     "name": "Powerflex (roof decks)",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 10.9,
+     "unit_cost": 700,
+     "location": ""
+    },
+    {
+     "name": "Powerflex and Flex O Seal (hallway near balcony)",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 308,
+     "unit_cost": 500,
+     "location": ""
+    },
+    {
+     "name": "Powerflex and Flex O Seal (comfort rooms)",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 16,
+     "unit_cost": 700,
+     "location": ""
+    },
+    {
+     "name": "Primer and final color for firewalls",
+     "category": "materials",
+     "unit": "sqm",
+     "quantity": 1038.3,
+     "unit_cost": 500,
+     "location": ""
+    },
+    {
+     "name": "Skilled worker",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 240,
+     "unit_cost": 800,
+     "location": "",
+     "note": "60 days x 4 workers"
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 240,
+     "unit_cost": 600,
+     "location": "",
+     "note": "60 days x 4 workers"
+    }
+   ]
+  },
+  {
+   "item_no": "VIII",
+   "scope": "CANOPY (LABOR ONLY)",
+   "quantity": 1,
+   "unit": "lot",
+   "excel_total": 50400,
+   "lines": [
+    {
+     "name": "Duralon solid sheet 4.50mm x 4' x 100' (plain clear)",
+     "category": "materials",
+     "unit": "lot",
+     "quantity": 1,
+     "unit_cost": 0,
+     "location": ""
+    },
+    {
+     "name": "Roof installer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 30,
+     "unit_cost": 800,
+     "location": ""
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 30,
+     "unit_cost": 600,
+     "location": ""
+    }
+   ]
+  },
+  {
+   "item_no": "IX",
+   "scope": "AIR VENTILATION FOR COMFORT ROOMS",
+   "quantity": 1,
+   "unit": "lot",
+   "excel_total": 45360,
+   "lines": [
+    {
+     "name": "Air ceiling ventilation",
+     "category": "materials",
+     "unit": "pcs",
+     "quantity": 7,
+     "unit_cost": 4000,
+     "location": ""
+    },
+    {
+     "name": "Installer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 7,
+     "unit_cost": 800,
+     "location": ""
+    },
+    {
+     "name": "Laborer",
+     "category": "labor",
+     "unit": "man-day",
+     "quantity": 7,
+     "unit_cost": 600,
+     "location": ""
+    }
+   ]
+  }
+ ]
+}

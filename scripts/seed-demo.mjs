@@ -227,6 +227,7 @@ async function seedCatalog(engineer) {
     if (byName.has(name)) continue;
     const id = await rpc(engineer, "save_catalog_item", {
       p_id: null, p_version: null, p_name: name, p_category: category, p_unit: unit, p_unit_cost: cost, p_is_active: true,
+      p_work_type: category === "labor" ? "Labor" : category === "equipment" ? "Equipment" : "General", p_owner_supplied: false,
     });
     byName.set(name, id);
   }
@@ -253,6 +254,7 @@ async function createProject(ceo, project) {
 /** Saves the BOQ, uploads the matching workbook, and optionally submits. */
 async function prepareEstimate(engineer, projectId, projectName, boq, { submit }) {
   const estimateId = await rpc(engineer, "save_estimate", {
+    p_quote: {},
     p_project_id: projectId, p_estimate_id: null, p_version: null, p_notes: "Prepared for the demo.", p_boq: boq,
   });
   const workbook = await buildWorkbook(projectName, boq);
@@ -640,6 +642,7 @@ async function seedProjects(ids) {
     budget: 3200000, startOffset: 40, endOffset: 220, estimateEngineer: ids.engineer,
   });
   await rpc(estimator, "save_estimate", {
+    p_quote: {},
     p_project_id: c, p_estimate_id: null, p_version: null, p_notes: "", p_boq: [
       { item_no: "I", scope: "Masonry works", quantity: 180, unit: "sqm", lines: [line(catalog, "CHB 6 inch", 3000), line(catalog, "Portland cement (40 kg)", 350)] },
     ],
@@ -671,6 +674,7 @@ async function seedBomProjects(ids) {
       p_estimate_engineer_id: ids.engineer2, p_vat_mode: "exclusive", p_vat_rate: 12,
     });
     const estimateId = await rpc(engineer, "save_estimate", {
+      p_quote: {},
       p_project_id: projectId, p_estimate_id: null, p_version: null,
       p_notes: "Materials only, from the BOM. Labor, equipment and indirect costs are not included.", p_boq: project.boq,
     });

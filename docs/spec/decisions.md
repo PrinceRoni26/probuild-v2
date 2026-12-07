@@ -721,6 +721,244 @@ Decision:
   migration `20261207000003`. Site engineers: `demo_site_engineer` (Junriel Rebalde) and
   `demo_site_engineer2` (Jonathan Ouano), created by the demo seed.
 
+### D-055 — Cost catalog by work type, and quick material entry by location
+Decided by: owner (2026-12-07), from the VACK Phase 2 quotation (BOQ + DE tabs).
+Decision:
+- **Catalog grouped by work type** (`cost_catalog_items.work_type`: Flooring works, Ceiling
+  works, Finishing works, Waterproofing, Scaffolding, Canopy, Ventilation, Labor, Equipment,
+  General; others can be typed). The catalog page has a search box and one folding group per work type (D-067).
+- **Owner-supplied materials** (`owner_supplied`, shown as "OSM") are kept at ₱0.
+- **Loaded from the VACK quotation's DE tab** (migration `20261207000005`): 35 items with unit
+  and unit cost. Duplicates in the sheet became one item (e.g. "LABOR"/"LABORER" → Laborer).
+  An item that already exists keeps its price.
+- **Location on estimate lines** (`estimate_items.location`, e.g. "Comfort rooms"): lines are
+  shown grouped by location inside each BOQ item, in the editor and the read-only view.
+  Locations are picked from the ones already used plus Common/public areas, Comfort rooms,
+  Utility area, or typed new.
+- **Quick entry:** "Add material" or ⌘K / Ctrl+K opens a picker for the BOQ item last worked
+  on: location → search (items of the BOQ scope's work type first) → quantity. Unit, unit cost
+  and amount fill in from the catalog; the unit cost can be changed for this estimate only and
+  never changes the catalog. The picker stays open for the next material. A new BOQ item starts
+  with no lines; "Custom line" and "Subcontractor quote" stay available.
+- **Not yet:** indirect costs (the sheet's two 10% lines) and crew size on labor. Crew size goes
+  into the quantity (15 days × 3 workers = 45 man-days). Estimate totals are direct cost only.
+
+### D-056 — No Excel estimate upload
+Decided by: owner (2026-12-07).
+Decision: estimators build the whole estimate in the app (D-055), so the Excel estimate upload
+is removed and is no longer required to submit (replaces that part of D-016).
+`submit_estimate` drops the workbook check (migration `20261207000006`); the upload action
+accepts subcontractor quotes only. A workbook uploaded earlier stays viewable, read-only, with
+its total check. Subcontractor quotes can still be attached (optional).
+
+### D-057 — Simpler estimate screen: two buttons, two dialogs
+Decided by: owner (2026-12-07).
+Decision:
+- The estimate editor has **one "Add BOQ item"** and **one "Add material" (⌘K)** button for the
+  whole estimate. Per-item "Material / labor line", "Custom line" and "Subcontractor quote"
+  buttons are removed.
+- **Add BOQ item** opens a small dialog (item no., scope, quantity, unit); the pencil on a BOQ
+  item opens the same dialog to edit it.
+- **Add material** has two steps. First "Where?": the BOQ item (only when there is more than
+  one) and the location as chips; picking a location moves on. Then only the materials: a
+  search box, the results (name, unit cost / unit) and a bottom bar for the quantity (unit cost
+  editable). A line at the top shows the BOQ item and location with "Change". Enter adds and
+  goes back to search.
+- **Not in the catalog:** the last search row is "Add “…” as a new item": name, type (material /
+  labor / equipment), unit, unit cost, quantity, and "Also save it to the cost catalog" (on by
+  default; saved under the BOQ scope's work type).
+- BOQ items show as wide tables with lines grouped by location; only quantity and unit cost are
+  edited in place.
+- **No warning box before submitting.** "Submit to CEO" is disabled until the draft is saved
+  and up to date; "Save draft" is the highlighted button until then.
+- **Subcontractor quotes removed** from the editor. Files attached earlier stay visible,
+  read-only, on submitted and approved estimates.
+
+### D-058 — Estimates save themselves
+Decided by: owner (2026-12-07).
+Decision:
+- No "Save draft" button. The estimate draft is saved about a second after the last change,
+  when the estimator leaves the tab, and right before submitting. Closing the browser with
+  unsaved changes asks first.
+- A status next to the buttons shows "Saving…", "All changes saved", "Unsaved changes",
+  "Fill in every quantity and unit cost to save" (nothing is sent until every line has a
+  quantity and unit cost) or "Couldn't save · Retry".
+- "Submit to CEO" saves first, then asks to confirm. A returned estimate becomes a draft again
+  on its first save, as before.
+- The editor keeps its own state across saves: `saveEstimateAction` returns the new version, and
+  the editor no longer remounts after each save.
+
+### D-059 — BOQ quotation PDF
+Decided by: owner (2026-12-07), in the layout of the VACK Phase 2 quotation's BOQ tab.
+Decision:
+- "BOQ PDF" on the estimate (estimator and CEO, any time; "DRAFT" across the page until the CEO
+  approves). Route `/projects/[projectId]/estimate-pdf?estimate=<id>`, built with pdf-lib, read
+  through RLS.
+- Same design as the Excel BOQ tab: logo and company block (name, address, phone, email) with the
+  blue/green rule, Century Gothic look-alike font (TeX Gyre Adventor, embedded), bordered table,
+  dotted total lines. Assets live in `features/estimates/server/quotationAssets.ts`.
+- Layout: company name; Project, Location, Owner (client, bold), Date (MM/DD/YY: submitted date, or today);
+  "QUOTATION" table Item # · Description · Qty · Unit · Unit cost · Total amount; Total project
+  cost, Discount, Grand total; Exclusions; Terms and conditions; Prepared by (estimator's name and
+  job title), Checked by Engr. Ruel T. Dumaguit, General Manager; Approved: blank line for the
+  Owner/Authorized Representative.
+- **Indirect costs:** each estimate has two % lines, default 10% + 10% like the Excel's DE tab
+  (named CP and OCM, D-061). Each BOQ item's quotation amount =
+  its direct cost × (1 + both %), rounded once; unit cost = amount ÷ quantity. Checked against
+  the VACK workbook: total ₱4,263,764.16, grand total ₱4,245,360.00 after the ₱18,404.16 discount.
+- `estimates.total` stays the direct cost (the budget baseline for cost tracking).
+- Discount (optional peso amount), exclusions (typed, one per line) and terms (start from the
+  Excel's five, editable) are saved with the estimate (migration `20261207000007`).
+- VAT follows the project: exclusive → "GRAND TOTAL (VAT EXCLUSIVE)"; inclusive → "GRAND TOTAL
+  (VAT INCLUSIVE)" plus the VAT part included; none → "GRAND TOTAL".
+- Settings → Job title (estimators) sets the title under "Prepared by".
+- "Checked by" is fixed text; change `CHECKED_BY` in `features/estimates/utils/quotation.ts` if
+  the general manager changes.
+
+### D-060 — Quotation details live in the "Generate PDF" dialog
+Decided by: owner (2026-12-07).
+Decision: the estimate page shows only BOQ items and materials. Indirect costs, discount,
+exclusions and terms moved into the "Generate PDF" dialog: a normal-size dialog whose middle
+scrolls, with Pricing (CP, OCM and the live totals), then Exclusions and Terms as sections that
+fold open like an FAQ (showing how many items each has), then the Discount last. Changes there autosave with the estimate; "Generate PDF" saves and opens
+the quotation in a new tab.
+
+### D-061 — Indirect costs are CP and OCM
+Decided by: owner (2026-12-07), from the VACK quotation's DE tab.
+Decision: the two indirect cost lines default to **10% CP** (contractor's profit) and **10% OCM**
+(overhead, contingencies and miscellaneous). Item total = direct cost (A+B+C) + CP + OCM, as in
+"TOTAL COST ITEM (DIRECT + INDIRECT COST)". The DE tab's third line, 2% VAT, is multiplied by 0
+there; VAT follows the project's setting instead. Migration `20261207000008` renames existing labels.
+Each BOQ item on the estimate page is laid out like its DE sheet: A. Material cost, B. Labor,
+C. Equipment with sub-totals, then Total direct cost (A+B+C), CP, OCM and "Total cost of item";
+its header shows that total (no unit cost, no up/down buttons). The bottom bar shows the total
+project cost with CP + OCM, and the direct cost below it.
+
+### D-062 — BOQ items fold; cost sections come from the item type
+Decided by: owner (2026-12-07).
+Decision:
+- Each BOQ item on the estimate page starts folded: number, scope, quantity and its total (with
+  CP + OCM). Clicking it opens the DE-style breakdown. A new BOQ item, or one that just
+  got a material, opens by itself. "Open all" / "Fold all" next to the buttons.
+- A. Material cost / B. Labor / C. Equipment are not typed by the estimator: each line goes under
+  the section of its type (the catalog item's category, or the type picked for a new item).
+  Only sections with lines are shown, so empty "None yet" blocks no longer repeat.
+
+### D-063 — Edit a material line
+Decided by: owner (2026-12-07).
+Decision: each line has "Edit" (next to "Delete") opening a dialog for its name, type (A/B/C
+section), location, quantity, unit, unit cost and a note. Quantity and unit cost stay editable in
+the row too. Changes apply to this estimate only, not the cost catalog.
+In "Add material", chips **All · A. Material · B. Labor · C. Equipment** filter the search, each
+result shows its type, and a new item starts with the chosen type. The type decides which section
+of the BOQ item the line goes under; adding a BOQ item itself has no type.
+
+### D-064 — Faster material entry
+Decided by: owner (2026-12-07).
+Decision:
+- An open BOQ item has "+ Add material to <scope>" at its bottom (the top "Add material" / ⌘K stays).
+- "Add material" remembers the last location used for each BOQ item (or its last line's location)
+  and opens straight on the search; "Change" goes back to pick another BOQ item or location.
+- Saving a new BOQ item opens "Add material" for it right away.
+
+### D-065 — Undo a deleted line, flag empty BOQ items, copy a BOQ item
+Decided by: owner (2026-12-07).
+Decision:
+- Deleting a material line happens at once and shows "Deleted <name> · Undo" for 6 seconds; Undo
+  puts it back in the same place.
+- A BOQ item with no lines shows a "No materials yet" tag on its row, so the estimator sees it
+  before Submit refuses it.
+- "Duplicate" on a BOQ item adds a copy with all its lines right below it (scope "… (copy)", next item
+  number), opened, with a reminder to rename it and set its quantity with Edit.
+
+### D-066 — Where "Add material" starts
+Decided by: owner (2026-12-07).
+Decision: each BOQ item row has its own "+ Add" (with Edit, Duplicate, Delete), visible even when
+folded; it opens for that BOQ item and goes straight to the search with the location last used for
+it (first time: asks the location). The top "Add material" button and ⌘K always start at "Where
+will it be used?", so the estimator picks the BOQ item and location. Replaces the bottom
+"+ Add material to …" button (D-064).
+
+### D-067 — Cost catalog folds by work type
+Decided by: owner (2026-12-07).
+Decision: the catalog page shows one folding group per work type (name and item count), folded
+at first, like the BOQ items; "Open all" / "Fold all". Typing in the search opens every group with
+a match and hides the rest. Each group has "+ Add" for a new item of that work type. The work-type
+chips are removed.
+
+### D-068 — Third indirect line (2% VAT) and the Excel's indirect totals
+Decided by: owner (2026-12-07), from the VACK DE tab.
+Decision: a BOQ item's breakdown ends exactly like the DE sheet: Total direct cost (A+B+C);
+10% CP; 10% OCM; 2% VAT; Total indirect cost (E+F+G); Total cost item (direct + indirect cost);
+Total cost of item. The VAT line is stored (label, %, default 2%) but **off** by default, as the
+Excel multiplies it by 0, so it shows "–". A checkbox in the Generate PDF dialog adds it to the
+total. Migration `20261207000009`.
+
+### D-069 — "Add material" is one size
+Decided by: owner (2026-12-07).
+Decision: the "Where will it be used?" step and the search step share one dialog of the same size
+(medium width, fixed height), so the dialog looks the same whether it is opened from the top
+"Add material" (starts at "Where?") or from a BOQ item's "+ Add" (starts at the search).
+
+### D-070 — Quantity opens under the picked item
+Decided by: owner (2026-12-07).
+Decision: in "Add material", clicking an item opens its quantity, unit cost, amount and "Add to
+estimate" right under that row (the row stays highlighted), instead of in a bar at the bottom of
+the dialog. "Add … as a new item" opens its form under that row the same way.
+
+### D-071 — Estimator home: "My estimates"
+Decided by: owner (2026-12-07).
+Decision: estimators land on "My estimates" instead of the site engineer's page:
+- Four counts: Returned, To finish or start, With the CEO, Approved.
+- "Your move" grouped by what to do, in this order: Returned by the CEO (shows the CEO's reason,
+  "Revise estimate"), In progress (draft total, "Continue estimate"), Not started yet ("Start
+  estimate").
+- "Your estimates": one card per project they estimate, with status, Draft → With CEO → Approved
+  steps, budget ceiling, estimate (direct cost), last saved or submitted date, a bar for the share
+  of the budget ceiling (red above 100%), and one button.
+Site engineers and legacy engineers keep the existing page.
+
+### D-072 — Generate PDF is a plain link
+Decided by: owner (2026-12-07), after a blank tab in Safari.
+Decision: opening the Generate PDF dialog saves the estimate; once everything is saved the
+"Generate PDF" button is a normal link that opens the PDF in a new tab. Until then it shows
+"Saving…" (or what is missing). Opening an empty tab and sending it to the PDF after the save
+left the tab blank in Safari.
+
+### D-073 — Count tiles in one row; matching skeleton; green call to action
+Decided by: owner (2026-12-07).
+Decision: the four count tiles at the top of "My estimates" sit in one row of 4 from tablet width
+up (2×2 on phones). Project cards stay 2–3 columns. The /projects loading skeleton has the same
+shapes: 4 tiles in a row, the "Your move" box and the card grid.
+"Continue estimate" and "Start estimate" buttons are light teal (brand-soft, teal text) as the page's main
+calls to action; "Revise estimate" stays solid; "View estimate" stays outlined.
+
+### D-074 — Pricing has its own dialog; Generate PDF shows the notes only
+Decided by: owner (2026-12-07).
+Decision: a "Pricing" button next to "Add material" opens a dialog with CP, OCM, VAT (with
+"Include VAT in the total"), the discount and the totals they give. "Generate PDF" now shows only
+Exclusions and Terms and conditions, both open (no folding), then the Generate PDF link. Both save
+with the estimate as before. Replaces the pricing part of D-060.
+
+### D-075 — No DRAFT watermark on the quotation PDF
+Decided by: owner (2026-12-07).
+Decision: the quotation PDF never carries a "DRAFT" mark, whatever the estimate's status
+(replaces that part of D-059). The estimator can produce a clean quotation before the CEO
+approves the estimate.
+
+### D-076 — Confirm duplicate; a message for every change on the estimate page
+Decided by: owner (2026-12-07).
+Decision: "Duplicate" asks first ("Duplicate Flooring works? A copy with all 15 lines is added
+right below it."). Short messages confirm each change: BOQ item added / saved / duplicated /
+deleted (deleted has "Undo" for 6 seconds, like a deleted line), line saved, line deleted (Undo),
+material added. Catalog and other dialogs already confirm their saves.
+
+### D-077 — Download the quotation PDF
+Decided by: owner (2026-12-07).
+Decision: the Generate PDF dialog has "Download PDF" (saves the file, named "Quotation - <project>.pdf")
+and "Open PDF" (opens it in a new tab). Submitted and approved estimates have "BOQ PDF" and
+"Download" links. The route sends the file as an attachment when called with `download=1`.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

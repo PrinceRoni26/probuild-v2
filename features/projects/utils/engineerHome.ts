@@ -106,7 +106,7 @@ export function buildEngineerHome(input: {
       moves.push({ kind: "link", at: project.created_at ?? "", icon: "estimate", key: `e-${project.id}`, href: `/projects/${project.id}?tab=estimate`,
         label: open ? "Continue estimate" : "Start estimate",
         title: `${open ? "Finish and submit the estimate" : "Prepare the cost estimate"} · ${project.name}`,
-        sub: open ? `Draft ${formatPeso(toCents(open.total))} · submit it to the CEO when ready` : "Add the BOQ and upload your Excel, then submit to the CEO", late: null });
+        sub: open ? `Draft ${formatPeso(toCents(open.total))} · submit it to the CEO when ready` : "Add the BOQ items and materials, then submit to the CEO", late: null });
     }
     if (open?.status === "submitted") {
       waiting.push({ at: open.submitted_at ?? "", key: `w-e-${project.id}`, title: `Estimate · ${project.name}`, status: { label: "With CEO", tone: "muted" }, sub: `${formatPeso(toCents(open.total))} submitted ${open.submitted_at ? formatDate(open.submitted_at.slice(0, 10)) : ""}` });
