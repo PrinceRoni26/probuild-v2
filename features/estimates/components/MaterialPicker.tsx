@@ -32,8 +32,10 @@ export type PickedLine = Pick<DraftLine, "catalogItemId" | "description" | "cate
  * An item that is not in the catalog can be added as a new item (and saved to the catalog).
  */
 export function MaterialPicker({
-  boq, initialBoqKey, initialLocation, catalog, locations, canSaveToCatalog, onAdd, onClose,
+  boq, initialBoqKey, initialLocation, catalog, locations, canSaveToCatalog, usedIds, onAdd, onClose,
 }: {
+  /** Catalog items already used in this estimate: listed first (D-079). */
+  usedIds: string[];
   boq: DraftBoqItem[];
   initialBoqKey: string;
   /** The location last used for this BOQ item: when given, the dialog opens on the search (D-064). */
@@ -60,7 +62,23 @@ export function MaterialPicker({
   const boqItem = boq.find((item) => item.key === boqKey);
   const scope = boqItem?.scope ?? "";
   const places = [...new Set([...locations, ...DEFAULT_LOCATIONS])];
-  const results = searchCatalog(catalog, query, scope).filter(({ item }) => type === "all" || item.category === type);
+  // Organised list (D-079): used in this estimate, suggested for this BOQ item, then by work type.
+  // While searching: one list of matches. Keyboard order follows the groups.
+  const matches = searchCatalog(catalog, query, scope, 500);
+  const typeCount = (value: TypeFilter) => matches.filter(({ item }) => value === "all" || item.category === value).length;
+  const shown = matches.filter(({ item }) => type === "all" || item.category === type);
+  const used = new Set(usedIds);
+  const groups: { title: string; rows: typeof shown }[] = query.trim()
+    ? [{ title: `${shown.length} ${shown.length === 1 ? "match" : "matches"}`, rows: shown }]
+    : [
+        { title: "Used in this estimate", rows: shown.filter(({ item }) => used.has(item.id)) },
+        { title: `Suggested for ${scope || "this BOQ item"}`, rows: shown.filter(({ item, fits }) => fits && !used.has(item.id)) },
+        ...[...new Set(shown.map(({ item }) => item.work_type))].map((workType) => ({
+          title: workType,
+          rows: shown.filter(({ item, fits }) => item.work_type === workType && !fits && !used.has(item.id)),
+        })),
+      ].filter((group) => group.rows.length > 0);
+  const results = groups.flatMap((group) => group.rows);
   const rowCount = results.length + (query.trim() ? 1 : 0); // last row: add as a new item
 
   function goToMaterials(place: string) {
@@ -178,7 +196,7 @@ export function MaterialPicker({
                   onClick={() => { setType(tab.value); setActive(0); searchRef.current?.focus(); }}
                   className={cn("rounded-full border px-3 py-1 text-sm transition-colors hover:border-primary",
                     type === tab.value && "border-primary bg-brand-soft font-medium")}>
-                  {tab.label}
+                  {tab.label} <span className="text-xs text-muted-foreground tabular-nums">{typeCount(tab.value)}</span>
                 </button>
               ))}
             </div>
@@ -191,23 +209,38 @@ export function MaterialPicker({
           </div>
 
           <ul role="listbox" aria-label="Catalog items" className="min-h-0 flex-1 overflow-y-auto border-t">
-            {results.map(({ item }, index) => (
-              <li key={item.id} role="option" aria-selected={index === active}>
-                <button type="button" onClick={() => pick(item)} onMouseEnter={() => setActive(index)}
-                  className={cn("flex w-full items-center gap-3 border-b px-5 py-2.5 text-left",
-                    index === active && "bg-brand-soft", entry?.catalogItem?.id === item.id && "font-semibold")}>
-                  <span className="min-w-0 flex-1">
-                    {item.name}
-                    {item.owner_supplied ? <span className="ml-2 rounded bg-muted px-1.5 text-xs font-normal">OSM</span> : null}
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">{TYPE_NAME[item.category] ?? "Other"}</span>
-                  </span>
-                  <span className="shrink-0 text-sm tabular-nums">
-                    {formatPeso(toCents(item.unit_cost))} <span className="text-muted-foreground">/ {item.unit}</span>
-                  </span>
-                </button>
-                {entry?.catalogItem?.id === item.id ? entryBar : null}
+            {groups.map((group) => (
+              <li key={group.title} role="presentation">
+                <p className="sticky top-0 z-10 border-b bg-muted/80 px-5 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase backdrop-blur">
+                  {group.title}
+                </p>
+                <ul role="presentation">
+                  {group.rows.map(({ item }) => {
+                    const index = results.findIndex((row) => row.item.id === item.id);
+                    return (
+                      <li key={item.id} role="option" aria-selected={index === active}>
+                        <button type="button" onClick={() => pick(item)} onMouseEnter={() => setActive(index)}
+                          className={cn("flex w-full items-center gap-3 border-b px-5 py-2.5 text-left",
+                            index === active && "bg-brand-soft", entry?.catalogItem?.id === item.id && "font-semibold")}>
+                          <span className="min-w-0 flex-1">
+                            {item.name}
+                            {item.owner_supplied ? <span className="ml-2 rounded bg-muted px-1.5 text-xs font-normal">OSM</span> : null}
+                            <span className="ml-2 text-xs font-normal text-muted-foreground">{TYPE_NAME[item.category] ?? "Other"}</span>
+                          </span>
+                          <span className="shrink-0 text-sm tabular-nums">
+                            {formatPeso(toCents(item.unit_cost))} <span className="text-muted-foreground">/ {item.unit}</span>
+                          </span>
+                        </button>
+                        {entry?.catalogItem?.id === item.id ? entryBar : null}
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             ))}
+            {results.length === 0 && !query.trim() ? (
+              <li className="px-5 py-6 text-center text-sm text-muted-foreground">No {TYPE_NAME[type]?.toLowerCase() ?? ""} items in the catalog yet. Type a name to add one.</li>
+            ) : null}
             {query.trim() ? (
               <li role="option" aria-selected={active === results.length}>
                 <button type="button" onClick={pickNew} onMouseEnter={() => setActive(results.length)}
@@ -219,6 +252,10 @@ export function MaterialPicker({
               </li>
             ) : null}
           </ul>
+          <p className="shrink-0 border-t px-5 py-2 text-xs text-muted-foreground">
+            <strong className="font-medium text-foreground">1</strong> Pick a type or search · <strong className="font-medium text-foreground">2</strong> Click an item ·{" "}
+            <strong className="font-medium text-foreground">3</strong> Type the quantity and press Enter · ↑ ↓ to move
+          </p>
 
         </>
         )}

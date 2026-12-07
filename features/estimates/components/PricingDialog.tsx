@@ -28,7 +28,7 @@ export function PricingDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl sm:p-0">
         <DialogHeader className="shrink-0 border-b px-5 pt-4 pb-3 pr-14">
-          <DialogTitle>Pricing</DialogTitle>
+          <DialogTitle>Edit pricing</DialogTitle>
           <DialogDescription>Indirect costs and discount added on top of the materials, labor and equipment.</DialogDescription>
         </DialogHeader>
 

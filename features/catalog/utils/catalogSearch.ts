@@ -12,10 +12,18 @@ export const DEFAULT_LOCATIONS = ["Common/public areas", "Comfort rooms", "Utili
 const words = (text: string) => text.toLowerCase().split(/[^a-z0-9.]+/).filter((word) => word.length > 1);
 const IGNORED = new Set(["works", "work", "general", "and", "with", "for", "the"]);
 
+/** Scopes that are mostly people or vehicles, not materials (e.g. "SUPERVISION & MONITORING"). */
+const SCOPE_HINTS: Record<string, string[]> = {
+  labor: ["supervision", "monitoring", "mobilization", "demobilization", "labor", "manpower"],
+  equipment: ["mobilization", "demobilization", "hauling", "equipment"],
+};
+
 /** True when the BOQ scope mentions the work type, e.g. "FLOORING WORKS" fits "Flooring works". */
 export function workTypeFitsScope(workType: string, scope: string) {
   const scopeWords = new Set(words(scope));
-  return words(workType).some((word) => !IGNORED.has(word) && scopeWords.has(word));
+  if (words(workType).some((word) => !IGNORED.has(word) && scopeWords.has(word))) return true;
+  const hints = SCOPE_HINTS[workType.toLowerCase()] ?? [];
+  return hints.some((hint) => scopeWords.has(hint));
 }
 
 /** Every typed word must appear in the item's name, work type or unit. */

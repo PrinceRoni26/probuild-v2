@@ -108,7 +108,7 @@ export function EstimateEditor({
           <Plus /> Add material
           <kbd className="ml-1 rounded border border-current/30 px-1 text-[10px] opacity-80">⌘K</kbd>
         </Button>
-        <Button type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Pricing</Button>
+        <Button type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Edit pricing</Button>
         {hasBoq ? (
           <Button type="button" variant="ghost" size="sm"
             onClick={() => setOpenKeys(allOpen ? new Set() : new Set(editor.boq.map((item) => item.key)))}>
@@ -207,6 +207,7 @@ export function EstimateEditor({
       {pickerFor ? (
         <MaterialPicker boq={editor.boq} initialBoqKey={pickerFor} initialLocation={askWhere ? undefined : locationFor(pickerFor)} catalog={catalog} locations={usedLocations(editor.boq)}
           canSaveToCatalog onClose={() => setPickerFor(null)}
+          usedIds={editor.boq.flatMap((item) => item.lines.map((line) => line.catalogItemId)).filter((id): id is string => Boolean(id))}
           onAdd={(boqKey, line) => {
             editor.addPickedLine(boqKey, line);
             setLastKey(boqKey);

@@ -965,6 +965,14 @@ Decision: when the estimate has a discount, the bottom bar shows Total project c
 Less discount, and the Grand total (with the project's VAT wording) as the big number, matching the
 quotation PDF. Without a discount it shows the total project cost as before.
 
+### D-079 — A clearer "Add material" list
+Decided by: owner (2026-12-07).
+Decision: the type chips show how many items each has (All 35 · A. Material 27 · B. Labor 7 ·
+C. Equipment 1). Before searching, the list is in labelled groups: "Used in this estimate",
+"Suggested for <BOQ item>", then one group per work type; while searching it is one list of
+matches. Labor-type scopes (supervision, monitoring, mobilization) suggest Labor and Equipment.
+A footer reads "1 Pick a type or search · 2 Click an item · 3 Type the quantity and press Enter".
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.
