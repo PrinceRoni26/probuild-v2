@@ -46,8 +46,10 @@ export const PickerEntryBar = forwardRef<HTMLInputElement, {
     // Opens right under the row that was clicked (D-070), so the eye stays where it was.
     <form className="grid gap-3 border-b bg-brand-soft/40 px-5 py-3" onSubmit={(event) => { event.preventDefault(); if (ready && !busy) onAdd(form); }}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-muted-foreground uppercase">
-          {isNew ? "New item (not in the catalog)" : form.catalogItem!.owner_supplied ? "Supplied by the owner (OSM)" : "Quantity"}
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">3</span>
+          {isNew ? "Describe the new item and its quantity" : "Enter the quantity, then press Enter"}
+          {!isNew && form.catalogItem!.owner_supplied ? <span className="text-xs font-normal text-muted-foreground">· supplied by the owner (OSM)</span> : null}
         </p>
         <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={onCancel}>Cancel</button>
       </div>

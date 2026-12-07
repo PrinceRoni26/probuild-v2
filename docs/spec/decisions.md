@@ -971,7 +971,9 @@ Decision: the type chips show how many items each has (All 35 · A. Material 27 
 C. Equipment 1). Before searching, the list is in labelled groups: "Used in this estimate",
 "Suggested for <BOQ item>", then one group per work type; while searching it is one list of
 matches. Labor-type scopes (supervision, monitoring, mobilization) suggest Labor and Equipment.
-A footer reads "1 Pick a type or search · 2 Click an item · 3 Type the quantity and press Enter".
+Numbered steps sit on the parts themselves (D-080): "1 Choose a type" above the chips, "2 Search
+or pick an item below" above the search, "3 Enter the quantity, then press Enter" on the box that
+opens under the picked item.
 
 ## Pending proposals (Claude → owner)
 

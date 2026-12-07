@@ -190,6 +190,7 @@ export function MaterialPicker({
         <>
 
           <div className="grid gap-2 px-5 py-3">
+            <Step n={1}>Choose a type</Step>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Type">
               {TYPE_TABS.map((tab) => (
                 <button key={tab.value} type="button" aria-pressed={type === tab.value}
@@ -200,6 +201,7 @@ export function MaterialPicker({
                 </button>
               ))}
             </div>
+            <Step n={2} className="mt-1">Search or pick an item below</Step>
             <div className="flex h-11 items-center gap-2 rounded-lg border bg-background px-3 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
               <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <input ref={searchRef} autoFocus className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
@@ -252,10 +254,6 @@ export function MaterialPicker({
               </li>
             ) : null}
           </ul>
-          <p className="shrink-0 border-t px-5 py-2 text-xs text-muted-foreground">
-            <strong className="font-medium text-foreground">1</strong> Pick a type or search · <strong className="font-medium text-foreground">2</strong> Click an item ·{" "}
-            <strong className="font-medium text-foreground">3</strong> Type the quantity and press Enter · ↑ ↓ to move
-          </p>
 
         </>
         )}
@@ -280,5 +278,15 @@ function Chip({ selected, muted, onClick, children }: { selected?: boolean; mute
         selected && "border-primary bg-brand-soft font-medium", muted && "text-muted-foreground")}>
       {children}
     </button>
+  );
+}
+
+/** Numbered step label (D-080): 1 Choose a type · 2 Search or pick · 3 Quantity. */
+export function Step({ n, className, children }: { n: number; className?: string; children: React.ReactNode }) {
+  return (
+    <p className={cn("flex items-center gap-2 text-sm font-semibold", className)}>
+      <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground tabular-nums">{n}</span>
+      {children}
+    </p>
   );
 }
