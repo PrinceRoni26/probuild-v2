@@ -1,3 +1,4 @@
+import { canEstimate, ENGINEER_ROLES, isEngineerRole } from "@/lib/auth/routeAccess";
 import Link from "next/link";
 import { BackLink } from "@/components/app/BackLink";
 import { requireRole } from "@/lib/auth/session";
@@ -17,13 +18,13 @@ import { PageLinks } from "@/components/app/PageLinks";
 const PAGE_SIZE = 25;
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string; page?: string }> }) {
-  const { profile, userId } = await requireRole("ceo", "engineer", "accounting");
+  const { profile, userId } = await requireRole("ceo", ...ENGINEER_ROLES, "accounting");
   const { archived, view, tab, page: pageParam } = await searchParams;
   const isCeo = profile.role === "ceo";
   const isAccounting = profile.role === "accounting";
 
   // Engineers land on their work list; the plain table stays one click away.
-  if (profile.role === "engineer" && view !== "table") {
+  if (isEngineerRole(profile.role) && view !== "table") {
     const data = await getEngineerHome(userId);
     return (
       <>
@@ -65,11 +66,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           : "Projects where you are the estimate or site engineer."}
         actions={
           <>
-            {profile.role === "engineer" ? <BackLink href="/projects">My projects</BackLink> : null}
+            {isEngineerRole(profile.role) ? <BackLink href="/projects">My projects</BackLink> : null}
             <Link href={showArchived ? base : `${base}${join}archived=1`} className="text-sm text-muted-foreground hover:underline">
               {showArchived ? "Hide archived" : "Show archived"}
             </Link>
-            {isCeo ? <NewProjectButton engineers={people.filter((person) => person.role === "engineer")} /> : null}
+            {isCeo ? <NewProjectButton engineers={people.filter((person) => canEstimate(person.role))} /> : null}
           </>
         }
       />

@@ -31,8 +31,10 @@ Mr. Sizzlers Restaurant) as planning projects with a materials-only draft estima
 | Username | Role | Lands on |
 | --- | --- | --- |
 | `demo_ceo` | CEO | `/dashboard` — approvals waiting |
-| `demo_engineer` | Engineer (estimate + site engineer of Dela Cruz Residence) | `/projects` |
-| `demo_engineer2` | Engineer (estimate engineer of Mabini Warehouse) | `/projects` |
+| `demo_engineer` | Estimator (KC Lim: Dela Cruz Residence, Santos Townhouse) | `/projects` |
+| `demo_engineer2` | Estimator (Julito Ochia: Bautista, Mabini Warehouse, BOM projects) | `/projects` |
+| `demo_site_engineer` | Site engineer (Junriel Rebalde, runs Dela Cruz Residence) | `/projects` |
+| `demo_site_engineer2` | Site engineer (Jonathan Ouano, runs Bautista Commercial Building) | `/projects` |
 | `demo_purchaser` | Purchaser | `/purchasing` |
 | `demo_accounting` | Accounting | `/accounting` — expenses returned / waiting |
 | `demo_admin`, `demo_payroll`, `demo_gmea`, `demo_employee` | Out-of-scope roles | "coming later" page |

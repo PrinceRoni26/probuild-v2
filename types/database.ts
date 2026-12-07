@@ -3537,6 +3537,8 @@ export type Database = {
         | "gmea"
         | "employee"
         | "accounting"
+        | "estimator"
+        | "site_engineer"
       cost_category:
         | "materials"
         | "labor"
@@ -3739,6 +3741,8 @@ export const Constants = {
         "gmea",
         "employee",
         "accounting",
+        "estimator",
+        "site_engineer",
       ],
       cost_category: [
         "materials",

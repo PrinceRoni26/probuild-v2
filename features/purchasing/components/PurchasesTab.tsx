@@ -1,3 +1,4 @@
+import { canRunSite } from "@/lib/auth/routeAccess";
 import { SupplierTermsProvider } from "@/features/purchasing/components/SupplierTerms";
 import { lastTermsBySupplier } from "@/features/purchasing/utils/purchaseStatus";
 import { EmptyState, Notice, Stat } from "@/components/app/PageHeader";
@@ -14,7 +15,7 @@ export function plannedLineOptions(workspace: ProjectWorkspace): PlannedLineOpti
 
 export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
   const { project, viewer, purchases, people } = workspace;
-  const isSite = viewer.role === "engineer" && viewer.isSiteEngineer;
+  const isSite = canRunSite(viewer.role) && viewer.isSiteEngineer;
   const canAct = isSite && ["active", "on_hold"].includes(project.status);
   const plannedLines = plannedLineOptions(workspace);
   const lines = buildMaterialPlan(workspace.approvedEstimate?.boq ?? [], purchases, manilaToday());

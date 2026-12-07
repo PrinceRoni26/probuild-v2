@@ -109,7 +109,7 @@ export function ProjectFormDialog({
               disabled={!canChangeEngineer}
               required
             >
-              <option value="">Choose an engineer…</option>
+              <option value="">Choose an estimator…</option>
               {engineers.map((engineer) => (
                 <option key={engineer.id} value={engineer.id}>{engineer.full_name}</option>
               ))}

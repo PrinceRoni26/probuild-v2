@@ -27,10 +27,10 @@ const STATUS_MOVES: Partial<Record<ProjectStatus, StatusMove[]>> = {
 };
 
 /** CEO-only controls: edit, activate (with site engineer), and status changes. */
-export function ProjectActions({ project, engineers }: { project: ProjectRow; engineers: PersonOption[] }) {
+export function ProjectActions({ project, estimators, siteEngineers }: { project: ProjectRow; estimators: PersonOption[]; siteEngineers: PersonOption[] }) {
   const [editOpen, setEditOpen] = useState(false);
   const [activateOpen, setActivateOpen] = useState(false);
-  const [siteEngineerId, setSiteEngineerId] = useState(project.estimate_engineer_id);
+  const [siteEngineerId, setSiteEngineerId] = useState(project.site_engineer_id ?? "");
   const { pending, run, isRunning } = useRunAction();
   const { confirm, confirmDialog } = useConfirm();
   const [movingTo, setMovingTo] = useState<string | null>(null);
@@ -71,7 +71,7 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
         <Button variant="outline" onClick={() => setEditOpen(true)} disabled={pending}>Edit</Button>
       ) : null}
 
-      <ProjectFormDialog key={project.version} open={editOpen} onOpenChange={setEditOpen} engineers={engineers} project={project} />
+      <ProjectFormDialog key={project.version} open={editOpen} onOpenChange={setEditOpen} engineers={estimators} project={project} />
 
       <Dialog open={activateOpen} onOpenChange={setActivateOpen}>
         <DialogContent className="sm:max-w-md">
@@ -84,8 +84,8 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
           <form onSubmit={activate} className="grid gap-4">
           <FormField label="Site engineer" htmlFor="site-engineer">
             <NativeSelect id="site-engineer" name="siteEngineerId" required value={siteEngineerId ?? ""} onChange={(e) => setSiteEngineerId(e.target.value)}>
-              <option value="">Choose an engineer…</option>
-              {engineers.map((engineer) => (
+              <option value="">Choose a site engineer…</option>
+              {siteEngineers.map((engineer) => (
                 <option key={engineer.id} value={engineer.id}>{engineer.full_name}</option>
               ))}
             </NativeSelect>

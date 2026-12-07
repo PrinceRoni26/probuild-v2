@@ -1,5 +1,6 @@
 "use server";
 
+import { ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,7 @@ const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const CATEGORIES = ["plans", "reports", "permits", "contracts", "photos", "forms", "other"] as const;
 
 export async function uploadDocumentAction(formData: FormData) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
     const value = z
       .object({ projectId: id, category: z.enum(CATEGORIES, { message: "Choose a category." }) })
       .parse({ projectId: formData.get("projectId"), category: formData.get("category") });
@@ -56,7 +57,7 @@ export async function uploadDocumentAction(formData: FormData) {
 const removeSchema = z.object({ id, reason: optionalText("Reason", 500) });
 
 export async function removeDocumentAction(input: z.input<typeof removeSchema>) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
     const value = removeSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("remove_project_document", {
@@ -70,7 +71,7 @@ export async function removeDocumentAction(input: z.input<typeof removeSchema>) 
 
 /** Signed download link. The RLS-filtered read decides access. */
 export async function getDocumentUrlAction(documentId: string) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
     const supabase = await createClient();
     const { data } = await supabase
       .from("project_documents")

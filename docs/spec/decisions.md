@@ -699,6 +699,28 @@ Decision:
   longer be scrolled out from under its footer. The expense "kind" buttons size to the dialog's
   width. Stat cards never break an amount across lines.
 
+
+### D-054 — Engineer split into Estimator and Site engineer
+Decided by: owner (2026-12-07).
+Decision:
+- **Two roles instead of one.** `estimator` builds and submits estimates (BOQ, workbook) and
+  maintains the cost catalog with the CEO. `site_engineer` requests items and records
+  deliveries (and closes requests/orders short). Each has its own login.
+- **Both** may post progress updates and upload project documents on projects they are
+  assigned to. Progress is allowed for the project's site engineer or its estimate engineer.
+- **Cost catalog** is for the CEO and estimators only (page, sidebar and RLS).
+- **Assignment drives access, role limits who can be assigned.** `create_project` /
+  `update_project` accept only an estimator as estimate engineer; `activate_project` accepts
+  only a site engineer. The "Activate project" and approve-and-activate dialogs list site
+  engineers; the project form lists estimators.
+- **`engineer` stays in the enum as a legacy role** that may do both jobs. In the SQL role
+  helpers (`has_role`, `require_role`, `is_active_role`) asking for `engineer` means "any
+  engineer" (estimator, site engineer or legacy engineer), via `role_satisfies`; in TypeScript
+  the same groups are `ENGINEER_ROLES`, `ESTIMATOR_ROLES`, `SITE_ENGINEER_ROLES`.
+- **Accounts.** Estimators: `demo_engineer` (KC Lim) and `demo_engineer2` (Julito Ochia), set by
+  migration `20261207000003`. Site engineers: `demo_site_engineer` (Junriel Rebalde) and
+  `demo_site_engineer2` (Jonathan Ouano), created by the demo seed.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

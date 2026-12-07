@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth/session";
-import { ROLE_LABELS } from "@/lib/auth/routeAccess";
+import { canRunSite, ROLE_LABELS } from "@/lib/auth/routeAccess";
 import { PageHeader } from "@/components/app/PageHeader";
 import { SignOutButton } from "@/components/app/SignOutButton";
 import { AlertSettings } from "@/features/notifications/components/AlertSettings";
@@ -11,7 +11,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 
 export default async function SettingsPage() {
   const { profile } = await requireRole();
-  const sharesForemanLink = profile.role === "ceo" || profile.role === "engineer";
+  const sharesForemanLink = profile.role === "ceo" || canRunSite(profile.role);
 
   return (
     <>

@@ -1,5 +1,6 @@
 "use server";
 
+import { SITE_ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { randomInt, randomUUID } from "crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +40,7 @@ const createSchema = requestFields.extend({ projectId: id, estimateItemId: z.uui
 export type PurchaseRequestInput = z.input<typeof createSchema>;
 
 export async function createPurchaseRequestAction(input: PurchaseRequestInput) {
-  return runAction(["engineer"], async () => {
+  return runAction([...SITE_ENGINEER_ROLES], async () => {
     const value = createSchema.parse(input);
     if (!value.estimateItemId && (!value.itemName || !value.unit)) {
       throw new UserError("Enter the item name and unit for an unplanned purchase.");
@@ -63,7 +64,7 @@ export async function createPurchaseRequestAction(input: PurchaseRequestInput) {
 const resubmitSchema = requestFields.extend({ id, version });
 
 export async function resubmitPurchaseRequestAction(input: z.input<typeof resubmitSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...SITE_ENGINEER_ROLES], async () => {
     const value = resubmitSchema.parse(input);
     await call("resubmit_purchase_request", {
       p_id: value.id,
@@ -109,7 +110,7 @@ const targetSchema = z.object({ id, version });
 const reasonSchema = z.object({ id, version, reason: requiredText("Reason", 1000) });
 
 export async function cancelPurchaseRequestAction(input: z.input<typeof reasonSchema>) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...SITE_ENGINEER_ROLES], async () => {
     const value = reasonSchema.parse(input);
     await call("cancel_purchase_request", { p_id: value.id, p_version: value.version, p_reason: value.reason });
     return null;
@@ -118,7 +119,7 @@ export async function cancelPurchaseRequestAction(input: z.input<typeof reasonSc
 
 /** Site engineer: pull a request back for editing before the CEO reviews it. */
 export async function withdrawPurchaseRequestAction(input: z.input<typeof targetSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...SITE_ENGINEER_ROLES], async () => {
     const value = targetSchema.parse(input);
     await call("withdraw_purchase_request", { p_id: value.id, p_version: value.version });
     return null;
@@ -127,7 +128,7 @@ export async function withdrawPurchaseRequestAction(input: z.input<typeof target
 
 /** Site engineer: the remaining balance is not needed. */
 export async function closePurchaseRequestAction(input: z.input<typeof reasonSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...SITE_ENGINEER_ROLES], async () => {
     const value = reasonSchema.parse(input);
     await call("close_purchase_request", { p_id: value.id, p_version: value.version, p_reason: value.reason });
     return null;
@@ -358,7 +359,7 @@ const deliverySchema = z.object({
 });
 
 export async function recordDeliveryAction(input: z.input<typeof deliverySchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...SITE_ENGINEER_ROLES], async () => {
     const value = deliverySchema.parse(input);
     await call("record_delivery", {
       p_order_id: value.orderId,
@@ -373,7 +374,7 @@ export async function recordDeliveryAction(input: z.input<typeof deliverySchema>
 }
 
 export async function closeOrderShortAction(input: z.input<typeof reasonSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...SITE_ENGINEER_ROLES], async () => {
     const value = reasonSchema.parse(input);
     await call("close_order_short", { p_id: value.id, p_version: value.version, p_reason: value.reason });
     return null;

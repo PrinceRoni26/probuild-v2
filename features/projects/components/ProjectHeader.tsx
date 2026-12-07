@@ -1,3 +1,4 @@
+import { canEstimate, canRunSite, isEngineerRole } from "@/lib/auth/routeAccess";
 import { BackLink } from "@/components/app/BackLink";
 import { TabLink } from "@/components/app/PendingTabs";
 import { StatusBadge } from "@/components/app/StatusBadge";
@@ -11,15 +12,16 @@ import type { ProjectWorkspace } from "@/features/projects/server/getProjectWork
 
 export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace; tab: WorkspaceTab }) {
   const { project, viewer, people } = workspace;
-  const engineers = people.filter((person) => person.role === "engineer");
-  const canRequest = viewer.role === "engineer" && viewer.isSiteEngineer && project.status === "active";
+  const estimators = people.filter((person) => canEstimate(person.role));
+  const siteEngineers = people.filter((person) => canRunSite(person.role));
+  const canRequest = canRunSite(viewer.role) && viewer.isSiteEngineer && project.status === "active";
   const myRole = viewer.isSiteEngineer ? "site engineer" : viewer.isEstimateEngineer ? "estimate engineer" : null;
 
   return (
     <div className="grid gap-4 rounded-xl border bg-card px-5 pt-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <BackLink href="/projects">{viewer.role === "engineer" ? "My projects" : "All projects"}</BackLink>
+          <BackLink href="/projects">{isEngineerRole(viewer.role) ? "My projects" : "All projects"}</BackLink>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold text-brand-deep">{project.name}</h1>
             <StatusBadge {...PROJECT_STATUS[project.status]} />
@@ -37,7 +39,7 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
             purchasers={people.filter((person) => person.role === "purchaser")} />
         ) : null}
         {viewer.role === "ceo" && project.status !== "archived" ? (
-          <ProjectActions project={project} engineers={engineers} />
+          <ProjectActions project={project} estimators={estimators} siteEngineers={siteEngineers} />
         ) : null}
       </div>
       <nav aria-label="Project sections" className="-mx-1 flex gap-1 overflow-x-auto">

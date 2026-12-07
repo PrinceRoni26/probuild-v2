@@ -9,7 +9,9 @@ Source: old `lib/supabase/middleware.ts`, `proxy.ts`, `lib/auth.ts`,
 Route names below are the old ones. They carry over unless a decision renames them.
 
 Postgres enum `app_role`: `admin`, `ceo`, `payroll_manager`, `engineer`,
-`purchaser`, `gmea`, `employee`, `accounting` (V2 only, D-045). A profile has exactly one role and an
+`purchaser`, `gmea`, `employee`, `accounting` (V2 only, D-045), `estimator` and
+`site_engineer` (V2 only, D-054: the engineer job is split; `engineer` is kept as a legacy
+role that may do both). A profile has exactly one role and an
 `is_active` flag. An inactive or missing profile is signed out and returned to
 `/auth/login` with an error.
 

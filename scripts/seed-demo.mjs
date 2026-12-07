@@ -35,8 +35,11 @@ const BOM_PROJECTS = JSON.parse(await readFile(new URL("bom-projects.json", DEMO
 const USERS = [
   { key: "admin", username: "demo_admin", full_name: "Patrick Stewart", role: "admin" },
   { key: "ceo", username: "demo_ceo", full_name: "Ruel Dumaguit", role: "ceo" },
-  { key: "engineer", username: "demo_engineer", full_name: "KC Lim", role: "engineer" },
-  { key: "engineer2", username: "demo_engineer2", full_name: "Julito Ochia", role: "engineer" },
+  // D-054: estimators build estimates; site engineers request items and record deliveries.
+  { key: "engineer", username: "demo_engineer", full_name: "KC Lim", role: "estimator" },
+  { key: "engineer2", username: "demo_engineer2", full_name: "Julito Ochia", role: "estimator" },
+  { key: "siteEngineer", username: "demo_site_engineer", full_name: "Junriel Rebalde", role: "site_engineer" },
+  { key: "siteEngineer2", username: "demo_site_engineer2", full_name: "Jonathan Ouano", role: "site_engineer" },
   { key: "purchaser", username: "demo_purchaser", full_name: "Jessa Bactasa", role: "purchaser" },
   { key: "payroll", username: "demo_payroll", full_name: "Robbie Rivera", role: "payroll_manager" },
   { key: "gmea", username: "demo_gmea", full_name: "GMEA Office", role: "gmea" },
@@ -75,7 +78,8 @@ async function ensureUsers() {
       });
       if (error) throw new Error(`Renaming ${user.username}: ${error.message}`);
     }
-    const { error: profileError } = await admin.from("profiles").update({ full_name: user.full_name }).eq("id", authUser.id).neq("full_name", user.full_name);
+    // Keeps names and roles in step with the list above (e.g. engineers split in D-054).
+    const { error: profileError } = await admin.from("profiles").update({ full_name: user.full_name, role: user.role }).eq("id", authUser.id);
     if (profileError) throw new Error(`Renaming ${user.username}: ${profileError.message}`);
     ids[user.key] = authUser.id;
   }
@@ -354,8 +358,12 @@ async function reviewExpense(ceo, id, decision, reason = "") {
 
 async function seedProjects(ids) {
   const ceo = await signIn("demo_ceo");
-  const engineer = await signIn("demo_engineer");
+  // Site engineers: Junriel Rebalde (Dela Cruz), Jonathan Ouano (Bautista). Estimators: KC Lim, Julito Ochia.
+  // `engineer` / `siteEngineer` are the site engineers of Dela Cruz / Bautista.
+  const engineer = await signIn("demo_site_engineer");
   const engineer2 = await signIn("demo_engineer2");
+  const estimator = await signIn("demo_engineer");
+  const siteEngineer = await signIn("demo_site_engineer2");
   const purchaser = await signIn("demo_purchaser");
   const accounting = await signIn("demo_accounting");
 
@@ -364,7 +372,7 @@ async function seedProjects(ids) {
     console.log("Demo projects already exist. Use --reset to rebuild them.");
     return;
   }
-  const catalog = await seedCatalog(engineer);
+  const catalog = await seedCatalog(estimator);
   const clients = { ceo, engineer, purchaser, accounting };
 
   // A: active project with purchases at every stage. -------------------------------------
@@ -389,9 +397,9 @@ async function seedProjects(ids) {
     ] },
     { item_no: "V", scope: "Permits and fees", quantity: 1, unit: "lot", lines: [line(catalog, "Building permit", 1)] },
   ];
-  const aEstimate = await prepareEstimate(engineer, a, "Dela Cruz Residence", aBoq, { submit: true });
+  const aEstimate = await prepareEstimate(estimator, a, "Dela Cruz Residence", aBoq, { submit: true });
   await rpc(ceo, "review_estimate", { p_id: aEstimate, p_version: await versionOf(ceo, "estimates", aEstimate), p_decision: "approve", p_reason: "" });
-  await rpc(ceo, "activate_project", { p_id: a, p_version: await versionOf(ceo, "projects", a), p_site_engineer_id: ids.engineer });
+  await rpc(ceo, "activate_project", { p_id: a, p_version: await versionOf(ceo, "projects", a), p_site_engineer_id: ids.siteEngineer });
 
   const { data: aItems } = await engineer.from("estimate_items").select("id, description, category, boq_item_id").eq("estimate_id", aEstimate);
   const item = (name) => aItems.find((row) => row.description === name).id;
@@ -489,7 +497,7 @@ async function seedProjects(ids) {
   await reviewExpense(ceo, permitA, "approve");
 
   // D: second active project, set up to show every Accounting screen. ------------------------
-  const engineer2Clients = { ...clients, engineer: engineer2 };
+  const engineer2Clients = { ...clients, engineer: siteEngineer };
   const d = await createProject(ceo, {
     name: "Bautista Commercial Building", location: "J.P. Rizal Ave., Cainta, Rizal", client: "Bautista Holdings Inc.",
     budget: 6200000, startOffset: -60, endOffset: 150, estimateEngineer: ids.engineer2,
@@ -509,8 +517,8 @@ async function seedProjects(ids) {
   ];
   const dEstimate = await prepareEstimate(engineer2, d, "Bautista Commercial Building", dBoq, { submit: true });
   await rpc(ceo, "review_estimate", { p_id: dEstimate, p_version: await versionOf(ceo, "estimates", dEstimate), p_decision: "approve", p_reason: "" });
-  await rpc(ceo, "activate_project", { p_id: d, p_version: await versionOf(ceo, "projects", d), p_site_engineer_id: ids.engineer2 });
-  const { data: dItems } = await engineer2.from("estimate_items").select("id, description, category, boq_item_id").eq("estimate_id", dEstimate);
+  await rpc(ceo, "activate_project", { p_id: d, p_version: await versionOf(ceo, "projects", d), p_site_engineer_id: ids.siteEngineer2 });
+  const { data: dItems } = await siteEngineer.from("estimate_items").select("id, description, category, boq_item_id").eq("estimate_id", dEstimate);
   const dItem = (name) => dItems.find((row) => row.description === name).id;
 
   // Unpaid POs on D: overdue, due in 4 days (all delivered), on delivery, partly paid with goods owed.
@@ -538,11 +546,11 @@ async function seedProjects(ids) {
     deliveries: [{ quantity: 60, daysAgo: 3 }],
   }, "issued");
 
-  await rpc(engineer2, "create_progress_update", {
+  await rpc(siteEngineer, "create_progress_update", {
     p_project_id: d, p_progress_date: manilaDate(-20), p_overall_percent: 30,
     p_summary: "Excavation and footings done. Ground floor columns poured.", p_remarks: null,
   });
-  await rpc(engineer2, "create_progress_update", {
+  await rpc(siteEngineer, "create_progress_update", {
     p_project_id: d, p_progress_date: manilaDate(-5), p_overall_percent: 41,
     p_summary: "Second floor slab formworks and CHB laying ongoing.", p_remarks: null,
   });
@@ -631,7 +639,7 @@ async function seedProjects(ids) {
     name: "Santos Townhouse", location: "Marikina Heights, Marikina City", client: "Santos Family",
     budget: 3200000, startOffset: 40, endOffset: 220, estimateEngineer: ids.engineer,
   });
-  await rpc(engineer, "save_estimate", {
+  await rpc(estimator, "save_estimate", {
     p_project_id: c, p_estimate_id: null, p_version: null, p_notes: "", p_boq: [
       { item_no: "I", scope: "Masonry works", quantity: 180, unit: "sqm", lines: [line(catalog, "CHB 6 inch", 3000), line(catalog, "Portland cement (40 kg)", 350)] },
     ],

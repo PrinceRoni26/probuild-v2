@@ -1,5 +1,6 @@
 "use server";
 
+import { ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { runAction, throwIfRpcError } from "@/lib/actionResult";
@@ -21,7 +22,7 @@ const updateSchema = progressFields.extend({ id, version });
 export type ProgressInput = z.input<typeof progressFields>;
 
 export async function createProgressUpdateAction(input: z.input<typeof createSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ENGINEER_ROLES], async () => {
     const value = createSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("create_progress_update", {
@@ -37,7 +38,7 @@ export async function createProgressUpdateAction(input: z.input<typeof createSch
 }
 
 export async function updateProgressUpdateAction(input: z.input<typeof updateSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ENGINEER_ROLES], async () => {
     const value = updateSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("update_progress_update", {
@@ -56,7 +57,7 @@ export async function updateProgressUpdateAction(input: z.input<typeof updateSch
 const voidSchema = z.object({ id, version, reason: requiredText("Reason", 500) });
 
 export async function voidProgressUpdateAction(input: z.input<typeof voidSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ENGINEER_ROLES], async () => {
     const value = voidSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("void_progress_update", {

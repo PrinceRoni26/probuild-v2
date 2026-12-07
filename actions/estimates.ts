@@ -1,5 +1,6 @@
 "use server";
 
+import { ENGINEER_ROLES, ESTIMATOR_ROLES } from "@/lib/auth/routeAccess";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +55,7 @@ const saveSchema = z.object({
 export type SaveEstimateInput = z.input<typeof saveSchema>;
 
 export async function saveEstimateAction(input: SaveEstimateInput) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ESTIMATOR_ROLES], async () => {
     const value = saveSchema.parse(input);
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("save_estimate", {
@@ -89,7 +90,7 @@ export async function saveEstimateAction(input: SaveEstimateInput) {
 const targetSchema = z.object({ id, version });
 
 export async function submitEstimateAction(input: z.input<typeof targetSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ESTIMATOR_ROLES], async () => {
     const value = targetSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("submit_estimate", { p_id: value.id, p_version: value.version });
@@ -100,7 +101,7 @@ export async function submitEstimateAction(input: z.input<typeof targetSchema>) 
 
 /** Estimate engineer: pull a submitted estimate back to draft before the CEO reviews it. */
 export async function withdrawEstimateAction(input: z.input<typeof targetSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ESTIMATOR_ROLES], async () => {
     const value = targetSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("withdraw_estimate", { p_id: value.id, p_version: value.version });
@@ -110,7 +111,7 @@ export async function withdrawEstimateAction(input: z.input<typeof targetSchema>
 }
 
 export async function discardEstimateAction(input: z.input<typeof targetSchema>) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ESTIMATOR_ROLES], async () => {
     const value = targetSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("discard_estimate", { p_id: value.id, p_version: value.version });
@@ -139,7 +140,7 @@ export async function reviewEstimateAction(input: z.input<typeof reviewSchema>) 
 
 /** Uploads the Excel estimate (kind "workbook") or a subcontractor quote. Reads the workbook total. */
 export async function uploadEstimateFileAction(formData: FormData) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ESTIMATOR_ROLES], async () => {
     const value = z
       .object({ estimateId: id, kind: z.enum(["workbook", "subcontract_quote"]) })
       .parse({ estimateId: formData.get("estimateId"), kind: formData.get("kind") });
@@ -185,7 +186,7 @@ export async function uploadEstimateFileAction(formData: FormData) {
 }
 
 export async function removeEstimateFileAction(fileId: string) {
-  return runAction(["engineer"], async () => {
+  return runAction([...ESTIMATOR_ROLES], async () => {
     const supabase = await createClient();
     const { error } = await supabase.rpc("remove_estimate_file", { p_id: id.parse(fileId) });
     throwIfRpcError(error);
@@ -205,7 +206,7 @@ async function readableFile(fileId: string) {
 }
 
 export async function getEstimateFileUrlAction(fileId: string) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
     const file = await readableFile(fileId);
     return createDownloadUrl("estimate-files", file.storage_path, file.file_name);
   });
@@ -213,7 +214,7 @@ export async function getEstimateFileUrlAction(fileId: string) {
 
 /** Sheet preview for viewing the workbook in the browser. */
 export async function previewEstimateWorkbookAction(fileId: string) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
     const file = await readableFile(fileId);
     if (file.mime_type !== XLSX_TYPE) throw new UserError("Only Excel files can be previewed.");
     const url = await createDownloadUrl("estimate-files", file.storage_path, file.file_name);

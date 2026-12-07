@@ -1,3 +1,4 @@
+import { canEstimate, canRunSite } from "@/lib/auth/routeAccess";
 import { EmptyState, Notice } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
@@ -40,7 +41,7 @@ function ReadOnlyEstimate({ estimate, workspace, title }: { estimate: EstimateWi
 export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspace; catalog: CatalogItemRow[] }) {
   const { project, openEstimate, approvedEstimate, viewer } = workspace;
   const ceilingCents = toCents(project.budget_ceiling);
-  const canEdit = viewer.role === "engineer" && viewer.isEstimateEngineer && project.status === "planning";
+  const canEdit = canEstimate(viewer.role) && viewer.isEstimateEngineer && project.status === "planning";
   const editing = canEdit && (!openEstimate || openEstimate.status !== "submitted");
   const sections = [];
 
@@ -82,8 +83,8 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {viewer.role === "ceo" && openEstimate.status === "submitted" && project.status === "planning" ? (
           <EstimateReviewActions estimateId={openEstimate.id} version={openEstimate.version} totalCents={toCents(openEstimate.total)}
             ceilingCents={ceilingCents} replacesBaseline={Boolean(approvedEstimate)}
-            engineers={workspace.people.filter((person) => person.role === "engineer")}
-            defaultSiteEngineerId={project.site_engineer_id ?? project.estimate_engineer_id} />
+            engineers={workspace.people.filter((person) => canRunSite(person.role))}
+            defaultSiteEngineerId={project.site_engineer_id} />
         ) : null}
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />

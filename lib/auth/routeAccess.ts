@@ -3,13 +3,33 @@ import type { Database } from "@/types/database";
 export type AppRole = Database["public"]["Enums"]["app_role"];
 
 export const ALL_ROLES: readonly AppRole[] = [
-  "admin", "ceo", "payroll_manager", "engineer", "purchaser", "gmea", "employee", "accounting",
+  "admin", "ceo", "payroll_manager", "estimator", "site_engineer", "engineer", "purchaser", "gmea", "employee", "accounting",
 ];
+
+/**
+ * D-054: the engineer job is split. Estimators build estimates; site engineers request
+ * items and record deliveries. `engineer` is a legacy role that may do both.
+ */
+export const ESTIMATOR_ROLES = ["estimator", "engineer"] as const satisfies readonly AppRole[];
+export const SITE_ENGINEER_ROLES = ["site_engineer", "engineer"] as const satisfies readonly AppRole[];
+export const ENGINEER_ROLES = ["estimator", "site_engineer", "engineer"] as const satisfies readonly AppRole[];
+
+export function isEngineerRole(role: AppRole) {
+  return (ENGINEER_ROLES as readonly AppRole[]).includes(role);
+}
+export function canEstimate(role: AppRole) {
+  return (ESTIMATOR_ROLES as readonly AppRole[]).includes(role);
+}
+export function canRunSite(role: AppRole) {
+  return (SITE_ENGINEER_ROLES as readonly AppRole[]).includes(role);
+}
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: "Administrator",
   ceo: "CEO",
   payroll_manager: "Payroll manager",
+  estimator: "Estimator",
+  site_engineer: "Site engineer",
   engineer: "Engineer",
   purchaser: "Purchaser",
   gmea: "GMEA",
@@ -22,6 +42,8 @@ export const ROLE_HOME: Record<AppRole, string> = {
   admin: "/admin",
   ceo: "/dashboard",
   payroll_manager: "/payroll",
+  estimator: "/projects",
+  site_engineer: "/projects",
   engineer: "/projects",
   purchaser: "/purchasing",
   gmea: "/gmea-dashboard",
@@ -64,10 +86,10 @@ export const ROUTES: readonly RouteRule[] = [
   { prefix: "/accounting", roles: ["accounting"], nav: { label: "Things to do", icon: "accounting", group: "main" } },
   { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid", group: "main" } },
   { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project expenses", icon: "expenses", group: "main" } },
-  { prefix: "/projects", roles: ["ceo", "engineer", "accounting"], nav: { label: "Projects", icon: "projects", group: "main", hideFor: ["accounting"] } },
+  { prefix: "/projects", roles: ["ceo", ...ENGINEER_ROLES, "accounting"], nav: { label: "Projects", icon: "projects", group: "main", hideFor: ["accounting"] } },
   { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing", group: "main" } },
   { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Company overhead", icon: "overhead", group: "costs" } },
-  { prefix: "/catalog", roles: ["ceo", "engineer"], nav: { label: "Cost catalog", icon: "catalog", group: "costs" } },
+  { prefix: "/catalog", roles: ["ceo", ...ESTIMATOR_ROLES], nav: { label: "Cost catalog", icon: "catalog", group: "costs" } },
   { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users", group: "main" } },
   { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll", group: "main" } },
   // GMEA workspace (D-043, D-049): GMEA and the CEO both read it inside V2's frame,

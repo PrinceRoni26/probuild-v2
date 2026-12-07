@@ -1,5 +1,6 @@
 "use server";
 
+import { ESTIMATOR_ROLES } from "@/lib/auth/routeAccess";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { runAction, throwIfRpcError } from "@/lib/actionResult";
@@ -21,7 +22,7 @@ const catalogSchema = z.object({
 export type CatalogItemInput = z.input<typeof catalogSchema>;
 
 export async function saveCatalogItemAction(input: CatalogItemInput) {
-  return runAction(["ceo", "engineer"], async () => {
+  return runAction(["ceo", ...ESTIMATOR_ROLES], async () => {
     const value = catalogSchema.parse(input);
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("save_catalog_item", {

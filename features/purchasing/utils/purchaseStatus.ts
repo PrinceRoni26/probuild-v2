@@ -1,3 +1,4 @@
+import { canRunSite } from "@/lib/auth/routeAccess";
 import type { BadgeTone } from "@/components/app/StatusBadge";
 import type { AppRole } from "@/lib/auth/routeAccess";
 import { formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
@@ -175,7 +176,7 @@ export function requestActionsFor(request: RequestWithOrders, viewer: PurchaseVi
   if (viewer.role === "purchaser" && request.purchaser_id === viewer.userId && running && request.status === "approved") {
     actions.push("order");
   }
-  if (viewer.role === "engineer" && viewer.isSiteEngineer) {
+  if (canRunSite(viewer.role) && viewer.isSiteEngineer) {
     if (active && request.status === "returned") actions.push("resubmit");
     if (request.status === "submitted") actions.push("withdraw");
     if (["submitted", "returned"].includes(request.status)) actions.push("cancel");
@@ -205,7 +206,7 @@ export function orderActionsFor(order: OrderWithDeliveries, viewer: PurchaseView
   }
   // Accounting records supplier payments on any order (receipts only; the PO is the purchaser's).
   if (viewer.role === "accounting" && canUpload && orderMoney(order).unpaidCents > 0) actions.push("upload");
-  if (viewer.role === "engineer" && viewer.isSiteEngineer && running && order.status === "issued" && !isDeliveryDone(order)) {
+  if (canRunSite(viewer.role) && viewer.isSiteEngineer && running && order.status === "issued" && !isDeliveryDone(order)) {
     actions.push("recordDelivery", "closeShort");
   }
   return actions;

@@ -1,3 +1,4 @@
+import { ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { notFound } from "next/navigation";
 import { PendingTabsProvider, TabPanel } from "@/components/app/PendingTabs";
 import { TabContentSkeleton } from "@/components/app/PageSkeletons";
@@ -23,7 +24,7 @@ export default async function ProjectPage({
   params: Promise<{ projectId: string }>;
   searchParams: Promise<{ tab?: string }>;
 }) {
-  const session = await requireRole("ceo", "engineer", "accounting");
+  const session = await requireRole("ceo", ...ENGINEER_ROLES, "accounting");
   const [{ projectId }, { tab: requestedTab }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) notFound();
 
@@ -47,7 +48,7 @@ export default async function ProjectPage({
         <ProgressList
           projectId={project.id}
           updates={workspace.progress}
-          canEdit={viewer.isSiteEngineer && ["active", "on_hold"].includes(project.status)}
+          canEdit={(viewer.isSiteEngineer || viewer.isEstimateEngineer) && ["active", "on_hold"].includes(project.status)}
           names={names}
           series={progressSeries(workspace.progress, workspace.purchases, baselineCents)}
           spentPct={currentSpentPct(workspace.purchases, baselineCents)}

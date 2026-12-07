@@ -1,5 +1,6 @@
 "use server";
 
+import { ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -159,7 +160,7 @@ export async function cancelSiteRequestAction(input: z.input<typeof cancelSchema
 
 /** Signed links to a request's site photos, after an RLS read confirms access. */
 export async function getRequestPhotoUrlsAction(input: { requestId: string }) {
-  return runAction(["ceo", "engineer", "purchaser"], async () => {
+  return runAction(["ceo", ...ENGINEER_ROLES, "purchaser"], async () => {
     const requestId = id.parse(input.requestId);
     const supabase = await createClient();
     const { data } = await supabase.from("purchase_request_photos").select("storage_path, file_name").eq("request_id", requestId);

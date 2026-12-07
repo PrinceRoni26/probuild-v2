@@ -1,3 +1,4 @@
+import { isEngineerRole } from "@/lib/auth/routeAccess";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,7 @@ export async function getNavBadges(session: Session): Promise<Record<string, num
     return { "/dashboard": estimates + requests + prices + expenses, "/gmea-rentals": gmeaRentalExpenses };
   }
 
-  if (session.profile.role === "engineer") {
+  if (isEngineerRole(session.profile.role)) {
     const { data: siteProjects } = await supabase.from("projects").select("id").eq("site_engineer_id", session.userId);
     const siteIds = (siteProjects ?? []).map((project) => project.id);
     const [returnedEstimates, returnedRequests, awaitingDelivery] = await Promise.all([
