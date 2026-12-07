@@ -147,15 +147,34 @@ export function EstimateEditor({
       </FormField>
 
       <div className="sticky bottom-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur">
-        <div>
-          <p className="text-xs text-muted-foreground">
-            Total project cost (with {editor.quote.indirect1Pct || 0}% {editor.quote.indirect1Label} + {editor.quote.indirect2Pct || 0}% {editor.quote.indirect2Label}
-            {editor.quote.indirect3Applied ? ` + ${editor.quote.indirect3Pct || 0}% ${editor.quote.indirect3Label}` : ""})
-          </p>
-          <p className="text-lg font-semibold tabular-nums">{formatPeso(quoteTotals ? quoteTotals.projectCents : editor.totalCents)}</p>
-          <p className={`text-xs tabular-nums ${overCeiling ? "text-danger" : "text-muted-foreground"}`}>
-            Direct cost {formatPeso(editor.totalCents)}{overCeiling ? ` · above the budget ceiling of ${formatPeso(ceilingCents)}` : ""}
-          </p>
+        {/* Total with CP + OCM (+ VAT), less the discount, like the quotation's grand total (D-078). */}
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
+          <div>
+            <p className="text-xs text-muted-foreground">
+              Total project cost (with {editor.quote.indirect1Pct || 0}% {editor.quote.indirect1Label} + {editor.quote.indirect2Pct || 0}% {editor.quote.indirect2Label}
+              {editor.quote.indirect3Applied ? ` + ${editor.quote.indirect3Pct || 0}% ${editor.quote.indirect3Label}` : ""})
+            </p>
+            <p className={`tabular-nums ${quoteNumbers?.discountCents ? "text-sm font-medium" : "text-lg font-semibold"}`}>
+              {formatPeso(quoteTotals ? quoteTotals.projectCents : editor.totalCents)}
+            </p>
+            <p className={`text-xs tabular-nums ${overCeiling ? "text-danger" : "text-muted-foreground"}`}>
+              Direct cost {formatPeso(editor.totalCents)}{overCeiling ? ` · above the budget ceiling of ${formatPeso(ceilingCents)}` : ""}
+            </p>
+          </div>
+          {quoteTotals && quoteNumbers?.discountCents ? (
+            <>
+              <div>
+                <p className="text-xs text-muted-foreground">Less discount</p>
+                <p className="text-sm font-medium text-danger tabular-nums">−{formatPeso(quoteNumbers.discountCents)}</p>
+                <p className="text-xs">&nbsp;</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Grand total ({vat.mode === "exclusive" ? "VAT exclusive" : vat.mode === "inclusive" ? "VAT inclusive" : "no VAT"})</p>
+                <p className="text-lg font-semibold tabular-nums">{formatPeso(quoteTotals.grandCents)}</p>
+                <p className="text-xs">&nbsp;</p>
+              </div>
+            </>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {hasBoq ? (

@@ -959,6 +959,12 @@ Decision: the Generate PDF dialog has "Download PDF" (saves the file, named "Quo
 and "Open PDF" (opens it in a new tab). Submitted and approved estimates have "BOQ PDF" and
 "Download" links. The route sends the file as an attachment when called with `download=1`.
 
+### D-078 — Discount and grand total in the estimate's bottom bar
+Decided by: owner (2026-12-07).
+Decision: when the estimate has a discount, the bottom bar shows Total project cost (with CP + OCM),
+Less discount, and the Grand total (with the project's VAT wording) as the big number, matching the
+quotation PDF. Without a discount it shows the total project cost as before.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.
