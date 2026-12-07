@@ -70,15 +70,19 @@ export const PickerEntryBar = forwardRef<HTMLInputElement, {
               </label>
             </>
           ) : null}
-          <label className="grid gap-1 text-xs font-medium">Quantity{isNew ? "" : ` (${form.unit})`}
-            <Input ref={firstFieldRef} autoFocus={!isNew} data-kind="quantity" inputMode="decimal" className="text-base" value={form.quantity}
-              onChange={(e) => set("quantity", e.target.value)} />
+          {/* One-line labels (D-080): the unit sits after the box, not in the label. */}
+          <label className="grid gap-1 text-xs font-medium whitespace-nowrap">Quantity
+            <span className="flex items-center gap-1.5">
+              <Input ref={firstFieldRef} autoFocus={!isNew} data-kind="quantity" inputMode="decimal" className="min-w-0 text-base" value={form.quantity}
+                onChange={(e) => set("quantity", e.target.value)} />
+              {!isNew && form.unit ? <span className="shrink-0 text-xs font-normal text-muted-foreground">{form.unit}</span> : null}
+            </span>
           </label>
-          <label className="grid gap-1 text-xs font-medium">Unit cost (₱)
+          <label className="grid gap-1 text-xs font-medium whitespace-nowrap">Unit cost (₱)
             <Input data-kind="peso" data-allow-zero inputMode="decimal" className="text-base" value={form.unitCost}
               onChange={(e) => set("unitCost", e.target.value)} />
           </label>
-          <div className="grid content-end gap-1 pb-2 text-xs font-medium">Amount
+          <div className="grid content-end gap-1 pb-2 text-xs font-medium whitespace-nowrap">Amount
             <span className="text-base font-semibold tabular-nums">{amount === null ? "—" : formatPeso(amount)}</span>
           </div>
         </div>
