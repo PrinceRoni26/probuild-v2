@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { BackLink } from "@/components/app/BackLink";
+import { TabLink } from "@/components/app/PendingTabs";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import { PROJECT_STATUS, TAB_LABELS, tabsForStatus, type WorkspaceTab } from "@/features/projects/utils/projectStatus";
 import { ProjectActions } from "@/features/projects/components/ProjectActions";
 import { NewPurchaseRequestButton } from "@/features/purchasing/components/NewPurchaseRequestButton";
@@ -19,9 +19,7 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
     <div className="grid gap-4 rounded-xl border bg-card px-5 pt-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/projects" className="text-sm text-muted-foreground hover:text-primary">
-            ← {viewer.role === "engineer" ? "My projects" : "All projects"}
-          </Link>
+          <BackLink href="/projects">{viewer.role === "engineer" ? "My projects" : "All projects"}</BackLink>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold text-brand-deep">{project.name}</h1>
             <StatusBadge {...PROJECT_STATUS[project.status]} />
@@ -44,18 +42,17 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
       </div>
       <nav aria-label="Project sections" className="-mx-1 flex gap-1 overflow-x-auto">
         {tabsForStatus(project.status, viewer.role).map((item) => (
-          <Link
+          <TabLink
             key={item}
-            aria-current={item === tab ? "page" : undefined}
+            active={item === tab}
             href={`/projects/${project.id}?tab=${item}`}
-            className={cn(
-              "border-b-2 px-3 py-3 text-sm whitespace-nowrap focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              // Only the current tab is underlined (no hover underline: on phones it sticks after a tap).
-              item === tab ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
+            className="border-b-2 px-3 py-3 text-sm whitespace-nowrap focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            // Only the current tab is underlined (no hover underline: on phones it sticks after a tap).
+            activeClassName="border-primary font-semibold text-primary"
+            inactiveClassName="border-transparent text-muted-foreground hover:text-foreground"
           >
             {TAB_LABELS[item]}
-          </Link>
+          </TabLink>
         ))}
       </nav>
     </div>

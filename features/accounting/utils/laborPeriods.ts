@@ -43,9 +43,19 @@ export function previousLabor(projectExpenses: ExpenseWithAllocations[], current
   ) ?? null;
 }
 
-/** Suggested period for a new labor entry: the week after the last one. */
-export function suggestedPeriod(projectExpenses: ExpenseWithAllocations[]) {
+/**
+ * Suggested period for a new labor entry: the week after the last one. A project's first
+ * entry starts with last week, Monday to Sunday (D-052), so Accounting rarely picks dates.
+ */
+export function suggestedPeriod(projectExpenses: ExpenseWithAllocations[], today: string) {
   const last = laborEntries(projectExpenses)[0];
-  if (!last?.period_end) return null;
-  return { from: addDays(last.period_end, 1), to: addDays(last.period_end, 7) };
+  if (last?.period_end) return { from: addDays(last.period_end, 1), to: addDays(last.period_end, 7) };
+  return lastWeek(today);
+}
+
+/** Monday to Sunday of the week before the one `today` is in. */
+export function lastWeek(today: string) {
+  const weekday = new Date(`${today.slice(0, 10)}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  const thisMonday = addDays(today, -((weekday + 6) % 7));
+  return { from: addDays(thisMonday, -7), to: addDays(thisMonday, -1) };
 }

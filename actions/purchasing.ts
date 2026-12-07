@@ -289,7 +289,9 @@ export async function uploadOrderPoAction(formData: FormData) {
         p_replace_reason: value.replaceReason ?? "",
       }),
     );
-    return null;
+    // The order's new version, so a payment can be recorded right after in the same form (D-052).
+    const { data: order } = await supabase.from("purchase_orders").select("version").eq("id", value.id).single();
+    return { orderVersion: order?.version ?? null };
   });
 }
 

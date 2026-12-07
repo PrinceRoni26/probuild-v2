@@ -206,7 +206,7 @@ export default function GmeaPaymentTermsEditor({
           Paid amounts come from payment history. Use Record payment to add a collection.
         </p>
       )}
-      <div className={`rounded-xl p-4 text-sm ${difference === 0 ? "bg-teal-50 text-teal-900" : "bg-amber-50 text-amber-900"}`}>
+      <div className={`rounded-xl p-4 text-sm ${difference === 0 ? "bg-success-soft text-success" : "border border-info/20 bg-info-soft text-info"}`}>
         Scheduled: <strong>{formatMoney(scheduled)}</strong> · Contract: <strong>{formatMoney(contractAmount)}</strong>
         {difference !== 0 && <> · Difference: <strong>{formatMoney(difference)}</strong></>}
       </div>

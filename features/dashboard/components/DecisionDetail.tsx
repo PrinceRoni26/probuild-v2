@@ -39,7 +39,7 @@ export function DecisionDetail({ item, framed = true }: { item: DecisionItem; fr
       <header className={cn("grid gap-2 p-4", !framed && "pr-14")}>
         <p className="text-xs text-muted-foreground">{item.kindLabel} · {item.projectName}</p>
         <h2 className="text-xl font-semibold text-brand-deep">{item.title}</h2>
-        <p className={cn("rounded-md px-3 py-2 text-sm", item.flag.tone === "danger" || item.flag.tone === "warning" ? "bg-warning-soft text-warning" : "bg-info-soft text-info")}>
+        <p className={cn("rounded-md px-3 py-2 text-sm", item.flag.tone === "danger" ? "bg-danger-soft text-danger" : "bg-info-soft text-info")}>
           <strong>Why this needs you:</strong> {item.why}
         </p>
         {item.site ? (

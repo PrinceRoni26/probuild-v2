@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "20mb" },
+    // Keep pages the user already opened in the browser for 3 minutes, so going back to a tab
+    // or page shows it at once instead of a skeleton (D-051). Every save (server action +
+    // revalidatePath), a new notification (router.refresh) and signing in or out clear it,
+    // so the user never sees their own change missing.
+    staleTimes: { dynamic: 180, static: 300 },
   },
 };
 

@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { PendingTabsProvider, TabPanel } from "@/components/app/PendingTabs";
+import { TabContentSkeleton } from "@/components/app/PageSkeletons";
 import { requireRole } from "@/lib/auth/session";
 import { getProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 import { resolveTab } from "@/features/projects/utils/projectStatus";
@@ -35,8 +37,9 @@ export default async function ProjectPage({
   const baselineCents = workspace.approvedEstimate ? toCents(workspace.approvedEstimate.total) : 0;
 
   return (
-    <>
+    <PendingTabsProvider>
       <ProjectHeader workspace={workspace} tab={tab} />
+      <TabPanel currentHref={`/projects/${project.id}?tab=${tab}`} fallback={<TabContentSkeleton />}>
       {tab === "overview" ? <ProjectOverview workspace={workspace} /> : null}
       {tab === "estimate" ? <EstimateTab workspace={workspace} catalog={catalog} /> : null}
       {tab === "purchases" ? <PurchasesTab workspace={workspace} /> : null}
@@ -62,6 +65,7 @@ export default async function ProjectPage({
       ) : null}
       {tab === "costs" ? <CostsTab workspace={workspace} /> : null}
       {tab === "expenses" ? <ExpensesTab workspace={workspace} /> : null}
-    </>
+      </TabPanel>
+    </PendingTabsProvider>
   );
 }

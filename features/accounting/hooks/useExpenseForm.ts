@@ -39,7 +39,7 @@ export function useExpenseForm(scope: ExpenseFormScope, expense?: ExpenseWithAll
   const startCategory = expense?.category ?? initialCategory ?? categories[0];
   const startBoq = projects.find((p) => p.id === firstProject)?.boq ?? [];
   const existingLabor = expense?.category === "labor" ? expense.allocations.filter((a) => a.estimate_item_id) : [];
-  const suggested = expense ? null : suggestedPeriod(allExpenses.filter((e) => e.project_id === firstProject));
+  const suggested = expense ? null : suggestedPeriod(allExpenses.filter((e) => e.project_id === firstProject), manilaToday());
 
   const [category, setCategory] = useState<ExpenseCategory>(startCategory);
   const [projectId, setProjectId] = useState(firstProject);
@@ -78,7 +78,7 @@ export function useExpenseForm(scope: ExpenseFormScope, expense?: ExpenseWithAll
     setLaborLine(laborLinesOf(nextBoq)[0]?.line.id ?? "");
     setSplit({});
     setSplitMode(false);
-    const nextPeriod = suggestedPeriod(allExpenses.filter((e) => e.project_id === next));
+    const nextPeriod = suggestedPeriod(allExpenses.filter((e) => e.project_id === next), manilaToday());
     setPeriodStart(nextPeriod?.from ?? "");
     setPeriodEnd(nextPeriod?.to ?? "");
   }

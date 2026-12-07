@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { StatusBadge, type BadgeTone } from "@/components/app/StatusBadge";
 import { useRunAction } from "@/components/app/useRunAction";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 import { formatPesoValue } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { allocationText, sortExpenses, type LineLookup } from "@/features/accounting/utils/expenses";
@@ -39,6 +40,9 @@ export function ExpenseTable({ expenses, variant, lookup, role = "accounting" }:
   const [cancelling, setCancelling] = useState<ExpenseWithAllocations | null>(null);
   const { pending, run } = useRunAction();
   const third = variant === "project" ? "Estimate line" : "Paid to";
+  const sorted = sortExpenses(expenses);
+  // Back to page 1 when the filter above changes the set of rows.
+  const pages = usePagination(sorted, { resetKey: sorted.map((expense) => expense.id).join(",") });
 
   return (
     <>
@@ -51,7 +55,7 @@ export function ExpenseTable({ expenses, variant, lookup, role = "accounting" }:
           <span role="columnheader">Status</span>
           <span role="columnheader">Proof</span>
         </div>
-        {sortExpenses(expenses).map((expense) => {
+        {pages.pageItems.map((expense) => {
           const voided = expense.status === "voided";
           const returned = expense.status === "returned";
           const open = role === "accounting" && (returned || expense.status === "submitted");
@@ -98,6 +102,7 @@ export function ExpenseTable({ expenses, variant, lookup, role = "accounting" }:
           );
         })}
       </div>
+      <Pagination {...pages} label="expenses" />
       <ReasonDialog open={cancelling !== null} onOpenChange={(next) => !next && setCancelling(null)} requireReason destructive pending={pending}
         title={`${role === "ceo" ? "Void" : "Cancel"} expense #${cancelling?.expense_no}`}
         description="It stays in the list as voided and no longer counts."

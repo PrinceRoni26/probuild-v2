@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/app/BackLink";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, manilaToday } from "@/lib/dates";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -9,11 +10,15 @@ import { NewProjectButton } from "@/features/projects/components/NewProjectButto
 import { EngineerHome } from "@/features/projects/components/EngineerHome";
 import { getCeoDashboard } from "@/features/dashboard/server/getCeoDashboard";
 import { ProjectHealth } from "@/features/dashboard/components/ProjectHealth";
-import { cn } from "@/lib/utils";
+import { PendingTabsProvider, TabLink, TabPanel } from "@/components/app/PendingTabs";
+import { TabContentSkeleton } from "@/components/app/PageSkeletons";
+import { PageLinks } from "@/components/app/PageLinks";
 
-export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string }> }) {
+const PAGE_SIZE = 25;
+
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string; page?: string }> }) {
   const { profile, userId } = await requireRole("ceo", "engineer", "accounting");
-  const { archived, view, tab } = await searchParams;
+  const { archived, view, tab, page: pageParam } = await searchParams;
   const isCeo = profile.role === "ceo";
   const isAccounting = profile.role === "accounting";
 
@@ -46,9 +51,13 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   ]);
   const base = isCeo || isAccounting ? "/projects" : "/projects?view=table";
   const join = base.includes("?") ? "&" : "?";
+  // 25 projects per page (D-053).
+  const pageCount = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, Number(pageParam) || 1), pageCount);
+  const pageHref = (n: number) => `${base}${join}${new URLSearchParams({ ...(showArchived ? { archived: "1" } : {}), ...(n > 1 ? { page: String(n) } : {}) }).toString()}`.replace(/[?&]$/, "");
 
   return (
-    <>
+    <PendingTabsProvider>
       <PageHeader
         title={isCeo || isAccounting ? "Projects" : "All my projects"}
         description={isCeo ? "All construction projects."
@@ -56,7 +65,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           : "Projects where you are the estimate or site engineer."}
         actions={
           <>
-            {profile.role === "engineer" ? <Link href="/projects" className="text-sm text-primary underline underline-offset-4">← My projects</Link> : null}
+            {profile.role === "engineer" ? <BackLink href="/projects">My projects</BackLink> : null}
             <Link href={showArchived ? base : `${base}${join}archived=1`} className="text-sm text-muted-foreground hover:underline">
               {showArchived ? "Hide archived" : "Show archived"}
             </Link>
@@ -66,19 +75,23 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       />
       {isCeo ? (
         <nav aria-label="Project views" className="flex w-fit gap-1 rounded-lg bg-muted p-1">
-          {[["list", "All projects", "/projects"], ["health", "Health", "/projects?tab=health"]].map(([key, label, href]) => {
-            const active = (key === "health") === showHealth;
-            return (
-              <Link key={key} href={href} aria-current={active ? "page" : undefined}
-                className={cn("flex min-h-10 items-center rounded-md px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  active ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}>
-                {label}
-              </Link>
-            );
-          })}
+          {[["list", "All projects", "/projects"], ["health", "Health", "/projects?tab=health"]].map(([key, label, href]) => (
+            <TabLink key={key} href={href} active={(key === "health") === showHealth}
+              className="flex min-h-10 items-center rounded-md px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              activeClassName="bg-card text-foreground shadow-xs" inactiveClassName="text-muted-foreground hover:text-foreground">
+              {label}
+            </TabLink>
+          ))}
         </nav>
       ) : null}
-      {showHealth && dashboard ? <ProjectHealth rows={dashboard.health} /> : <ProjectsTable projects={projects} people={people} />}
-    </>
+      <TabPanel currentHref={showHealth ? "/projects?tab=health" : "/projects"} fallback={<TabContentSkeleton variant="table" />}>
+        {showHealth && dashboard ? <ProjectHealth rows={dashboard.health} /> : (
+          <>
+            <ProjectsTable projects={projects.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)} people={people} />
+            <PageLinks page={page} pageCount={pageCount} total={projects.length} pageSize={PAGE_SIZE} hrefFor={pageHref} label="projects" />
+          </>
+        )}
+      </TabPanel>
+    </PendingTabsProvider>
   );
 }

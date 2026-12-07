@@ -11,7 +11,9 @@ import { useRunAction } from "@/components/app/useRunAction";
 import { manilaToday } from "@/lib/dates";
 import { formatPeso, formatPesoValue, formatQuantity, parsePesoToCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { PAYMENT_METHOD_LABELS, PAYMENT_TERMS_LABELS, activePo, orderMoney } from "@/features/purchasing/utils/purchaseStatus";
+import { PAYMENT_TERMS_LABELS, activePo, orderMoney } from "@/features/purchasing/utils/purchaseStatus";
+import { PaymentFields } from "@/features/purchasing/components/PaymentFields";
+import { useSupplierTerms } from "@/features/purchasing/components/SupplierTerms";
 import { DocumentFileField } from "@/features/purchasing/components/DocumentFileField";
 import type { OrderWithDeliveries, PoPaymentTerms } from "@/types/app";
 
@@ -42,7 +44,7 @@ function KindOption({ kind, current, title, text, onPick }: { kind: Kind; curren
  * payments only. A PO never records a payment; a payment can never exceed the unpaid balance.
  */
 export function UploadDocumentDialog({
-  order, itemName, unit, allowPo, onClose,
+  order, itemName, unit, allowPo, onClose, startWith,
 }: {
   order: OrderWithDeliveries;
   itemName: string;
@@ -50,35 +52,60 @@ export function UploadDocumentDialog({
   /** Purchaser only: Accounting records payments, not POs. */
   allowPo: boolean;
   onClose: () => void;
+  /** Open on the payment form (e.g. from "Pay the supplier"). */
+  startWith?: Kind;
 }) {
   const current = activePo(order);
   const money = orderMoney(order);
-  const [kind, setKind] = useState<Kind>(allowPo && !current && money.paidCents === 0 ? "po" : "payment");
+  const [kind, setKind] = useState<Kind>(startWith ?? (allowPo && !current && money.paidCents === 0 ? "po" : "payment"));
   const today = manilaToday();
   const [poDate, setPoDate] = useState(today);
-  const [terms, setTerms] = useState<PoPaymentTerms>("downpayment_credit");
+  // Start with this order's PO terms, else the terms this supplier got last time (D-052).
+  const rememberedTerms = useSupplierTerms(order.supplier_name);
+  const [terms, setTerms] = useState<PoPaymentTerms>(current?.payment_terms ?? rememberedTerms ?? "downpayment_credit");
+  // "Pay before delivery" is usually paid the same day: record it with the PO (D-052).
+  const [payNow, setPayNow] = useState(true);
   const [creditDays, setCreditDays] = useState("30");
   const [dueDate, setDueDate] = useState(addDays(today, 30));
   const [amount, setAmount] = useState(money.unpaidCents > 0 ? (money.unpaidCents / 100).toFixed(2) : "");
   const { pending, run } = useRunAction();
 
   const thisCents = parsePesoToCents(amount) ?? 0;
-  const afterCents = money.unpaidCents - thisCents;
   const tooMuch = thisCents > money.unpaidCents;
+  const withPayment = kind === "po" && terms === "pay_before_delivery" && payNow && money.unpaidCents > 0;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     data.set("id", order.id);
     data.set("version", String(order.version));
-    const ok = await run(() => (kind === "po" ? uploadOrderPoAction(data) : recordOrderPaymentAction(data)), {
-      success: kind === "po" ? "PO saved. The site engineer can record deliveries." : "Payment recorded.",
+    if (kind === "payment") {
+      const ok = await run(() => recordOrderPaymentAction(data), { success: "Payment recorded." });
+      if (ok) onClose();
+      return;
+    }
+    let orderVersion: number | null = null;
+    const saved = await run(() => uploadOrderPoAction(data), {
+      success: withPayment ? undefined : "PO saved. The site engineer can record deliveries.",
+      onSuccess: (result) => { orderVersion = result.orderVersion; },
     });
-    if (ok) onClose();
+    if (!saved) return;
+    if (!withPayment) return onClose();
+    // Same form, second step: the payment, against the order as the PO left it.
+    const payment = new FormData();
+    for (const key of ["amount", "paidOn", "orNumber", "method", "notes"]) payment.set(key, String(data.get(key) ?? ""));
+    const receipt = data.get("receiptFile");
+    if (receipt) payment.set("file", receipt);
+    payment.set("id", order.id);
+    payment.set("version", String(orderVersion ?? order.version + 1));
+    const paid = await run(() => recordOrderPaymentAction(payment), { success: "PO saved and payment recorded." });
+    if (paid) return onClose();
+    // The PO is saved; keep the form open on the payment so it can be fixed and sent again.
+    setKind("payment");
   }
 
   const submitLabel = kind === "po"
-    ? (current ? "Replace PO — not paid" : "Save PO — not paid")
+    ? (withPayment ? `Save PO and payment of ${formatPeso(thisCents)}` : current ? "Replace PO — not paid" : "Save PO — not paid")
     : `Record payment of ${formatPeso(thisCents)}`;
 
   return (
@@ -88,7 +115,7 @@ export function UploadDocumentDialog({
       footer={
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancel</Button>
-          <Button type="submit" form="upload-document-form" loading={pending} disabled={kind === "payment" && (tooMuch || thisCents === 0)}>
+          <Button type="submit" form="upload-document-form" loading={pending} disabled={(kind === "payment" || withPayment) && tooMuch}>
             {pending ? "Uploading…" : submitLabel}
           </Button>
         </div>
@@ -127,7 +154,7 @@ export function UploadDocumentDialog({
               <div className="grid gap-3 sm:grid-cols-2">
                 {terms === "downpayment_credit" ? (
                   <FormField label="Downpayment" htmlFor="po-down">
-                    <Input id="po-down" name="downpayment" inputMode="decimal" required placeholder="₱0.00" />
+                    <Input id="po-down" data-kind="peso" name="downpayment" inputMode="decimal" required placeholder="₱0.00" />
                   </FormField>
                 ) : (
                   <FormField label="Credit days" htmlFor="po-days">
@@ -150,60 +177,30 @@ export function UploadDocumentDialog({
                 <Input id="po-replace" name="replaceReason" required maxLength={1000} />
               </FormField>
             ) : null}
-            <p className="flex gap-2 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-deep">
-              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <span>
-                A PO <strong>does not count as payment</strong>. The order becomes &ldquo;PO issued — {formatPeso(money.unpaidCents)} unpaid&rdquo;.
-                The site engineer can start recording deliveries.
-                {terms === "downpayment_credit" ? " Record the downpayment as a receipt when you pay it." : ""}
-              </span>
-            </p>
+            {withPayment ? null : (
+              <p className="flex gap-2 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-deep">
+                <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  A PO <strong>does not count as payment</strong>. The order becomes &ldquo;PO issued — {formatPeso(money.unpaidCents)} unpaid&rdquo;.
+                  The site engineer can start recording deliveries.
+                  {terms === "downpayment_credit" ? " Record the downpayment as a receipt when you pay it." : ""}
+                </span>
+              </p>
+            )}
             <DocumentFileField id="po-file" label="PO file (signed copy)" />
+            {terms === "pay_before_delivery" && money.unpaidCents > 0 ? (
+              <label className="flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm has-checked:border-primary has-checked:bg-brand-soft">
+                <input type="checkbox" checked={payNow} onChange={(event) => setPayNow(event.target.checked)} className="mt-0.5 size-4 accent-primary" />
+                <span className="grid gap-0.5">
+                  <span className="font-semibold">Already paid — record the payment too</span>
+                  <span className="text-muted-foreground">Saves the PO and the receipt together. Untick to record the payment later.</span>
+                </span>
+              </label>
+            ) : null}
+            {withPayment ? <PaymentFields money={money} amount={amount} onAmountChange={setAmount} fileName="receiptFile" /> : null}
           </>
         ) : (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Amount paid" htmlFor="pay-amount">
-                <Input id="pay-amount" name="amount" inputMode="decimal" required value={amount} aria-invalid={tooMuch}
-                  onChange={(event) => setAmount(event.target.value)} />
-              </FormField>
-              <FormField label="Date paid" htmlFor="pay-date">
-                <Input id="pay-date" name="paidOn" type="date" required max={today} defaultValue={today} />
-              </FormField>
-              <FormField label="OR / invoice no." htmlFor="pay-or">
-                <Input id="pay-or" name="orNumber" required maxLength={60} />
-              </FormField>
-              <FormField label="Paid by" htmlFor="pay-method">
-                <NativeSelect id="pay-method" name="method" defaultValue="check" className="h-10">
-                  {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </NativeSelect>
-              </FormField>
-            </div>
-            <div className="grid gap-2 rounded-xl border p-3" aria-live="polite">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">After this payment</p>
-              <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-                <span className="bg-brand-deep" style={{ width: `${(money.paidCents / Math.max(money.totalCents, 1)) * 100}%` }} />
-                <span className="bg-primary" style={{ width: `${(Math.min(thisCents, money.unpaidCents) / Math.max(money.totalCents, 1)) * 100}%` }} />
-              </div>
-              <dl className="grid grid-cols-3 gap-2 text-sm">
-                <div><dt className="text-xs text-muted-foreground">Paid before</dt><dd className="font-semibold tabular-nums">{formatPeso(money.paidCents)}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">This payment</dt><dd className="font-semibold tabular-nums">{formatPeso(thisCents)}</dd></div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Balance</dt>
-                  <dd className={cn("font-semibold tabular-nums", tooMuch ? "text-danger" : afterCents === 0 ? "text-success" : "")}>
-                    {tooMuch ? "More than the balance" : `${formatPeso(afterCents)}${afterCents === 0 ? " — fully paid" : ""}`}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              A payment can&apos;t be more than the balance ({formatPeso(money.unpaidCents)}). To pay more, the order&apos;s price or quantity has to change first (CEO approval).
-            </p>
-            <FormField label="Notes (optional)" htmlFor="pay-notes">
-              <Input id="pay-notes" name="notes" maxLength={1000} placeholder="e.g. Downpayment per PO" />
-            </FormField>
-            <DocumentFileField id="pay-file" label="Receipt or invoice file" />
-          </>
+          <PaymentFields money={money} amount={amount} onAmountChange={setAmount} />
         )}
       </form>
     </ResponsiveSheet>

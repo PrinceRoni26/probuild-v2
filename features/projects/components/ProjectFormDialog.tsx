@@ -75,25 +75,25 @@ export function ProjectFormDialog({
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-3">
           <FormField label="Project name" htmlFor="p-name">
-            <Input id="p-name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} />
+            <Input id="p-name" name="name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} />
           </FormField>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="Location" htmlFor="p-location">
-              <Input id="p-location" value={form.location} onChange={(e) => set("location", e.target.value)} required maxLength={300} />
+              <Input id="p-location" name="location" value={form.location} onChange={(e) => set("location", e.target.value)} required maxLength={300} />
             </FormField>
             <FormField label="Client (optional)" htmlFor="p-client">
-              <Input id="p-client" value={form.clientName ?? ""} onChange={(e) => set("clientName", e.target.value)} maxLength={200} />
+              <Input id="p-client" name="clientName" value={form.clientName ?? ""} onChange={(e) => set("clientName", e.target.value)} maxLength={200} />
             </FormField>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <FormField label="Budget ceiling (₱)" htmlFor="p-budget">
-              <Input id="p-budget" inputMode="decimal" value={String(form.budgetCeiling)} onChange={(e) => set("budgetCeiling", e.target.value)} required placeholder="0.00" />
+              <Input id="p-budget" name="budgetCeiling" inputMode="decimal" data-kind="peso" value={String(form.budgetCeiling)} onChange={(e) => set("budgetCeiling", e.target.value)} required placeholder="0.00" />
             </FormField>
             <FormField label="Start date" htmlFor="p-start">
-              <Input id="p-start" type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} required />
+              <Input id="p-start" name="startDate" type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} required />
             </FormField>
             <FormField label="End date" htmlFor="p-end">
-              <Input id="p-end" type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} required />
+              <Input id="p-end" name="endDate" type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} min={form.startDate || undefined} required />
             </FormField>
           </div>
           <FormField
@@ -103,6 +103,7 @@ export function ProjectFormDialog({
           >
             <NativeSelect
               id="p-engineer"
+              name="estimateEngineerId"
               value={form.estimateEngineerId}
               onChange={(e) => set("estimateEngineerId", e.target.value)}
               disabled={!canChangeEngineer}
@@ -116,19 +117,19 @@ export function ProjectFormDialog({
           </FormField>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="VAT" htmlFor="p-vat-mode">
-              <NativeSelect id="p-vat-mode" value={form.vatMode} onChange={(e) => set("vatMode", e.target.value as ProjectFormInput["vatMode"])}>
+              <NativeSelect id="p-vat-mode" name="vatMode" value={form.vatMode} onChange={(e) => set("vatMode", e.target.value as ProjectFormInput["vatMode"])}>
                 <option value="exclusive">VAT exclusive (added on top)</option>
                 <option value="inclusive">VAT inclusive (already in prices)</option>
                 <option value="none">No VAT</option>
               </NativeSelect>
             </FormField>
             <FormField label="VAT rate (%)" htmlFor="p-vat-rate">
-              <Input id="p-vat-rate" type="number" min={0} max={100} step="0.01" value={String(form.vatRate)}
+              <Input id="p-vat-rate" name="vatRate" type="number" min={0} max={100} step="0.01" value={String(form.vatRate)}
                 onChange={(e) => set("vatRate", e.target.value)} disabled={form.vatMode === "none"} required />
             </FormField>
           </div>
           <FormField label="Description (optional)" htmlFor="p-description">
-            <Textarea id="p-description" value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} maxLength={2000} />
+            <Textarea id="p-description" name="description" value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} maxLength={2000} />
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>

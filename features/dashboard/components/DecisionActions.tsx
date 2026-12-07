@@ -7,6 +7,7 @@ import { reviewExpenseAction } from "@/actions/accounting";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/app/FormField";
 import { Notice } from "@/components/app/PageHeader";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { useRunAction } from "@/components/app/useRunAction";
@@ -107,13 +108,15 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
       <Button size="lg" className="h-11 w-full text-base" onClick={() => setSheet(true)}>
         Approve {WHAT[item.kind]} · {amountText(item)}
       </Button>
-      <label htmlFor={`return-${item.key}`} className="text-sm font-medium">Reason for returning (required)</label>
-      <Textarea id={`return-${item.key}`} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000}
-        placeholder={item.kind === "expense" ? "Say what to fix, e.g. attach the signed payroll." : "Say what to change, e.g. get one more quote."} />
-      <Button variant="outline" className="h-10 border-danger/60 text-danger hover:bg-danger-soft hover:text-danger"
-        disabled={pending || reason.trim().length === 0} onClick={() => sendBack(reason.trim())}>
-        Return {WHAT[item.kind]} to {item.kind === "expense" ? "" : "the "}{back}
-      </Button>
+      <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); void sendBack(reason.trim()); }}>
+        <FormField label="Reason for returning (required)" htmlFor={`return-${item.key}`}>
+          <Textarea id={`return-${item.key}`} name="reason" required value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000}
+            placeholder={item.kind === "expense" ? "Say what to fix, e.g. attach the signed payroll." : "Say what to change, e.g. get one more quote."} />
+        </FormField>
+        <Button type="submit" variant="outline" className="h-10 border-danger/60 text-danger hover:bg-danger-soft hover:text-danger" disabled={pending}>
+          Return {WHAT[item.kind]} to {item.kind === "expense" ? "" : "the "}{back}
+        </Button>
+      </form>
       <ApproveSheet item={item} open={sheet} onOpenChange={setSheet} />
     </div>
   );

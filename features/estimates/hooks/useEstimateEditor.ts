@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { discardEstimateAction, saveEstimateAction, submitEstimateAction } from "@/actions/estimates";
 import { useRunAction } from "@/components/app/useRunAction";
+import { useConfirm } from "@/components/app/useConfirm";
 import {
   blankBoqItem, blankLine, draftFromBoq, draftTotalCents, type DraftBoqItem, type DraftLine,
 } from "@/features/estimates/utils/estimateLines";
@@ -14,7 +15,8 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
   const [boq, setBoq] = useState<DraftBoqItem[]>(() => (source?.boq.length ? draftFromBoq(source.boq) : [blankBoqItem(1)]));
   const [notes, setNotes] = useState(estimate?.notes ?? "");
   const [dirty, setDirty] = useState(!estimate);
-  const { pending, run } = useRunAction();
+  const { pending, run, isRunning } = useRunAction();
+  const { confirm, confirmDialog } = useConfirm();
 
   function change(next: DraftBoqItem[]) {
     setBoq(next);
@@ -40,15 +42,20 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
       mapItem(key, (item) => ({ ...item, lines: item.lines.map((line) => (line.key === lineKey ? { ...line, ...patch } : line)) })),
     removeLine: (key: string, lineKey: string) =>
       mapItem(key, (item) => ({ ...item, lines: item.lines.filter((line) => line.key !== lineKey) })),
-    applyCatalogItem: (key: string, lineKey: string, catalogItem: CatalogItemRow) =>
+    // Picking a catalog item fills the line, but a price the engineer already typed is kept (D-052).
+    applyCatalogItem: (key: string, lineKey: string, catalogItem: CatalogItemRow) => {
+      const line = boq.find((item) => item.key === key)?.lines.find((entry) => entry.key === lineKey);
       editor.updateLine(key, lineKey, {
         catalogItemId: catalogItem.id, description: catalogItem.name, category: catalogItem.category,
-        unit: catalogItem.unit, unitCost: Number(catalogItem.unit_cost).toFixed(2),
-      }),
+        unit: catalogItem.unit, unitCost: line?.unitCost.trim() ? line.unitCost : Number(catalogItem.unit_cost).toFixed(2),
+      });
+    },
   };
 
-  function save() {
-    return run(
+  /** Saves the draft; resolves to the estimate's id, or null if it failed. */
+  async function save(): Promise<string | null> {
+    let savedId: string | null = null;
+    const ok = await run(
       () =>
         saveEstimateAction({
           projectId,
@@ -64,26 +71,38 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
             })),
           })),
         }),
-      { success: "Estimate saved.", onSuccess: () => setDirty(false) },
+      { success: "Estimate saved.", onSuccess: (data) => { savedId = data.estimateId; setDirty(false); }, key: "save" },
     );
+    return ok ? savedId : null;
   }
 
-  function submit() {
+  async function submit() {
     if (!estimate) return;
-    if (!window.confirm("Submit this estimate to the CEO? You cannot edit it while it is under review.")) return;
-    run(() => submitEstimateAction({ id: estimate.id, version: estimate.version }), { success: "Estimate submitted to the CEO." });
+    const ok = await confirm({
+      title: "Submit this estimate to the CEO?",
+      description: "You cannot edit it while it is under review. You can withdraw it before the CEO reviews it.",
+      confirmLabel: "Submit to CEO",
+    });
+    if (!ok) return;
+    run(() => submitEstimateAction({ id: estimate.id, version: estimate.version }), { success: "Estimate submitted to the CEO.", key: "submit" });
   }
 
-  function discard() {
+  async function discard() {
     if (!estimate) return;
-    if (!window.confirm("Discard this draft? It is kept in history but no longer used.")) return;
-    run(() => discardEstimateAction({ id: estimate.id, version: estimate.version }), { success: "Draft discarded." });
+    const ok = await confirm({
+      title: "Discard this draft?",
+      description: "It is kept in history but no longer used.",
+      confirmLabel: "Discard draft",
+      destructive: true,
+    });
+    if (!ok) return;
+    run(() => discardEstimateAction({ id: estimate.id, version: estimate.version }), { success: "Draft discarded.", key: "discard" });
   }
 
   return {
-    boq, notes, dirty, pending, totalCents: draftTotalCents(boq),
+    boq, notes, dirty, pending, isRunning, totalCents: draftTotalCents(boq),
     setNotes: (value: string) => { setNotes(value); setDirty(true); },
-    ...editor, save, submit, discard,
+    ...editor, save, submit, discard, confirm, confirmDialog,
   };
 }
 

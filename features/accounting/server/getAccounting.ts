@@ -80,7 +80,8 @@ export async function getIssuedPurchases(): Promise<RequestWithOrders[]> {
   const { data, error } = await supabase
     .from("purchase_requests")
     .select(REQUEST_WITH_ORDERS.replace("orders:purchase_orders(", "orders:purchase_orders!inner("))
-    .in("orders.status", ["issued", "settled"])
+    // Issued (still owed) always; settled (fully paid) only from the last 90 days (D-053).
+    .or(`status.eq.issued,and(status.eq.settled,settled_at.gte.${new Date(Date.now() - 90 * 86_400_000).toISOString()})`, { referencedTable: "orders" })
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Failed to load purchase orders. ${error.message}`);
   return normalizeRequests((data ?? []) as unknown as RequestWithOrders[]);
@@ -105,7 +106,9 @@ export async function getProjectNames(): Promise<Record<string, string>> {
 export async function getThingsToDo() {
   const today = manilaToday();
   const [expenses, purchases, projects, names] = await Promise.all([
-    getExpenses(), getIssuedPurchases(), getExpenseProjects(), getProjectNames(),
+    // Open expenses plus a year of history (labor periods, this month's totals), not all of it (D-053).
+    getExpenses({ settledSince: new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10) }),
+    getIssuedPurchases(), getExpenseProjects(), getProjectNames(),
   ]);
   return { today, expenses, unpaid: unpaidRows(purchases, today), projects, names };
 }

@@ -1,7 +1,9 @@
+import { PendingTabsProvider, TabPanel } from "@/components/app/PendingTabs";
+import { TabContentSkeleton } from "@/components/app/PageSkeletons";
 import { requireRole } from "@/lib/auth/session";
 import { manilaToday } from "@/lib/dates";
 import { PageHeader } from "@/components/app/PageHeader";
-import { getExpenses } from "@/features/accounting/server/getExpenses";
+import { getExpenses, getOverheadMonths } from "@/features/accounting/server/getExpenses";
 import { AccountingDialogs } from "@/features/accounting/components/AccountingDialogs";
 import { AddExpenseButton } from "@/features/accounting/components/AddExpenseButton";
 import { CompanyOverhead, MonthPicker } from "@/features/accounting/components/CompanyOverhead";
@@ -17,25 +19,39 @@ function monthOptions(today: string, withData: string[]) {
   return [...months].sort().reverse();
 }
 
+/** "2026-12" -> "2027-01-01". */
+function nextMonthStart(month: string) {
+  const [year, mm] = month.split("-").map(Number);
+  return mm === 12 ? `${year + 1}-01-01` : `${year}-${String(mm + 1).padStart(2, "0")}-01`;
+}
+
 export default async function OverheadPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const session = await requireRole("accounting", "ceo");
-  const [{ month: requested }, all] = await Promise.all([searchParams, getExpenses({ overhead: true })]);
+  const { month: requested } = await searchParams;
   const today = manilaToday();
   const month = requested && /^\d{4}-\d{2}$/.test(requested) ? requested : today.slice(0, 7);
   // An overhead entry belongs to the month it was paid (its date), e.g. November's bill paid in December.
-  const expenses = all.filter((expense) => expense.expense_date.slice(0, 7) === month);
+  // Only that month is read, not every overhead entry ever (D-053).
+  const [expenses, usedMonths] = await Promise.all([
+    getExpenses({ overhead: true, dateFrom: `${month}-01`, dateBefore: nextMonthStart(month) }),
+    getOverheadMonths(),
+  ]);
   const role = session.profile.role === "ceo" ? "ceo" : "accounting";
 
   return (
     <AccountingDialogs projects={[]} expenses={[]}>
+      <PendingTabsProvider>
       <PageHeader title="Company overhead" description="Costs that belong to no project. Same rules: proof required, CEO approves."
         actions={
           <>
-            <MonthPicker months={monthOptions(today, all.map((expense) => expense.expense_date.slice(0, 7)))} value={month} />
+            <MonthPicker key={month} months={monthOptions(today, usedMonths)} value={month} />
             {role === "accounting" ? <AddExpenseButton projectId={null} label="Add overhead" /> : null}
           </>
         } />
-      <CompanyOverhead expenses={expenses} role={role} />
+      <TabPanel currentHref={`/accounting/overhead?month=${month}`} fallback={<TabContentSkeleton variant="table" />}>
+        <CompanyOverhead expenses={expenses} role={role} />
+      </TabPanel>
+      </PendingTabsProvider>
     </AccountingDialogs>
   );
 }

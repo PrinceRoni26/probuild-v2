@@ -110,7 +110,7 @@ export function PurchaseRequestDialog({
 
             {planned && pickLine ? (
               <FormField label="Estimate line" htmlFor="pr-line">
-                <NativeSelect id="pr-line" value={lineId} onChange={(e) => setLineId(e.target.value)} className="h-11" required>
+                <NativeSelect id="pr-line" name="estimateItemId" value={lineId} onChange={(e) => setLineId(e.target.value)} className="h-11" required>
                   {mode.plannedLines.map((entry) => (
                     <option key={entry.id} value={entry.id}>{entry.label} — {formatQuantity(Math.max(entry.remaining, 0))} {entry.unit} left of {formatQuantity(entry.planned)}</option>
                   ))}
@@ -127,21 +127,21 @@ export function PurchaseRequestDialog({
             {!line ? (
               <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
                 <FormField label="Item" htmlFor="pr-item">
-                  <Input id="pr-item" value={itemName} onChange={(e) => setItemName(e.target.value)} required maxLength={200} className="h-11" />
+                  <Input id="pr-item" name="itemName" value={itemName} onChange={(e) => setItemName(e.target.value)} required maxLength={200} className="h-11" />
                 </FormField>
                 <FormField label="Unit" htmlFor="pr-unit">
-                  <Input id="pr-unit" value={unit} onChange={(e) => setUnit(e.target.value)} required maxLength={40} className="h-11" placeholder="bags" />
+                  <Input id="pr-unit" name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} required maxLength={40} className="h-11" placeholder="bags" />
                 </FormField>
               </div>
             ) : existing || preset ? <p className="text-sm font-medium">{line.itemName}</p> : null}
 
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField label={`Quantity${unitLabel ? ` (${unitLabel})` : ""}`} htmlFor="pr-qty">
-                <Input id="pr-qty" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className="h-11"
+                <Input id="pr-qty" name="quantity" data-kind="quantity" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className="h-11"
                   aria-invalid={aboveEstimate || undefined} aria-describedby={aboveEstimate ? "pr-above-note" : undefined} />
               </FormField>
               <FormField label="Needed by" htmlFor="pr-needed">
-                <Input id="pr-needed" type="date" min={manilaToday()} value={neededBy} onChange={(e) => setNeededBy(e.target.value)} required className="h-11" />
+                <Input id="pr-needed" name="neededBy" type="date" min={manilaToday()} value={neededBy} onChange={(e) => setNeededBy(e.target.value)} required className="h-11" />
               </FormField>
             </div>
 
@@ -152,7 +152,7 @@ export function PurchaseRequestDialog({
                   <span>{quantity} {unitLabel} is <strong>{formatQuantity(aboveBy / 100)} more than the {formatQuantity(Math.max(remaining, 0))} left</strong> on the estimate. You can still send it; tell the CEO why.</span>
                 </p>
                 <FormField label="Why more than planned? (required)" htmlFor="pr-above">
-                  <Textarea id="pr-above" value={aboveReason} onChange={(e) => setAboveReason(e.target.value)} maxLength={1000} required />
+                  <Textarea id="pr-above" name="aboveReason" value={aboveReason} onChange={(e) => setAboveReason(e.target.value)} maxLength={1000} required />
                 </FormField>
               </>
             ) : null}
@@ -174,13 +174,13 @@ export function PurchaseRequestDialog({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField label="Purchaser" htmlFor="pr-purchaser">
-                <NativeSelect id="pr-purchaser" value={purchaserId} onChange={(e) => setPurchaserId(e.target.value)} required className="h-11">
+                <NativeSelect id="pr-purchaser" name="purchaserId" value={purchaserId} onChange={(e) => setPurchaserId(e.target.value)} required className="h-11">
                   {purchasers.length === 0 ? <option value="">No active purchasers</option> : null}
                   {purchasers.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
                 </NativeSelect>
               </FormField>
               <FormField label="Notes (optional)" htmlFor="pr-notes">
-                <Input id="pr-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="h-11" />
+                <Input id="pr-notes" name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="h-11" />
               </FormField>
             </div>
           </div>
@@ -191,7 +191,7 @@ export function PurchaseRequestDialog({
             </p>
             <div className="flex gap-2">
               <Button type="button" variant="outline" className="h-11" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>
-              <Button type="submit" className="h-11 px-5" loading={pending} disabled={!purchaserId}>{pending ? "Sending…" : "Send to CEO"}</Button>
+              <Button type="submit" className="h-11 px-5" loading={pending}>{pending ? "Sending…" : "Send to CEO"}</Button>
             </div>
           </div>
         </form>

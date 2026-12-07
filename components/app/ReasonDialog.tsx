@@ -34,7 +34,8 @@ export function ReasonDialog({
 }) {
   const [reason, setReason] = useState("");
 
-  async function confirm() {
+  async function confirm(event: React.FormEvent) {
+    event.preventDefault();
     const ok = await onConfirm(reason.trim());
     if (ok) {
       setReason("");
@@ -49,27 +50,30 @@ export function ReasonDialog({
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
+        <form onSubmit={confirm} className="grid gap-4">
         <FormField label={requireReason ? reasonLabel : `${reasonLabel} (optional)`} htmlFor="reason-dialog-text">
           <Textarea
             id="reason-dialog-text"
+            name="reason"
+            required={requireReason}
             value={reason}
             maxLength={1000}
             onChange={(event) => setReason(event.target.value)}
           />
         </FormField>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
             Back
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}
-            onClick={confirm}
+            type="submit"
             loading={pending}
-            disabled={requireReason && !reason.trim()}
           >
             {pending ? "Saving…" : confirmLabel}
           </Button>
         </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

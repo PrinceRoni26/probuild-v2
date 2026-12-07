@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { SignOutButton } from "@/components/app/SignOutButton";
 import { AttentionCount } from "@/components/app/StatusBadge";
-import type { NavIcon } from "@/lib/auth/routeAccess";
+import { NAV_GROUPS, type NavGroup, type NavIcon } from "@/lib/auth/routeAccess";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 
@@ -31,7 +31,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   expenses: ReceiptText,
 };
 
-export type SidebarItem = { href: string; label: string; icon: NavIcon };
+export type SidebarItem = { href: string; label: string; icon: NavIcon; group: NavGroup };
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
@@ -59,6 +59,10 @@ export function AppSidebar({
     .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const activeHref = current?.href;
+  const sections = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: items.filter((item) => item.group === group.id),
+  })).filter((section) => section.items.length > 0);
 
   return (
     <aside className="sticky top-0 z-40 flex w-full max-md:max-h-dvh max-md:overflow-y-auto shrink-0 flex-col bg-sidebar text-sidebar-foreground md:h-screen md:w-60">
@@ -83,32 +87,37 @@ export function AppSidebar({
         <NotificationBell userId={userId} />
       </div>
 
-      <div id="main-nav" className={cn("flex-col md:flex md:flex-1", menuOpen ? "flex border-t border-sidebar-border pt-2" : "hidden")}>
-        <nav aria-label="Main" className="flex flex-col gap-1 px-3 pb-3 md:flex-1">
-          {items.map((item) => {
-            const Icon = ICONS[item.icon];
-            const active = activeHref === item.href;
-            const waiting = badges[item.href] ?? 0;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm whitespace-nowrap transition-colors duration-150 md:min-h-10",
-                  "focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
-                  active
-                    ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-attention"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white",
-                )}
-              >
-                <Icon aria-hidden className="size-4 shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                <AttentionCount count={waiting} label={`${waiting} waiting for you`} />
-              </Link>
-            );
-          })}
+      <div id="main-nav" className={cn("flex-col md:flex md:min-h-0 md:flex-1", menuOpen ? "flex border-t border-sidebar-border pt-2" : "hidden")}>
+        <nav aria-label="Main" className="flex flex-col px-3 pb-3 md:min-h-0 md:flex-1 md:overflow-y-auto">
+          {sections.map((section, index) => (
+            <div
+              key={section.id}
+              role="group"
+              aria-labelledby={section.id === "account" ? undefined : `nav-${section.id}`}
+              aria-label={section.id === "account" ? section.label : undefined}
+              className={cn(
+                "flex flex-col gap-1",
+                index > 0 && "mt-3 border-t border-sidebar-border pt-3",
+                // Settings sits at the bottom of the sidebar on desktop.
+                section.id === "account" && "md:mt-auto",
+              )}
+            >
+              {section.id === "account" ? null : (
+                <p id={`nav-${section.id}`} className="px-3 pb-1 text-[0.65rem] font-semibold tracking-[0.16em] text-sidebar-muted uppercase">
+                  {section.label}
+                </p>
+              )}
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={activeHref === item.href}
+                  waiting={badges[item.href] ?? 0}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              ))}
+            </div>
+          ))}
         </nav>
 
         <div className="border-t border-sidebar-border px-4 py-4">
@@ -127,5 +136,42 @@ export function AppSidebar({
         </div>
       </div>
     </aside>
+  );
+}
+
+function NavLink({
+  item,
+  active,
+  waiting,
+  onNavigate,
+}: {
+  item: SidebarItem;
+  active: boolean;
+  waiting: number;
+  onNavigate: () => void;
+}) {
+  const Icon = ICONS[item.icon];
+  const [intent, setIntent] = useState(false);
+  return (
+    <Link
+      href={item.href}
+      // Load the page in the background on hover or focus, so the click usually finds it ready (D-051).
+      prefetch={intent ? true : null}
+      onPointerEnter={() => setIntent(true)}
+      onFocus={() => setIntent(true)}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm whitespace-nowrap transition-colors duration-150 md:min-h-10",
+        "focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
+        active
+          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-attention"
+          : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white",
+      )}
+    >
+      <Icon aria-hidden className="size-4 shrink-0" />
+      <span className="flex-1">{item.label}</span>
+      <AttentionCount count={waiting} label={`${waiting} waiting for you`} />
+    </Link>
   );
 }

@@ -34,7 +34,7 @@ export function EstimateLineRow({
 
       <div className="grid gap-1 md:col-span-4">
         {!isSubcontract ? (
-          <NativeSelect aria-label={aria("catalog item")} value={line.catalogItemId ?? ""}
+          <NativeSelect data-line-start aria-label={aria("catalog item")} value={line.catalogItemId ?? ""}
             onChange={(e) => {
               const item = catalog.find((entry) => entry.id === e.target.value);
               if (item) onPickCatalog(item);
@@ -46,28 +46,28 @@ export function EstimateLineRow({
             ))}
           </NativeSelect>
         ) : null}
-        <Input aria-label={aria("description")} placeholder={isSubcontract ? "Scope covered by the quote" : "Description"}
+        <Input data-line-start={isSubcontract || undefined} aria-label={aria("description")} required placeholder={isSubcontract ? "Scope covered by the quote" : "Description"}
           value={line.description} onChange={(e) => onChange({ description: e.target.value })} maxLength={300} />
         {isSubcontract ? (
           <div className="grid grid-cols-2 gap-1">
-            <Input aria-label={aria("subcontractor")} placeholder="Subcontractor" value={line.subcontractorName}
+            <Input aria-label={aria("subcontractor")} required placeholder="Subcontractor" value={line.subcontractorName}
               onChange={(e) => onChange({ subcontractorName: e.target.value })} maxLength={200} />
-            <Input aria-label={aria("quote reference")} placeholder="Quote ref." value={line.quoteRef}
+            <Input aria-label={aria("quote reference")} required placeholder="Quote ref." value={line.quoteRef}
               onChange={(e) => onChange({ quoteRef: e.target.value })} maxLength={100} />
           </div>
         ) : null}
       </div>
 
-      <Input aria-label={aria("quantity")} className="md:col-span-1" inputMode="decimal" placeholder="Qty"
+      <Input aria-label={aria("quantity")} required data-kind="quantity" className="md:col-span-1" inputMode="decimal" placeholder="Qty"
         value={line.quantity} onChange={(e) => onChange({ quantity: e.target.value })} />
-      <Input aria-label={aria("unit")} className="md:col-span-1" placeholder="Unit" value={line.unit}
+      <Input aria-label={aria("unit")} required className="md:col-span-1" placeholder="Unit" value={line.unit}
         onChange={(e) => onChange({ unit: e.target.value })} maxLength={40} />
-      <Input aria-label={aria("unit cost")} className="md:col-span-2" inputMode="decimal"
+      <Input aria-label={aria("unit cost")} required data-kind="peso" data-allow-zero className="md:col-span-2" inputMode="decimal"
         placeholder={isSubcontract ? "Quoted amount" : "Unit cost"} value={line.unitCost}
         onChange={(e) => onChange({ unitCost: e.target.value })} />
       <div className="flex items-center justify-between gap-2 md:col-span-2">
         <span className="text-sm font-medium tabular-nums">{cents === null ? "—" : formatPeso(cents)}</span>
-        <Button type="button" variant="ghost" size="icon-sm" onClick={onRemove} aria-label={aria("remove")}>
+        <Button type="button" variant="ghost" size="icon-sm" onClick={onRemove} aria-label={aria("remove")} className="text-danger hover:bg-danger-soft hover:text-danger focus-visible:ring-danger/30">
           <Trash2 />
         </Button>
       </div>

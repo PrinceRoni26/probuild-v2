@@ -33,42 +33,53 @@ export type NavIcon =
   | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home"
   | "accounting" | "overhead" | "unpaid" | "expenses";
 
+/** Sidebar sections, in display order. Each section is separated by a divider (D-049). */
+export const NAV_GROUPS = [
+  { id: "main", label: "Main" },
+  { id: "costs", label: "Costs" },
+  { id: "gmea", label: "GMEA" },
+  { id: "account", label: "Account" },
+] as const;
+
+export type NavGroup = (typeof NAV_GROUPS)[number]["id"];
+
 export type RouteRule = {
   prefix: string;
   roles: readonly AppRole[];
   /** `hideFor`: roles that may open the route but don't get it in the sidebar. */
-  nav?: { label: string; icon: NavIcon; hideFor?: readonly AppRole[] };
+  nav?: { label: string; icon: NavIcon; group: NavGroup; hideFor?: readonly AppRole[] };
 };
 
 /**
  * THE central route registry. Every protected route must be listed here;
  * unlisted routes are denied (deny by default). proxy.ts, the sidebar, and
- * page guards all read from this list. Order = sidebar order.
+ * page guards all read from this list. Order = sidebar order within each
+ * NAV_GROUPS section.
  */
 export const ROUTES: readonly RouteRule[] = [
-  { prefix: "/dashboard", roles: ["ceo"], nav: { label: "Dashboard", icon: "dashboard" } },
+  { prefix: "/dashboard", roles: ["ceo"], nav: { label: "Dashboard", icon: "dashboard", group: "main" } },
   // Accounting (D-045, D-048): Things to do, Unpaid POs, Project expenses, Company overhead.
   // Accounting can still open a project (Purchases, Expenses, Costs tabs) from a link,
   // but Projects is not in its sidebar.
-  { prefix: "/accounting", roles: ["accounting"], nav: { label: "Things to do", icon: "accounting" } },
-  { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid" } },
-  { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project expenses", icon: "expenses" } },
-  { prefix: "/projects", roles: ["ceo", "engineer", "accounting"], nav: { label: "Projects", icon: "projects", hideFor: ["accounting"] } },
-  { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing" } },
-  { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Company overhead", icon: "overhead" } },
-  { prefix: "/catalog", roles: ["ceo", "engineer"], nav: { label: "Cost catalog", icon: "catalog" } },
-  { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users" } },
-  { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll" } },
-  // GMEA workspace (D-043): the GMEA account uses the old frame and its own sidebar;
-  // the CEO reads it inside V2's frame, with the same three entries the old CEO sidebar had.
-  { prefix: "/gmea-overview", roles: ["gmea", "ceo"], nav: { label: "GMEA overview", icon: "gmea" } },
-  { prefix: "/gmea-projects", roles: ["gmea", "ceo"], nav: { label: "GMEA electronics & solar", icon: "gmea" } },
-  { prefix: "/gmea-rentals", roles: ["gmea", "ceo"], nav: { label: "GMEA rentals", icon: "gmea" } },
+  { prefix: "/accounting", roles: ["accounting"], nav: { label: "Things to do", icon: "accounting", group: "main" } },
+  { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid", group: "main" } },
+  { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project expenses", icon: "expenses", group: "main" } },
+  { prefix: "/projects", roles: ["ceo", "engineer", "accounting"], nav: { label: "Projects", icon: "projects", group: "main", hideFor: ["accounting"] } },
+  { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing", group: "main" } },
+  { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Company overhead", icon: "overhead", group: "costs" } },
+  { prefix: "/catalog", roles: ["ceo", "engineer"], nav: { label: "Cost catalog", icon: "catalog", group: "costs" } },
+  { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users", group: "main" } },
+  { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll", group: "main" } },
+  // GMEA workspace (D-043, D-049): GMEA and the CEO both read it inside V2's frame,
+  // with the same three entries the old sidebar had.
+  { prefix: "/gmea-overview", roles: ["gmea", "ceo"], nav: { label: "GMEA overview", icon: "gmea", group: "gmea" } },
+  { prefix: "/gmea-projects", roles: ["gmea", "ceo"], nav: { label: "GMEA electronics & solar", icon: "gmea", group: "gmea" } },
+  { prefix: "/gmea-rentals", roles: ["gmea", "ceo"], nav: { label: "GMEA rentals", icon: "gmea", group: "gmea" } },
   { prefix: "/gmea-dashboard", roles: ["gmea", "ceo"] },
   { prefix: "/gmea-operation-expenses", roles: ["gmea", "ceo"] },
   { prefix: "/gmea", roles: ["gmea", "ceo"] }, // old V2 placeholder; redirects to /gmea-dashboard
-  { prefix: "/home", roles: ["employee"], nav: { label: "Home", icon: "home" } },
-  { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings" } },
+  { prefix: "/home", roles: ["employee"], nav: { label: "Home", icon: "home", group: "main" } },
+  { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings", group: "account" } },
 ];
 
 /** Sign-in pages: signed-in users are sent to their landing page instead. */
@@ -105,5 +116,6 @@ export function navItemsForRole(role: AppRole) {
     href: rule.prefix,
     label: rule.nav!.label,
     icon: rule.nav!.icon,
+    group: rule.nav!.group,
   }));
 }

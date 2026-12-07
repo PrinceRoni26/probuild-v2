@@ -1,7 +1,7 @@
 "use client";
 
+import { usePendingNavigate } from "@/components/app/PendingTabs";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Notice } from "@/components/app/PageHeader";
 import { NativeSelect } from "@/components/app/FormField";
@@ -24,12 +24,16 @@ type Filter = "all" | ExpenseStatus;
 
 /** Project picker: changes ?project= so the page reloads that project's expenses. */
 export function ProjectPicker({ projects, value }: { projects: ExpenseProject[]; value: string }) {
-  const router = useRouter();
+  const navigate = usePendingNavigate();
+  const [selected, setSelected] = useState(value); // shows the pick at once while it loads
   return (
     <label className="flex items-center gap-2 text-sm text-muted-foreground">
       Project
-      <NativeSelect value={value} className="h-10 w-auto min-w-56 font-semibold text-foreground"
-        onChange={(event) => router.push(`/accounting/expenses?project=${event.target.value}`)}>
+      <NativeSelect value={selected} className="h-10 w-auto min-w-56 font-semibold text-foreground"
+        onChange={(event) => {
+          setSelected(event.target.value);
+          navigate(`/accounting/expenses?project=${event.target.value}`);
+        }}>
         {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
       </NativeSelect>
     </label>

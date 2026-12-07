@@ -1,1 +1,1 @@
-export { default } from "@/app/(app)/gmea-rentals/loading";
+export { default } from "@/app/(app)/gmea-rentals/income/loading";

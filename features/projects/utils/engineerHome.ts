@@ -11,7 +11,7 @@ import type { EstimateStatus, OrderWithDeliveries, RequestWithOrders } from "@/t
 /** `at` = when it last changed; lists show newest first (D-041). */
 export type Move =
   | { kind: "delivery"; at: string; key: string; title: string; sub: string; late: string | null; order: OrderWithDeliveries; request: RequestWithOrders; projectName: string }
-  | { kind: "link"; at: string; icon: "returned" | "progress"; key: string; title: string; sub: string; late: string | null; href: string; label: string };
+  | { kind: "link"; at: string; icon: "returned" | "progress" | "estimate"; key: string; title: string; sub: string; late: string | null; href: string; label: string };
 
 export type WaitingItem = { at: string; key: string; title: string; status: { label: string; tone: BadgeTone }; sub: string };
 
@@ -101,6 +101,12 @@ export function buildEngineerHome(input: {
     if (open?.status === "returned") {
       moves.push({ kind: "link", at: open.submitted_at ?? "", icon: "returned", key: `e-${project.id}`, href: `/projects/${project.id}?tab=estimate`, label: "Revise estimate",
         title: `Fix returned estimate · ${project.name}`, sub: `CEO: “${open.return_reason ?? "see the estimate"}”`, late: null });
+    }
+    if (!open || open.status === "draft") {
+      moves.push({ kind: "link", at: project.created_at ?? "", icon: "estimate", key: `e-${project.id}`, href: `/projects/${project.id}?tab=estimate`,
+        label: open ? "Continue estimate" : "Start estimate",
+        title: `${open ? "Finish and submit the estimate" : "Prepare the cost estimate"} · ${project.name}`,
+        sub: open ? `Draft ${formatPeso(toCents(open.total))} · submit it to the CEO when ready` : "Add the BOQ and upload your Excel, then submit to the CEO", late: null });
     }
     if (open?.status === "submitted") {
       waiting.push({ at: open.submitted_at ?? "", key: `w-e-${project.id}`, title: `Estimate · ${project.name}`, status: { label: "With CEO", tone: "muted" }, sub: `${formatPeso(toCents(open.total))} submitted ${open.submitted_at ? formatDate(open.submitted_at.slice(0, 10)) : ""}` });

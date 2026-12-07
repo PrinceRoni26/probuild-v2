@@ -24,7 +24,9 @@ export function ResponsiveSheet({
       <DialogContent
         showCloseButton={dismissible}
         className={[
-          "flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0",
+          // overflow-clip, not hidden: a hidden box can still be scrolled by focusing a field
+          // near the bottom, which slid the footer up and left a blank band under it.
+          "flex max-h-[92dvh] flex-col gap-0 overflow-clip p-0",
           size === "sm" ? "sm:max-w-md" : "sm:max-w-lg",
           // Phone: full-width sheet anchored to the bottom.
           "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0",
@@ -38,7 +40,16 @@ export function ResponsiveSheet({
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
         {footer ? (
-          <footer className="shrink-0 border-t bg-popover px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</footer>
+          <footer
+            className={[
+              "shrink-0 border-t bg-popover px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+              // Phones: a row of buttons stacks full-width (main action on top), so a long
+              // label like "Save PO and payment of ₱26,500.00" never pushes the sheet wider.
+              "max-sm:[&>.flex]:flex-col-reverse max-sm:[&>.flex]:items-stretch max-sm:[&>.flex>*]:w-full",
+            ].join(" ")}
+          >
+            {footer}
+          </footer>
         ) : null}
       </DialogContent>
     </Dialog>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePendingNavigate } from "@/components/app/PendingTabs";
+import { useState } from "react";
 import { EmptyState, Stat } from "@/components/app/PageHeader";
 import { NativeSelect } from "@/components/app/FormField";
 import { formatPeso, toCents } from "@/lib/money";
@@ -17,12 +18,16 @@ const TILES: { label: string; categories: ExpenseCategory[] }[] = [
 ];
 
 export function MonthPicker({ months, value }: { months: string[]; value: string }) {
-  const router = useRouter();
+  const navigate = usePendingNavigate();
+  const [selected, setSelected] = useState(value); // shows the pick at once while it loads
   return (
     <label className="flex items-center gap-2 text-sm text-muted-foreground">
       Month
-      <NativeSelect value={value} className="h-10 w-auto font-semibold text-foreground"
-        onChange={(event) => router.push(`/accounting/overhead?month=${event.target.value}`)}>
+      <NativeSelect value={selected} className="h-10 w-auto font-semibold text-foreground"
+        onChange={(event) => {
+          setSelected(event.target.value);
+          navigate(`/accounting/overhead?month=${event.target.value}`);
+        }}>
         {months.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
       </NativeSelect>
     </label>

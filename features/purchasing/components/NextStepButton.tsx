@@ -19,6 +19,9 @@ export function NextStepButton({ item }: { item: BoardItem }) {
       <Button size="lg" className="h-11 w-full text-base" onClick={() => setOpen(true)}>{item.primaryLabel}</Button>
       {open && (item.stage === "order" || item.stage === "first") ? <OrderDialog open onOpenChange={onOpenChange} request={request} /> : null}
       {open && item.stage === "returned" && focusOrder ? <OrderDialog open onOpenChange={onOpenChange} request={request} order={focusOrder} /> : null}
+      {open && item.stage === "pay" && focusOrder ? (
+        <UploadDocumentDialog order={focusOrder} itemName={request.item_name} unit={request.unit} allowPo startWith="payment" onClose={() => setOpen(false)} />
+      ) : null}
       {open && item.stage === "upload" && focusOrder ? (
         <UploadDocumentDialog order={focusOrder} itemName={request.item_name} unit={request.unit} allowPo onClose={() => setOpen(false)} />
       ) : null}

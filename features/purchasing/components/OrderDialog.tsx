@@ -65,17 +65,17 @@ export function OrderDialog({
         {order?.status === "price_returned" && order.return_reason ? <Notice tone="danger">CEO: {order.return_reason}</Notice> : null}
         <form onSubmit={submit} className="grid gap-3">
           <FormField label="Supplier" htmlFor="o-supplier">
-            <Input id="o-supplier" value={supplierName} onChange={(e) => setSupplierName(e.target.value)} required maxLength={200} />
+            <Input id="o-supplier" name="supplierName" value={supplierName} onChange={(e) => setSupplierName(e.target.value)} required maxLength={200} />
           </FormField>
           <p className="text-sm text-muted-foreground">
             Quote ref.: {order?.quotation_ref ? <strong className="text-foreground">{order.quotation_ref}</strong> : "assigned automatically when you save"}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label={`Quantity (${request.unit})`} htmlFor="o-qty">
-              <Input id="o-qty" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
+              <Input id="o-qty" name="quantity" data-kind="quantity" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
             </FormField>
             <FormField label="Unit price (₱)" htmlFor="o-price">
-              <Input id="o-price" inputMode="decimal" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} required />
+              <Input id="o-price" name="unitPrice" data-kind="peso" inputMode="decimal" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} required />
             </FormField>
           </div>
           <p className="text-sm">Total: <strong className="tabular-nums">{totalCents === null ? "—" : formatPeso(totalCents)}</strong></p>
@@ -83,7 +83,7 @@ export function OrderDialog({
             {needs.length ? `Needs CEO approval because ${needs.join(" and ")}.` : "No CEO approval needed: within the approved balance and price."}
           </Notice>
           <FormField label="Notes (optional)" htmlFor="o-notes">
-            <Textarea id="o-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+            <Textarea id="o-notes" name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>

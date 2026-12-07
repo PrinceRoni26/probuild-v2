@@ -87,3 +87,13 @@ export function TabsSkeleton({ tabs = 6 }: { tabs?: number }) {
     </div>
   );
 }
+
+/** Content area while a tab switch loads (header and tabs stay in place). */
+export function TabContentSkeleton({ variant = "cards" }: { variant?: "cards" | "table" }) {
+  return (
+    <PageSkeleton label="Loading">
+      <StatRowSkeleton />
+      {variant === "table" ? <TableSkeleton rows={6} columns={5} /> : <CardListSkeleton cards={2} />}
+    </PageSkeleton>
+  );
+}

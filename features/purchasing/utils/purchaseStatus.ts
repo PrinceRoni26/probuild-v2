@@ -228,3 +228,19 @@ export const PURCHASER_QUEUES: { title: string; needsAction: boolean; match: (re
   { title: "PO issued — delivery or payment still open", needsAction: false, match: (request) => request.orders.some((order) => order.status === "issued") },
   { title: "Completed or closed", needsAction: false, match: (request) => ["completed", "closed", "cancelled"].includes(request.status) },
 ];
+
+/**
+ * Latest PO payment terms per supplier (lower-case name), from the orders the viewer can
+ * see. A new PO for the same supplier starts with these terms (D-052).
+ */
+export function lastTermsBySupplier(requests: RequestWithOrders[]): Record<string, PoPaymentTerms> {
+  const latest: Record<string, { at: string; terms: PoPaymentTerms }> = {};
+  for (const order of requests.flatMap((request) => request.orders)) {
+    const key = order.supplier_name.trim().toLowerCase().replace(/\s+/g, " ");
+    for (const po of order.pos) {
+      const at = `${po.po_date}|${po.created_at}`;
+      if (!latest[key] || at > latest[key].at) latest[key] = { at, terms: po.payment_terms };
+    }
+  }
+  return Object.fromEntries(Object.entries(latest).map(([key, value]) => [key, value.terms]));
+}

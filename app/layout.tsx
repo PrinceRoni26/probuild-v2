@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist_Mono, Inter, Montserrat } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { FormValidation } from "@/components/app/FormValidation";
 import "./globals.css";
 
 // Inter for body text, tables and forms (even-width numbers for money columns).
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full bg-background text-foreground">
         {children}
         <Toaster position="top-right" />
+        <FormValidation />
       </body>
     </html>
   );

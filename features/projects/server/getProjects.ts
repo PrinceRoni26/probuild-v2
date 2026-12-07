@@ -9,16 +9,19 @@ export async function getProjectList({ includeArchived = false } = {}): Promise<
   const supabase = await createClient();
   let query = supabase.from("projects").select("*").order("created_at", { ascending: false });
   if (!includeArchived) query = query.neq("status", "archived");
-  const [{ data: projects, error }, { data: progress }] = await Promise.all([
-    query,
-    supabase
+  const { data: projects, error } = await query;
+  if (error) throw new Error(`Failed to load projects. ${error.message}`);
+  // Only the listed projects' updates, not every update ever posted (D-053).
+  const ids = (projects ?? []).map((project) => project.id);
+  const { data: progress } = ids.length
+    ? await supabase
       .from("progress_updates")
       .select("project_id, overall_percent")
+      .in("project_id", ids)
       .is("voided_at", null)
       .order("progress_date", { ascending: false })
-      .order("created_at", { ascending: false }),
-  ]);
-  if (error) throw new Error(`Failed to load projects. ${error.message}`);
+      .order("created_at", { ascending: false })
+    : { data: [] as { project_id: string; overall_percent: number }[] };
 
   const latest = new Map<string, number>();
   for (const row of progress ?? []) {

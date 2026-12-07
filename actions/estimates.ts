@@ -129,7 +129,9 @@ export async function reviewEstimateAction(input: z.input<typeof reviewSchema>) 
       p_id: value.id, p_version: value.version, p_decision: value.decision, p_reason: value.reason ?? "",
     });
     throwIfRpcError(error);
-    return null;
+    // The project's new version, so the CEO can activate it right after approving (D-052).
+    const { data: project } = await supabase.from("projects").select("id, version").eq("approved_estimate_id", value.id).maybeSingle();
+    return { projectId: project?.id ?? null, projectVersion: project?.version ?? null };
   });
 }
 

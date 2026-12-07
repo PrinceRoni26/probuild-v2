@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { useRunAction } from "@/components/app/useRunAction";
+import { useConfirm } from "@/components/app/useConfirm";
 import { formatPesoValue, formatQuantity } from "@/lib/money";
 import {
   APPROVAL_REASON_LABELS, deliveredQuantity, orderActionsFor, orderStatusMeta, type PurchaseViewer,
@@ -27,16 +28,22 @@ export function OrderRow({
   viewer: PurchaseViewer;
 }) {
   const [dialog, setDialog] = useState<OpenDialog>(null);
-  const { pending, run } = useRunAction();
+  const { pending, run, isRunning } = useRunAction();
+  const { confirm, confirmDialog } = useConfirm();
   const actions = orderActionsFor(order, viewer);
   const target = { id: order.id, version: order.version };
   const close = (open: boolean) => !open && setDialog(null);
   const status = orderStatusMeta(order, seesPayments(viewer));
   const delivered = deliveredQuantity(order);
 
-  function approvePrice() {
-    if (!window.confirm(`Approve order #${order.order_no}: ${formatQuantity(order.quantity)} ${request.unit} at ${formatPesoValue(order.unit_price)} = ${formatPesoValue(order.total_price)}?`)) return;
-    run(() => reviewPurchaseOrderAction({ ...target, decision: "approve" }), { success: "Price approved. The purchaser can upload the PO." });
+  async function approvePrice() {
+    const ok = await confirm({
+      title: `Approve the price for order #${order.order_no}?`,
+      description: `${formatQuantity(order.quantity)} ${request.unit} at ${formatPesoValue(order.unit_price)} = ${formatPesoValue(order.total_price)}`,
+      confirmLabel: `Approve ${formatPesoValue(order.total_price)}`,
+    });
+    if (!ok) return;
+    run(() => reviewPurchaseOrderAction({ ...target, decision: "approve" }), { success: "Price approved. The purchaser can upload the PO.", key: "approve" });
   }
 
   return (
@@ -65,7 +72,7 @@ export function OrderRow({
       {order.cancel_reason ? <p className="text-xs text-muted-foreground">Cancelled: {order.cancel_reason}</p> : null}
 
       <div className="flex flex-wrap gap-2">
-        {actions.includes("approvePrice") ? <Button size="sm" onClick={approvePrice} loading={pending}>Approve price</Button> : null}
+        {actions.includes("approvePrice") ? <Button size="sm" onClick={approvePrice} loading={isRunning("approve")} disabled={pending}>Approve price</Button> : null}
         {actions.includes("returnPrice") ? <Button size="sm" variant="outline" onClick={() => setDialog("returnPrice")}>Return price</Button> : null}
         {actions.includes("revise") ? <Button size="sm" variant="outline" onClick={() => setDialog("revise")}>Revise</Button> : null}
         {actions.includes("recordDelivery") ? <Button size="sm" onClick={() => setDialog("delivery")}>Record delivery</Button> : null}
@@ -73,18 +80,19 @@ export function OrderRow({
         {actions.includes("cancel") ? <Button size="sm" variant="ghost" onClick={() => setDialog("cancel")}>Cancel order</Button> : null}
       </div>
 
-      <ReasonDialog open={dialog === "returnPrice"} onOpenChange={close} title="Return price" requireReason pending={pending}
+      <ReasonDialog open={dialog === "returnPrice"} onOpenChange={close} title="Return price" requireReason pending={isRunning("dialog")}
         description="The purchaser can get a better quote and revise the order." confirmLabel="Return"
-        onConfirm={(reason) => run(() => reviewPurchaseOrderAction({ ...target, decision: "return", reason }), { success: "Price returned." })} />
+        onConfirm={(reason) => run(() => reviewPurchaseOrderAction({ ...target, decision: "return", reason }), { success: "Price returned.", key: "dialog" })} />
       <ReasonDialog open={dialog === "cancel"} onOpenChange={close} title={`Cancel order #${order.order_no}`} requireReason destructive
-        pending={pending} description="The quantity goes back to the request's open balance." confirmLabel="Cancel order"
-        onConfirm={(reason) => run(() => cancelPurchaseOrderAction({ ...target, reason }), { success: "Order cancelled." })} />
-      <ReasonDialog open={dialog === "closeShort"} onOpenChange={close} title="The rest will not arrive" requireReason pending={pending}
+        pending={isRunning("dialog")} description="The quantity goes back to the request's open balance." confirmLabel="Cancel order"
+        onConfirm={(reason) => run(() => cancelPurchaseOrderAction({ ...target, reason }), { success: "Order cancelled.", key: "dialog" })} />
+      <ReasonDialog open={dialog === "closeShort"} onOpenChange={close} title="The rest will not arrive" requireReason pending={isRunning("dialog")}
         description={`${formatQuantity(delivered)} of ${formatQuantity(order.quantity)} ${request.unit} arrived. Deliveries close. The full order amount stays as cost and stays owed to the supplier until the CEO changes the order.`}
         confirmLabel="Close order"
-        onConfirm={(reason) => run(() => closeOrderShortAction({ ...target, reason }), { success: "Order closed." })} />
+        onConfirm={(reason) => run(() => closeOrderShortAction({ ...target, reason }), { success: "Order closed.", key: "dialog" })} />
       {dialog === "revise" ? <OrderDialog open onOpenChange={close} request={request} order={order} /> : null}
       {dialog === "delivery" ? <DeliveryDialog open onOpenChange={close} order={order} unit={request.unit} itemName={request.item_name} /> : null}
+      {confirmDialog}
     </div>
   );
 }

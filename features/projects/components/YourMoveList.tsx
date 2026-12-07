@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChartLine, Truck, Undo2 } from "lucide-react";
+import { ChartLine, FileSpreadsheet, Truck, Undo2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AttentionCount } from "@/components/app/StatusBadge";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const ICONS = {
   delivery: { Icon: Truck, className: "bg-brand-soft text-primary" },
   returned: { Icon: Undo2, className: "bg-danger-soft text-danger" },
   progress: { Icon: ChartLine, className: "bg-muted text-foreground" },
+  estimate: { Icon: FileSpreadsheet, className: "bg-brand-soft text-primary" },
 };
 
 /** Things only the engineer can do, each with one button. */

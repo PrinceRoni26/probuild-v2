@@ -45,7 +45,7 @@ export function DeliveryDialog({
   const [condition, setCondition] = useState<DeliveryCondition>("good");
   const [notes, setNotes] = useState("");
   const [closing, setClosing] = useState(false);
-  const { pending, run } = useRunAction();
+  const { pending, run, isRunning } = useRunAction();
 
   const typed = parseQuantityToHundredths(quantity);
   const typedValue = typed === null ? null : typed / 100;
@@ -58,7 +58,7 @@ export function DeliveryDialog({
     event.preventDefault();
     const ok = await run(
       () => recordDeliveryAction({ orderId: order.id, orderVersion: order.version, deliveryDate, quantity, condition, notes }),
-      { success: "Delivery recorded. The cost now counts as actual." },
+      { success: "Delivery recorded. The cost now counts as actual.", key: "deliver" },
     );
     if (ok) onOpenChange(false);
   }
@@ -90,14 +90,14 @@ export function DeliveryDialog({
 
         <form onSubmit={submit} className="grid gap-4">
           <FormField label="Date received" htmlFor="d-date">
-            <Input id="d-date" type="date" max={manilaToday()} value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} required className="h-11" />
+            <Input id="d-date" name="deliveryDate" type="date" max={manilaToday()} value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} required className="h-11" />
           </FormField>
 
           <div className="grid gap-2">
             <label htmlFor="d-qty" className="text-sm font-medium">Quantity received ({unit})</label>
             <div className="grid grid-cols-[3.25rem_1fr_3.25rem] gap-2">
               <Button type="button" variant="outline" className="h-13" onClick={() => step(-1)} aria-label={`One less ${unit}`}><Minus /></Button>
-              <Input id="d-qty" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required
+              <Input id="d-qty" name="quantity" data-kind="quantity" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} required
                 aria-invalid={tooMany || undefined} className="h-13 text-center text-2xl font-semibold tabular-nums" />
               <Button type="button" variant="outline" className="h-13" onClick={() => step(1)} aria-label={`One more ${unit}`}><Plus /></Button>
             </div>
@@ -128,7 +128,7 @@ export function DeliveryDialog({
           </fieldset>
 
           <FormField label={condition === "good" ? "Notes (optional)" : "What was damaged? (required)"} htmlFor="d-notes">
-            <Textarea id="d-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} required={condition !== "good"}
+            <Textarea id="d-notes" name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} required={condition !== "good"}
               placeholder="e.g. Delivered by truck, received by foreman" />
           </FormField>
 
@@ -147,18 +147,18 @@ export function DeliveryDialog({
           ) : null}
 
           <div className="grid gap-2 border-t pt-4">
-            <Button type="submit" size="lg" className="h-12 text-base" loading={pending} disabled={tooMany || !typed}>
-              {pending ? "Saving…" : `Record ${typedValue === null ? "" : formatQuantity(typedValue)} ${unit} received`}
+            <Button type="submit" size="lg" className="h-12 text-base" loading={isRunning("deliver")} disabled={tooMany || pending}>
+              {isRunning("deliver") ? "Saving…" : `Record ${typedValue === null ? "" : formatQuantity(typedValue)} ${unit} received`}
             </Button>
             <Button type="button" variant="link" onClick={() => setClosing(true)}>The rest won&apos;t arrive — close order short</Button>
           </div>
         </form>
 
-        <ReasonDialog open={closing} onOpenChange={setClosing} title="The rest will not arrive" requireReason pending={pending}
+        <ReasonDialog open={closing} onOpenChange={setClosing} title="The rest will not arrive" requireReason pending={isRunning("close")}
           description={`${formatQuantity(received)} of ${formatQuantity(order.quantity)} ${unit} arrived. Deliveries close. The full order amount stays as cost and stays owed until the CEO changes the order.`}
           confirmLabel="Close order"
           onConfirm={async (reason) => {
-            const ok = await run(() => closeOrderShortAction({ id: order.id, version: order.version, reason }), { success: "Order closed." });
+            const ok = await run(() => closeOrderShortAction({ id: order.id, version: order.version, reason }), { success: "Order closed.", key: "close" });
             if (ok) onOpenChange(false);
             return ok;
           }} />

@@ -6,6 +6,7 @@ import { personName } from "@/features/projects/server/getProjects";
 import { ESTIMATE_STATUS } from "@/features/estimates/utils/estimateLines";
 import { EstimateLinesTable } from "@/features/estimates/components/EstimateLinesTable";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
+import { EstimateDraftSaverProvider } from "@/features/estimates/components/EstimateDraftSaver";
 import { EstimateFilesPanel } from "@/features/estimates/components/EstimateFilesPanel";
 import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
 import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
@@ -52,6 +53,7 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {!openEstimate && approvedEstimate ? (
           <Notice>Starting a revision copies the approved BOQ. The approved estimate stays the baseline until the CEO approves the revision.</Notice>
         ) : null}
+        <EstimateDraftSaverProvider>
         <EstimateFilesPanel
           estimateId={openEstimate?.id ?? null}
           files={openEstimate?.files ?? []}
@@ -67,6 +69,7 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
           ceilingCents={ceilingCents}
           hasWorkbook={Boolean(openEstimate?.files.some((file) => file.kind === "workbook"))}
         />
+        </EstimateDraftSaverProvider>
       </section>,
     );
   } else if (openEstimate && (openEstimate.status === "submitted" || viewer.role === "ceo")) {
@@ -78,7 +81,9 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {openEstimate.status === "returned" && openEstimate.return_reason ? <Notice tone="danger">Returned: {openEstimate.return_reason}</Notice> : null}
         {viewer.role === "ceo" && openEstimate.status === "submitted" && project.status === "planning" ? (
           <EstimateReviewActions estimateId={openEstimate.id} version={openEstimate.version} totalCents={toCents(openEstimate.total)}
-            ceilingCents={ceilingCents} replacesBaseline={Boolean(approvedEstimate)} />
+            ceilingCents={ceilingCents} replacesBaseline={Boolean(approvedEstimate)}
+            engineers={workspace.people.filter((person) => person.role === "engineer")}
+            defaultSiteEngineerId={project.site_engineer_id ?? project.estimate_engineer_id} />
         ) : null}
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />

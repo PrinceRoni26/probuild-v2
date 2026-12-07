@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { flagField, markServerFieldErrors } from "@/lib/fieldErrors";
 import { resubmitSiteRequestAction, submitSiteRequestAction } from "@/actions/siteRequests";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,18 +52,27 @@ export function PublicRequestSheet({
   const unitLabel = edit?.unit ?? line?.unit ?? unit;
   const title = edit ? `Fix & resend #${edit.requestNo}` : line ? (extra ? `More ${line.name}` : line.name) : other?.name ? other.name : "Something not on the plan";
 
+  function fail(result: { error: string; fieldErrors?: Record<string, string> }) {
+    setError(result.error);
+    toast.error(result.error);
+    if (result.fieldErrors) markServerFieldErrors(result.fieldErrors);
+  }
+
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     if (!senderReady(sender)) return onChangeSender();
-    if (typed === null || typed <= 0) return setError("Enter how many you need.");
-    if (!neededBy) return setError("Choose when you need it.");
-    if (above && !aboveReason.trim()) return setError("Say why you need more than the plan.");
+    if (typed === null || typed <= 0) return flagField("sheet-qty", "Enter how many you need.");
+    if (!neededBy) {
+      toast.error("Choose when you need it.", { id: "form-validation" });
+      return setError("Choose when you need it.");
+    }
+    if (above && !aboveReason.trim()) return flagField("sheet-above", "Say why you need more than the plan.");
     const common = { ...sender, quantity, neededBy, priority: "medium" as const, notes, aboveReason: showAbove ? aboveReason : "" };
     startTransition(async () => {
       if (edit) {
         const result = await resubmitSiteRequestAction({ ...common, id: edit.id, version: edit.version });
-        if (!result.ok) return setError(result.error);
+        if (!result.ok) return fail(result);
         toast.success(`Request #${edit.requestNo} sent back to the CEO.`);
         onSent(0);
       } else {
@@ -70,7 +80,7 @@ export function PublicRequestSheet({
         form.set("website", String(new FormData(event.currentTarget).get("website") ?? ""));
         Object.entries({ ...common, projectId, estimateItemId: line?.lineId ?? "", itemName, unit }).forEach(([key, value]) => form.set(key, value));
         const result = await submitSiteRequestAction(form);
-        if (!result.ok) return setError(result.error);
+        if (!result.ok) return fail(result);
         addMine(result.data.requestNo);
         toast.success(`Request #${result.data.requestNo} sent to the CEO.`);
         onSent(result.data.requestNo);
@@ -89,7 +99,7 @@ export function PublicRequestSheet({
           </Button>
         </div>
       }>
-      <form id="site-request-form" onSubmit={submit} className="grid gap-5" aria-busy={pending} noValidate>
+      <form id="site-request-form" onSubmit={submit} className="grid gap-5" aria-busy={pending}>
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </div>
@@ -103,10 +113,10 @@ export function PublicRequestSheet({
         {other ? (
           <div className="grid grid-cols-[1fr_6.5rem] gap-3">
             <FormField label="Item" htmlFor="sheet-item">
-              <Input id="sheet-item" className="h-12 text-base" value={itemName} maxLength={200} onChange={(e) => setItemName(e.target.value)} />
+              <Input id="sheet-item" name="itemName" required className="h-12 text-base" value={itemName} maxLength={200} onChange={(e) => setItemName(e.target.value)} />
             </FormField>
             <FormField label="Unit" htmlFor="sheet-unit">
-              <Input id="sheet-unit" className="h-12 text-base" value={unit} maxLength={40} placeholder="pcs" autoCapitalize="none"
+              <Input id="sheet-unit" name="unit" required className="h-12 text-base" value={unit} maxLength={40} placeholder="pcs" autoCapitalize="none"
                 onChange={(e) => setUnit(e.target.value)} />
             </FormField>
           </div>
@@ -114,7 +124,7 @@ export function PublicRequestSheet({
 
         <FormField label="How many?" htmlFor="sheet-qty">
           <div className="relative">
-            <Input id="sheet-qty" className="h-14 pr-20 text-xl font-semibold tabular-nums" inputMode="decimal" value={quantity} autoFocus={!other || Boolean(other.name)}
+            <Input id="sheet-qty" name="quantity" required data-kind="quantity" className="h-14 pr-20 text-xl font-semibold tabular-nums" inputMode="decimal" value={quantity} autoFocus={!other || Boolean(other.name)}
               placeholder="0" onChange={(e) => setQuantity(e.target.value)} />
             {unitLabel ? <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-base text-muted-foreground">{unitLabel}</span> : null}
           </div>
@@ -123,7 +133,7 @@ export function PublicRequestSheet({
         {showAbove ? (
           <FormField label="Why more than the plan?" htmlFor="sheet-above" hint="The CEO sees this.">
             {above && !extra ? <p className="flex items-center gap-1.5 text-sm text-danger"><AlertTriangle aria-hidden className="size-4" /> More than what is left on the plan.</p> : null}
-            <Textarea id="sheet-above" value={aboveReason} maxLength={1000} onChange={(e) => setAboveReason(e.target.value)} />
+            <Textarea id="sheet-above" name="aboveReason" required={above} value={aboveReason} maxLength={1000} onChange={(e) => setAboveReason(e.target.value)} />
           </FormField>
         ) : null}
 
@@ -131,7 +141,7 @@ export function PublicRequestSheet({
 
         {showNote ? (
           <FormField label="Note (optional)" htmlFor="sheet-notes">
-            <Textarea id="sheet-notes" value={notes} maxLength={1000} placeholder="Brand, size, where to deliver…" onChange={(e) => setNotes(e.target.value)} />
+            <Textarea id="sheet-notes" name="notes" value={notes} maxLength={1000} placeholder="Brand, size, where to deliver…" onChange={(e) => setNotes(e.target.value)} />
           </FormField>
         ) : (
           <button type="button" onClick={() => setShowNote(true)}

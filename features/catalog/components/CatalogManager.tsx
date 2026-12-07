@@ -77,19 +77,19 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
           {form ? (
             <form onSubmit={save} className="grid gap-3">
               <FormField label="Name" htmlFor="c-name">
-                <Input id="c-name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} />
+                <Input id="c-name" name="name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} />
               </FormField>
               <div className="grid gap-3 sm:grid-cols-3">
                 <FormField label="Category" htmlFor="c-category">
-                  <NativeSelect id="c-category" value={form.category} onChange={(e) => set("category", e.target.value as CostCategory)}>
+                  <NativeSelect id="c-category" name="category" value={form.category} onChange={(e) => set("category", e.target.value as CostCategory)}>
                     {COST_CATEGORIES.filter((category) => category.value !== "subcontract").map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
                   </NativeSelect>
                 </FormField>
                 <FormField label="Unit" htmlFor="c-unit">
-                  <Input id="c-unit" value={form.unit} onChange={(e) => set("unit", e.target.value)} required maxLength={40} />
+                  <Input id="c-unit" name="unit" value={form.unit} onChange={(e) => set("unit", e.target.value)} required maxLength={40} />
                 </FormField>
                 <FormField label="Unit cost (₱)" htmlFor="c-cost">
-                  <Input id="c-cost" inputMode="decimal" value={String(form.unitCost)} onChange={(e) => set("unitCost", e.target.value)} required />
+                  <Input id="c-cost" name="unitCost" data-kind="peso" data-allow-zero inputMode="decimal" value={String(form.unitCost)} onChange={(e) => set("unitCost", e.target.value)} required />
                 </FormField>
               </div>
               <label className="flex items-center gap-2 text-sm">

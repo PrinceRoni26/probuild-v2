@@ -9,9 +9,9 @@ export default function GmeaRentalIncomeReview({records,filterKey}: {records:His
   const pagination = useTablePagination(records,filterKey);
   return <div className="space-y-3">
     <p className="text-sm text-slate-600">Review entries across all months. Held payments are excluded from collections. Unconfirmed charges are excluded from outstanding balances. Source values are preserved below.</p>
-    {pagination.pageRows.map(record => <article key={record.id} className="space-y-3 rounded-lg border border-amber-200 p-4">
+    {pagination.pageRows.map(record => <article key={record.id} className="space-y-3 rounded-lg border border-info/20 bg-info-soft/40 p-4">
       <header><h3 className="font-semibold">{record.client} · {record.location || "Location not recorded"}</h3><p className="text-xs text-slate-500">{record.source}</p></header>
-      <ul className="list-disc pl-5 text-sm text-amber-900">{record.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>
+      <ul className="list-disc pl-5 text-sm text-info">{record.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>
       {record.receipts.filter(receipt=>!receipt.confirmed).map(receipt=><p key={receipt.id} className="text-sm">
         Held: {rentalPaymentTypeLabels[receipt.type]} · {formatRentalMoney(receipt.amount)} · {receipt.date ? formatRentalDate(receipt.date) : "Payment date unconfirmed"} · Source {receipt.source}
       </p>)}

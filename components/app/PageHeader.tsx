@@ -47,7 +47,8 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 const NOTICE = {
   info: { className: "border-info/20 bg-info-soft text-info", Icon: Info },
   success: { className: "border-success/20 bg-success-soft text-success", Icon: CircleCheck },
-  warning: { className: "border-warning/20 bg-warning-soft text-warning", Icon: AlertTriangle },
+  // Cautions use the teal info colours with a triangle icon (owner, 2026-12-07, D-053).
+  warning: { className: "border-info/20 bg-info-soft text-info", Icon: AlertTriangle },
   danger: { className: "border-danger/20 bg-danger-soft text-danger", Icon: OctagonAlert },
 } as const;
 
@@ -71,9 +72,9 @@ export function Stat({
   emphasis?: boolean;
 }) {
   return (
-    <div className={`rounded-xl border bg-card p-4 shadow-xs ${emphasis ? "border-attention/60 ring-1 ring-attention/30" : ""}`}>
+    <div className={`@container min-w-0 rounded-xl border bg-card p-4 shadow-xs ${emphasis ? "border-attention/60 ring-1 ring-attention/30" : ""}`}>
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
-      <p className="mt-1.5 text-lg font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-xl">{value}</p>
+      <p className="mt-1.5 text-base font-semibold tracking-tight whitespace-nowrap tabular-nums @[11rem]:text-lg @[14rem]:text-xl">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );

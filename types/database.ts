@@ -1718,6 +1718,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          decisions_cleared_at: string | null
           full_name: string
           id: string
           is_active: boolean
@@ -1727,6 +1728,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          decisions_cleared_at?: string | null
           full_name: string
           id: string
           is_active?: boolean
@@ -1736,6 +1738,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          decisions_cleared_at?: string | null
           full_name?: string
           id?: string
           is_active?: boolean
@@ -2602,6 +2605,7 @@ export type Database = {
         Returns: undefined
       }
       can_read_gmea: { Args: never; Returns: boolean }
+      clear_recent_decisions: { Args: never; Returns: string }
       can_read_gmea_rentals: { Args: never; Returns: boolean }
       can_read_project: { Args: { p_project_id: string }; Returns: boolean }
       can_upload_project_document: {

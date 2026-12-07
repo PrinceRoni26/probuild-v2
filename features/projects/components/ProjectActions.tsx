@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { FormField, NativeSelect } from "@/components/app/FormField";
 import { useRunAction } from "@/components/app/useRunAction";
+import { useConfirm } from "@/components/app/useConfirm";
 import { ProjectFormDialog } from "@/features/projects/components/ProjectFormDialog";
 import type { PersonOption, ProjectRow, ProjectStatus } from "@/types/app";
 
@@ -30,19 +31,21 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
   const [editOpen, setEditOpen] = useState(false);
   const [activateOpen, setActivateOpen] = useState(false);
   const [siteEngineerId, setSiteEngineerId] = useState(project.estimate_engineer_id);
-  const { pending, run } = useRunAction();
+  const { pending, run, isRunning } = useRunAction();
+  const { confirm, confirmDialog } = useConfirm();
   const [movingTo, setMovingTo] = useState<string | null>(null);
 
-  async function activate() {
+  async function activate(event: React.FormEvent) {
+    event.preventDefault();
     const ok = await run(
       () => activateProjectAction({ id: project.id, version: project.version, siteEngineerId }),
-      { success: "Project activated. The site engineer can now request purchases." },
+      { success: "Project activated. The site engineer can now request purchases.", key: "activate" },
     );
     if (ok) setActivateOpen(false);
   }
 
-  function move(step: StatusMove) {
-    if (!window.confirm(step.confirm)) return;
+  async function move(step: StatusMove) {
+    if (!(await confirm({ title: `${step.label}?`, description: step.confirm, confirmLabel: step.label, destructive: step.to === "archived" }))) return;
     setMovingTo(step.to);
     run(() => setProjectStatusAction({ id: project.id, version: project.version, status: step.to }), {
       success: "Project status updated.",
@@ -53,9 +56,9 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
 
   return (
     <div className="flex flex-wrap gap-2">
-      {project.status === "planning" ? (
-        <Button onClick={() => setActivateOpen(true)} disabled={!project.approved_estimate_id || pending}
-          title={project.approved_estimate_id ? undefined : "Approve the estimate first"}>
+      {/* Shown only once the estimate is approved: approving can activate in the same step (D-052). */}
+      {project.status === "planning" && project.approved_estimate_id ? (
+        <Button disabled={pending} onClick={() => setActivateOpen(true)}>
           Activate project
         </Button>
       ) : null}
@@ -78,19 +81,23 @@ export function ProjectActions({ project, engineers }: { project: ProjectRow; en
               The approved estimate becomes the project baseline. Choose the site engineer who will run the project.
             </DialogDescription>
           </DialogHeader>
+          <form onSubmit={activate} className="grid gap-4">
           <FormField label="Site engineer" htmlFor="site-engineer">
-            <NativeSelect id="site-engineer" value={siteEngineerId} onChange={(e) => setSiteEngineerId(e.target.value)}>
+            <NativeSelect id="site-engineer" name="siteEngineerId" required value={siteEngineerId ?? ""} onChange={(e) => setSiteEngineerId(e.target.value)}>
+              <option value="">Choose an engineer…</option>
               {engineers.map((engineer) => (
                 <option key={engineer.id} value={engineer.id}>{engineer.full_name}</option>
               ))}
             </NativeSelect>
           </FormField>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setActivateOpen(false)} disabled={pending}>Cancel</Button>
-            <Button onClick={activate} loading={pending} disabled={!siteEngineerId}>{pending ? "Activating…" : "Activate"}</Button>
+            <Button type="button" variant="outline" onClick={() => setActivateOpen(false)} disabled={pending}>Cancel</Button>
+            <Button type="submit" loading={isRunning("activate")}>{isRunning("activate") ? "Activating…" : "Activate"}</Button>
           </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

@@ -21,20 +21,23 @@ export function ExpenseKindPicker({ form, locked }: { form: ExpenseForm; locked:
   return (
     <fieldset className="grid gap-1.5">
       <legend className="mb-1 text-sm font-medium">{form.categories.length === 4 ? "Kind of expense" : "Type of overhead"}</legend>
-      <div role="radiogroup" className={cn("grid grid-cols-2 gap-2", form.categories.length > 4 ? "sm:grid-cols-5" : "sm:grid-cols-4")}>
+      {/* Sized by the dialog's width, not the screen's: four labels don't fit in a narrow dialog. */}
+      <div className="@container">
+      <div role="radiogroup" className={cn("grid grid-cols-2 gap-2", form.categories.length > 4 ? "@sm:grid-cols-3 @2xl:grid-cols-5" : "@xl:grid-cols-4")}>
         {form.categories.map((value) => {
           const active = value === form.category;
           return (
             <button key={value} type="button" role="radio" aria-checked={active} disabled={locked && !active}
               onClick={() => form.pickCategory(value)}
               className={cn(
-                "min-h-10 rounded-lg border px-2 text-sm font-medium focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
+                "min-h-10 rounded-lg border px-2 py-1.5 text-sm leading-tight font-medium focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
                 active ? "border-primary bg-brand-soft text-brand-deep ring-1 ring-primary" : "border-input bg-card hover:bg-muted/40",
               )}>
               {KIND_BUTTON[value] ?? CATEGORY_SHORT[value]}
             </button>
           );
         })}
+      </div>
       </div>
     </fieldset>
   );
@@ -43,7 +46,7 @@ export function ExpenseKindPicker({ form, locked }: { form: ExpenseForm; locked:
 export function ProjectSelect({ form, locked }: { form: ExpenseForm; locked: boolean }) {
   return (
     <FormField label="Project" htmlFor="expense-project">
-      <NativeSelect id="expense-project" required value={form.projectId} disabled={locked} className="h-10"
+      <NativeSelect id="expense-project" data-field="projectId" required value={form.projectId} disabled={locked} className="h-10"
         onChange={(event) => form.pickProject(event.target.value)}>
         <option value="" disabled>Choose a project…</option>
         {form.projects.map((project) => (
@@ -76,7 +79,7 @@ export function LaborFields({ form }: { form: ExpenseForm }) {
         </FormField>
         {form.splitMode ? null : (
           <FormField label="Total labor cost" htmlFor="expense-amount">
-            <Input id="expense-amount" inputMode="decimal" required placeholder="₱0.00" value={form.amount} onChange={(e) => form.setAmount(e.target.value)} />
+            <Input id="expense-amount" data-field="amount" data-kind="peso" inputMode="decimal" required placeholder="₱0.00" value={form.amount} onChange={(e) => form.setAmount(e.target.value)} />
           </FormField>
         )}
       </div>
@@ -133,7 +136,7 @@ export function OtherFields({ form, expense, today, overhead }: {
           <Input id="expense-ref" name="referenceNo" maxLength={100} defaultValue={expense?.reference_no ?? ""} />
         </FormField>
         <FormField label="Amount" htmlFor="expense-amount">
-          <Input id="expense-amount" inputMode="decimal" required placeholder="₱0.00" value={form.amount} onChange={(e) => form.setAmount(e.target.value)} />
+          <Input id="expense-amount" data-field="amount" data-kind="peso" inputMode="decimal" required placeholder="₱0.00" value={form.amount} onChange={(e) => form.setAmount(e.target.value)} />
         </FormField>
       </div>
       <FormField label={form.category === "other_overhead" ? "What was it for?" : "What was it for? (optional)"} htmlFor="expense-description">

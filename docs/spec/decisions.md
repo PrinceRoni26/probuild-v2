@@ -571,6 +571,134 @@ Built in: `supabase/migrations/20261204000001_expense_workers.sql`, `features/ac
 `scripts/seed-demo.mjs`.
 Still open: what engineers and foremen see of approved expenses; payroll module vs manual labor.
 
+### D-049 — One sidebar for every role, grouped into sections
+Decided by: owner (2026-12-05, asked Claude for the same sidebar on every role, with separators).
+Decision:
+- **Same frame for every role, GMEA included.** The GMEA account now uses V2's deep-teal
+  `AppSidebar` like every other role. This replaces the "old frame" part of D-043 (the old
+  sidebar, mobile top bar and account card). The GMEA *pages* still keep the old look through
+  the `.gmea-legacy` wrapper in their route layouts; the rest of D-043 is unchanged.
+  `features/gmea-legacy/shell/` is no longer used.
+- **Sections with separators.** Every sidebar entry in `lib/auth/routeAccess.ts` names a
+  section (`nav.group`); `NAV_GROUPS` sets their order and labels: **Main**, **Costs**
+  (Company overhead, Cost catalog), **GMEA**, and **Account** (Settings, pinned to the bottom
+  on desktop, no label). Sections are divided by a thin line, and a section with no entries
+  for a role is not shown.
+
+### D-050 — One way to show form errors; tabs switch without a dead pause
+Decided by: owner (2026-12-05, asked Claude for red-border + toast validation on every form,
+and for tabs that respond at once with a loading skeleton).
+Decision:
+- **Form errors (all V2 forms; GMEA keeps its own, D-043).** A bad field gets a red border
+  and a short message under it, the first one is focused, and one toast says how many fields
+  to check. Typing a valid value clears it.
+  - How: `components/app/FormValidation.tsx` (mounted once in `app/layout.tsx`) listens for the
+    browser's `invalid` events, so a form only needs HTML constraints (`required`, `min`,
+    `max`, `minLength`…). `FormField` renders the message slot (`#<id>-error`).
+  - Amounts and quantities: `data-kind="peso"` / `data-kind="quantity"` check the same format
+    the server accepts (`lib/money.ts`) and > 0 unless `data-allow-zero`.
+  - Checks done in code use `flagField(id, message)`; editors without a `<form>` call
+    `validateFields(container)` (estimate editor).
+  - Server: `runAction` returns `fieldErrors` from Zod (keyed by input name and full path);
+    `useRunAction` toasts the error and marks fields whose `name` or `data-field` matches.
+    RPC errors stay toast-only (they are not tied to one field).
+  - Submit buttons stay enabled so the user sees what is missing, except where a field
+    already shows its own "too much" warning (delivery, payment).
+- **Labels and messages.** Required fields show a red `*` after the label (automatic when the
+  field has `required`); optional ones show a small gray "(optional)". Messages name the field:
+  "Project name is required.", "Choose the estimate engineer.", "Date paid can't be in the
+  future.", "Unit price must be more than zero." (`fieldLabel` / `fieldMessage` in
+  `lib/fieldErrors.ts`).
+- **Peso fields show thousands separators** as you type ("1500000" → "1,500,000"), also when a
+  form opens with a value. Any field with `data-kind="peso"` gets it (`lib/pesoInput.ts`, run by
+  `FormValidation`). Letters are dropped and at most 2 decimals are kept. `lib/money.ts` ignores
+  commas, so what is saved does not change.
+- **Dialogs.** The footer (Cancel / Save) sits flush at the bottom edge even when it is inside a
+  `<form>`, and stays visible while the form scrolls (`components/ui/dialog.tsx`).
+- **No double skeletons.** A `loading.tsx` also covers every route below it, so a parent route
+  with its own children keeps its page and loading in a route group (`projects/(list)`,
+  `accounting/(home)`, `gmea-projects/(list)`, `gmea-overview/(home)`, `gmea-rentals/(home)`).
+  Otherwise opening a child showed the parent's skeleton, then the child's. Role-specific
+  skeletons pick by role on the client (`RoleSkeleton`), so `loading.tsx` never waits on the server.
+- **Tabs and pickers that change the URL** (project tabs, All projects / Health, Project
+  expenses project picker, Company overhead month picker) use `components/app/PendingTabs.tsx`:
+  the clicked tab is highlighted at once and the content area shows a skeleton until the
+  server answers. Accounting pages and Settings got `loading.tsx` skeletons. Admin, Payroll
+  and Home are static placeholders and need none.
+
+### D-051 — Pages you already opened come back instantly
+Decided by: owner (2026-12-05: "show the skeleton once, and again only when there is new data").
+Decision:
+- The browser keeps every page and tab the user opened for **3 minutes**
+  (`experimental.staleTimes.dynamic = 180` in `next.config.ts`). Going back to it within that
+  time shows it at once, with no skeleton and no server round trip.
+- It is cleared, so fresh data loads, whenever: the user saves anything (server actions call
+  `revalidatePath`), a notification arrives (`NotificationBell` refreshes), or the user signs
+  in or out (session cookies change). After 3 minutes a page loads fresh again.
+- Hovering or focusing a tab or sidebar link loads that page in the background
+  (`prefetch` on intent), so a first click is usually instant too.
+- The tab skeleton (`TabPanel`) appears only if loading takes longer than 250 ms, so a cached
+  or quick tab never flashes one.
+- Trade-off accepted: a change made by **someone else** can take up to 3 minutes to show on a
+  page the user re-opens, unless a notification refreshes it first.
+
+### D-052 — Fewer clicks for the busiest steps (no rule changes)
+Decided by: owner (2026-12-07: "2, 4, 5, 6, 8, 9 and 10 are plain usability fixes … do this first").
+Decision:
+- **Approve and start (CEO).** Approving an estimate opens one dialog that also picks the site
+  engineer. "Approve and activate" runs the two existing actions in sequence
+  (`reviewEstimateAction`, then `activateProjectAction` with the returned project version); each
+  is still its own RPC with its own checks. "Approve only" keeps the old behavior. If activation
+  fails, the approval stays and the project can be activated later from the project page.
+- **Purchaser "Your move".** An ordered PO whose payment is due stays in "Your move" as
+  **Pay the supplier** (button "Record payment · ₱X") until it is paid. The summary boxes at the
+  top are filters: clicking one shows only those orders, with "Show all" to clear.
+- **PO and payment in one form.** When terms are "Pay before delivery", the PO form offers
+  "Already paid — record the payment too". It uploads the PO, then records the payment with the
+  new order version (two actions, two RPCs). If the payment step fails, the PO is kept and the
+  form switches to the payment step so it can be retried.
+- **Supplier terms default.** A new PO defaults its payment terms to the terms last used for the
+  same supplier (from orders the user can already read), else "Downpayment / credit".
+- **Estimate editor.** Picking a catalog item keeps a unit cost the engineer already typed. The
+  add-line button stays in one place and focuses the new line. The workbook can be uploaded
+  before the first save: uploading saves the draft first. BOQ scope numbering stays **Roman
+  numerals** (I, II, III) as this spec already requires.
+- **App dialogs.** Every browser "Are you sure?" popup is replaced by the app's confirm dialog
+  (`components/app/useConfirm.tsx`); destructive actions use a red confirm button.
+- **Payroll period.** A project's first labor expense defaults to last week (Monday–Sunday,
+  Asia/Manila); later ones still follow on from the previous period.
+
+### D-053 — Decisions stay visible, bounded reads, and UI fixes from the demo
+Decided by: owner (2026-12-07, after the full demo run).
+Decision:
+- **Recently decided (CEO dashboard).** Below "Waiting for your decision", the CEO sees what
+  they approved or returned in the last 30 days (newest first, 5 shown, "Show all"), with the
+  amount, the decision and any return reason. Built from `audit_logs` (actor = the CEO).
+  "Clear list" stores `profiles.decisions_cleared_at` through the `clear_recent_decisions` RPC
+  (migration `20261207000001`); nothing is deleted. Only the CEO approves, so only the CEO has it;
+  the purchaser already has a "Done" tab.
+- **Bounded reads, so pages stay fast as data grows.**
+  - CEO dashboard and engineer home read purchase requests of live projects only
+    (planning / active / on hold), and approved expenses of live projects only.
+  - Purchaser board: all open requests, finished ones (completed / closed / cancelled) from the
+    last 90 days.
+  - Accounting "Things to do": open expenses plus one year of history; unpaid POs are issued
+    orders plus orders settled in the last 90 days.
+  - Company overhead reads only the chosen month (the month picker reads dates only).
+  - Project list reads progress for the listed projects only.
+  - Long lists show 25 rows per page: projects table (`?page=`), expenses tables, purchaser board.
+- **Notices.** The caution notice (`Notice tone="warning"`) uses the teal info colours with its
+  triangle icon, like "Workbook total … matches". Amber stays for badges and counts that mean
+  "needs someone's action" (D-031).
+- **Back links** use the shared `BackLink` (arrow icon), not a "←" character.
+- **Engineer.** A draft or not-started estimate shows in the estimate engineer's "Your move";
+  the overview speaks to them directly. The CEO's "Activate project" button shows only after the
+  estimate is approved (approving can activate in the same step, D-052).
+- **Forms and dialogs.** A field that was flagged red clears itself once code fills it (e.g.
+  picking a catalog item). Sheet footers stack full-width on phones; the sheet body can no
+  longer be scrolled out from under its footer. The expense "kind" buttons size to the dialog's
+  width. Stat cards never break an amount across lines.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

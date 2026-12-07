@@ -22,7 +22,7 @@ export function LaborLineSelect({ lines, value, onChange, onSplit }: {
   return (
     <div className="grid gap-1">
       <FormField label="Estimate labor line" htmlFor="expense-labor-line">
-        <NativeSelect id="expense-labor-line" required value={value} className="h-10" onChange={(event) => onChange(event.target.value)}>
+        <NativeSelect id="expense-labor-line" data-field="allocations" required value={value} className="h-10" onChange={(event) => onChange(event.target.value)}>
           {lines.map(({ line, scope }) => (
             <option key={line.id} value={line.id}>{scope.item_no} {line.description} — {formatPesoValue(line.line_total)} planned</option>
           ))}
@@ -56,7 +56,7 @@ export function LaborSplitField({ lines, split, onChange, onSingle }: {
             {scope.item_no} · {line.description}
             <span className="block text-xs text-muted-foreground">Planned {formatPesoValue(line.line_total)}</span>
           </label>
-          <Input id={`split-${line.id}`} inputMode="decimal" placeholder="₱0.00" value={split[line.id] ?? ""}
+          <Input id={`split-${line.id}`} data-kind="peso" data-allow-zero inputMode="decimal" placeholder="₱0.00" value={split[line.id] ?? ""}
             onChange={(event) => onChange({ ...split, [line.id]: event.target.value })} />
         </div>
       ))}
@@ -90,7 +90,7 @@ export function LineSelectField({ boq, category, value, onChange }: {
   return (
     <FormField label="Estimate line" htmlFor="expense-line"
       hint={allowScope ? "Pick the closest line. Use the whole scope only when no line fits." : undefined}>
-      <NativeSelect id="expense-line" required value={value} className="h-10" onChange={(event) => onChange(event.target.value)}>
+      <NativeSelect id="expense-line" data-field="allocations" required value={value} className="h-10" onChange={(event) => onChange(event.target.value)}>
         <option value="" disabled>Choose…</option>
         {groups.map(({ item, lines }) => (
           <optgroup key={item.id} label={`${item.item_no} ${item.scope}`}>

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { markServerFieldErrors } from "@/lib/fieldErrors";
 import { getDocumentUrlAction, removeDocumentAction, uploadDocumentAction } from "@/actions/documents";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,19 +39,22 @@ export function DocumentsList({
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [removing, setRemoving] = useState<ProjectDocumentRow | null>(null);
-  const { pending, run } = useRunAction();
+  const { pending, run, isRunning } = useRunAction();
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     data.set("projectId", projectId);
-    const ok = await run(() => uploadDocumentAction(data), { success: "Document uploaded." });
+    const ok = await run(() => uploadDocumentAction(data), { success: "Document uploaded.", key: "upload" });
     if (ok) formRef.current?.reset();
   }
 
   async function download(document: ProjectDocumentRow) {
     const result = await getDocumentUrlAction(document.id);
-    if (!result.ok) toast.error(result.error);
+    if (!result.ok) {
+      toast.error(result.error);
+      if (result.fieldErrors) markServerFieldErrors(result.fieldErrors);
+    }
     else window.open(result.data, "_blank", "noopener");
   }
 
@@ -67,7 +71,7 @@ export function DocumentsList({
             <Input id="doc-file" name="file" type="file" required
               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" />
           </FormField>
-          <Button type="submit" loading={pending}>{pending ? "Uploading…" : "Upload"}</Button>
+          <Button type="submit" loading={isRunning("upload")} disabled={pending}>{isRunning("upload") ? "Uploading…" : "Upload"}</Button>
         </form>
       ) : null}
       {documents.length === 0 ? <EmptyState title="No documents yet." /> : null}
@@ -97,9 +101,9 @@ export function DocumentsList({
         confirmLabel="Remove"
         requireReason={false}
         destructive
-        pending={pending}
+        pending={isRunning("remove")}
         onConfirm={(reason) =>
-          removing ? run(() => removeDocumentAction({ id: removing.id, reason }), { success: "Document removed." }) : Promise.resolve(false)
+          removing ? run(() => removeDocumentAction({ id: removing.id, reason }), { success: "Document removed.", key: "remove" }) : Promise.resolve(false)
         }
       />
     </div>

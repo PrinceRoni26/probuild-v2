@@ -14,13 +14,19 @@ function nextStepText(workspace: ProjectWorkspace): string | null {
       ? "The estimate is waiting for your review on the Estimate tab."
       : "The estimate is waiting for CEO review.";
   }
-  if (openEstimate?.status === "returned") return "The CEO returned the estimate. The estimate engineer needs to revise it.";
+  if (openEstimate?.status === "returned") {
+    return viewer.isEstimateEngineer
+      ? "The CEO returned your estimate. Revise it on the Estimate tab and submit it again."
+      : "The CEO returned the estimate. The estimate engineer needs to revise it.";
+  }
   if (approvedEstimate) {
     return viewer.role === "ceo"
       ? "The estimate is approved. Activate the project and choose the site engineer."
       : "The estimate is approved. Waiting for the CEO to activate the project.";
   }
-  return "Waiting for the estimate engineer to prepare and submit the cost estimate.";
+  return viewer.isEstimateEngineer
+    ? "Your move: prepare the cost estimate on the Estimate tab, then submit it to the CEO."
+    : "Waiting for the estimate engineer to prepare and submit the cost estimate.";
 }
 
 export function ProjectOverview({ workspace }: { workspace: ProjectWorkspace }) {

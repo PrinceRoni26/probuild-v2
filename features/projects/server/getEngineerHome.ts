@@ -9,7 +9,10 @@ import { buildEngineerHome, type OpenEstimate } from "@/features/projects/utils/
 /** Data for the engineer's "My projects" page, read through RLS. */
 export async function getEngineerHome(userId: string) {
   const supabase = await createClient();
-  const [projects, { requests }] = await Promise.all([getProjectList(), getPurchaseRequests()]);
+  const projects = await getProjectList();
+  // Requests of live projects only, not every project's history (D-053).
+  const liveIds = projects.filter((project) => ["planning", "active", "on_hold"].includes(project.status)).map((project) => project.id);
+  const { requests } = await getPurchaseRequests({ projectIds: liveIds });
   const ids = projects.map((project) => project.id);
   const approvedIds = projects.map((project) => project.approved_estimate_id).filter((id): id is string => Boolean(id));
 

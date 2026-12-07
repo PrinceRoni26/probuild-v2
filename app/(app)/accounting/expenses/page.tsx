@@ -1,3 +1,5 @@
+import { PendingTabsProvider, TabPanel } from "@/components/app/PendingTabs";
+import { TabContentSkeleton } from "@/components/app/PageSkeletons";
 import { requireRole } from "@/lib/auth/session";
 import { manilaToday } from "@/lib/dates";
 import { EmptyState, PageHeader } from "@/components/app/PageHeader";
@@ -15,12 +17,16 @@ export default async function ProjectExpensesPage({ searchParams }: { searchPara
 
   return (
     <AccountingDialogs projects={projects} expenses={expenses}>
+      <PendingTabsProvider>
       <PageHeader title="Project expenses"
-        description={project ? <ProjectPicker projects={projects} value={project.id} /> : null}
+        description={project ? <ProjectPicker key={project.id} projects={projects} value={project.id} /> : null}
         actions={project?.hasEstimate ? <AddExpenseButton projectId={project.id} /> : null} />
-      {project ? <ProjectExpenses project={project} expenses={expenses} today={manilaToday()} /> : (
-        <EmptyState title="No projects to show.">Expenses can be added once a project is active.</EmptyState>
-      )}
+      <TabPanel currentHref={project ? `/accounting/expenses?project=${project.id}` : "/accounting/expenses"} fallback={<TabContentSkeleton variant="table" />}>
+        {project ? <ProjectExpenses project={project} expenses={expenses} today={manilaToday()} /> : (
+          <EmptyState title="No projects to show.">Expenses can be added once a project is active.</EmptyState>
+        )}
+      </TabPanel>
+      </PendingTabsProvider>
     </AccountingDialogs>
   );
 }

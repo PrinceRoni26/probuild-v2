@@ -44,17 +44,17 @@ export function ProgressUpdateDialog({
         <form onSubmit={submit} className="grid gap-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="Date" htmlFor="pg-date">
-              <Input id="pg-date" type="date" max={manilaToday()} value={progressDate} onChange={(e) => setProgressDate(e.target.value)} required />
+              <Input id="pg-date" name="progressDate" type="date" max={manilaToday()} value={progressDate} onChange={(e) => setProgressDate(e.target.value)} required />
             </FormField>
             <FormField label="Overall progress (%)" htmlFor="pg-percent">
-              <Input id="pg-percent" type="number" min={0} max={100} step="0.01" value={overallPercent} onChange={(e) => setOverallPercent(e.target.value)} required />
+              <Input id="pg-percent" name="overallPercent" type="number" min={0} max={100} step="0.01" value={overallPercent} onChange={(e) => setOverallPercent(e.target.value)} required />
             </FormField>
           </div>
           <FormField label="Work completed" htmlFor="pg-summary">
-            <Textarea id="pg-summary" value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={1000} required />
+            <Textarea id="pg-summary" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={1000} required />
           </FormField>
           <FormField label="Remarks (optional)" htmlFor="pg-remarks">
-            <Textarea id="pg-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={600} />
+            <Textarea id="pg-remarks" name="remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={600} />
           </FormField>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Cancel</Button>

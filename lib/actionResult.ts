@@ -50,7 +50,16 @@ export async function runAction<T>(
     unstable_rethrow(error);
     if (error instanceof UserError) return { ok: false, error: error.message };
     if (error instanceof ZodError) {
-      return { ok: false, error: error.issues[0]?.message ?? "Check the form and try again." };
+      // One message per top-level input key, matched to the form field with that name.
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of error.issues) {
+        const top = issue.path[0];
+        if (typeof top !== "string") continue;
+        const full = issue.path.map(String).join(".");
+        if (!(full in fieldErrors)) fieldErrors[full] = issue.message; // e.g. "boq.0.lines.1.quantity"
+        if (!(top in fieldErrors)) fieldErrors[top] = issue.message;
+      }
+      return { ok: false, error: error.issues[0]?.message ?? "Check the form and try again.", fieldErrors };
     }
     console.error(error);
     return { ok: false, error: "Something went wrong. Please try again." };

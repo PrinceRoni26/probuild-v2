@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
 import { signInAction, type SignInState } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,11 @@ export function LoginForm({ next, initialError }: { next?: string; initialError:
   const [state, formAction, pending] = useActionState<SignInState, FormData>(signInAction, {
     error: initialError,
   });
+
+  // Sign-in errors also show as a toast, like every other form (D-050).
+  useEffect(() => {
+    if (state.error) toast.error(state.error, { id: "sign-in" });
+  }, [state]);
 
   return (
     <div className="w-full max-w-sm">

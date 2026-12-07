@@ -2,7 +2,7 @@ import type { BadgeTone } from "@/components/app/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
 import { formatPeso, formatPesoValue, formatQuantity, sumCents, toCents } from "@/lib/money";
 import {
-  PRIORITY_LABELS, REQUEST_STATUS, UNISSUED_ORDER, deliveredQuantity, isDeliveryDone, lastApprovedPrice, orderMoney, outstandingOnOrder,
+  PAYMENT_TERMS_LABELS, PRIORITY_LABELS, REQUEST_STATUS, UNISSUED_ORDER, activePo, deliveredQuantity, isDeliveryDone, lastApprovedPrice, orderMoney, outstandingOnOrder,
   requestQuantities,
 } from "@/features/purchasing/utils/purchaseStatus";
 import type { OrderWithDeliveries, ProjectStatus, RequestWithOrders } from "@/types/app";
@@ -12,12 +12,13 @@ import type { OrderWithDeliveries, ProjectStatus, RequestWithOrders } from "@/ty
  * Pure helpers — built on the server and passed to the client board.
  */
 
-export type BoardStage = "returned" | "upload" | "order" | "first" | "with_ceo" | "arriving" | "done";
+export type BoardStage = "returned" | "upload" | "pay" | "order" | "first" | "with_ceo" | "arriving" | "done";
 export type BoardTab = "mine" | "waiting" | "done";
 
 export const STAGE_META: Record<BoardStage, { label: string; tone: BadgeTone; tab: BoardTab }> = {
   returned: { label: "Price returned", tone: "danger", tab: "mine" },
   upload: { label: "Upload PO or receipt", tone: "warning", tab: "mine" },
+  pay: { label: "Pay the supplier", tone: "warning", tab: "mine" },
   order: { label: "Order the balance", tone: "warning", tab: "mine" },
   first: { label: "Needs first order", tone: "warning", tab: "mine" },
   with_ceo: { label: "Price with CEO", tone: "muted", tab: "waiting" },
@@ -74,7 +75,31 @@ export function quantitySegments(request: RequestWithOrders): QuantitySegments {
   return { total: Math.max(total, received + issued + ordered + notOrdered), received, issued, ordered, notOrdered };
 }
 
-function stageFor(request: RequestWithOrders): { stage: BoardStage; focus: OrderWithDeliveries | null } {
+/**
+ * Paying is the purchaser's next step when an issued order has an unpaid balance that is
+ * due (D-052): pay before delivery (due on the PO date), downpayment not yet paid, cash on
+ * delivery once something arrived, a credit balance due within 7 days, or no PO at all.
+ */
+export function paymentDue(order: OrderWithDeliveries, today: string) {
+  if (order.status !== "issued") return false;
+  const money = orderMoney(order);
+  if (money.unpaidCents <= 0) return false;
+  const po = activePo(order);
+  if (!po) return true;
+  switch (po.payment_terms) {
+    case "pay_before_delivery":
+      return true;
+    case "cash_on_delivery":
+      return deliveredQuantity(order) > 0;
+    case "downpayment_credit":
+      if (money.paidCents < toCents(po.downpayment)) return true;
+      break;
+  }
+  if (!po.balance_due_date) return false;
+  return (Date.parse(`${po.balance_due_date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000 <= 7;
+}
+
+function stageFor(request: RequestWithOrders, today: string): { stage: BoardStage; focus: OrderWithDeliveries | null } {
   const live = request.orders.filter((order) => order.status !== "cancelled");
   const find = (status: OrderWithDeliveries["status"]) => live.find((order) => order.status === status) ?? null;
   if (request.status !== "approved") return { stage: "done", focus: null };
@@ -82,6 +107,8 @@ function stageFor(request: RequestWithOrders): { stage: BoardStage; focus: Order
   if (returned) return { stage: "returned", focus: returned };
   const upload = find("approved");
   if (upload) return { stage: "upload", focus: upload };
+  const toPay = live.find((order) => paymentDue(order, today));
+  if (toPay) return { stage: "pay", focus: toPay };
   if (requestQuantities(request).balance > 0) return { stage: live.length ? "order" : "first", focus: null };
   const pending = find("price_pending");
   if (pending) return { stage: "with_ceo", focus: pending };
@@ -100,7 +127,7 @@ export function buildBoardItem(
   request: RequestWithOrders,
   context: { projectName: string; projectStatus: ProjectStatus; requestedByName: string; today: string },
 ): BoardItem {
-  const { stage, focus } = stageFor(request);
+  const { stage, focus } = stageFor(request, context.today);
   const quantities = requestQuantities(request);
   const unit = request.unit;
   const arriving = arrivingQuantity(request);
@@ -123,6 +150,14 @@ export function buildBoardItem(
       primaryLabel = "Upload PO or receipt";
       ruleHint = "Upload the signed PO (not a payment), or a receipt if you paid in cash with no PO.";
       break;
+    case "pay": {
+      const unpaid = focus ? orderMoney(focus).unpaidCents : 0;
+      const po = focus ? activePo(focus) : null;
+      whereText = `${formatPeso(unpaid)} unpaid · ${po ? PAYMENT_TERMS_LABELS[po.payment_terms] : "no PO"}`;
+      primaryLabel = `Record payment · ${formatPeso(unpaid)}`;
+      ruleHint = "Upload the receipt or invoice. A payment can't be more than the unpaid balance.";
+      break;
+    }
     case "order":
       whereText = arriving > 0
         ? `${plural(liveOrders, "order")} placed · ${formatQuantity(arriving)} ${unit} still arriving`
@@ -231,4 +266,12 @@ export function boardSummary(items: BoardItem[]) {
     toPay: formatPeso(toPay),
     late: items.filter((item) => item.due?.late).length,
   };
+}
+
+/** Whether a request belongs under one of the five step boxes (clicking a box filters the list). */
+export function matchesStat(item: BoardItem, key: PipelineStat["key"]) {
+  if (item.request.status !== "approved") return false;
+  if (key === "needs_order") return item.quantities.balance > 0;
+  const status = { returned: "price_returned", upload: "approved", with_ceo: "price_pending", arriving: "issued" }[key as string];
+  return Boolean(status) && item.request.orders.some((order) => order.status === status);
 }

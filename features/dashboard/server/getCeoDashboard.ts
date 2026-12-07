@@ -17,6 +17,8 @@ import { laborDecision } from "@/features/dashboard/utils/laborDecision";
 import { requestCostBuckets } from "@/features/costs/utils/costSummary";
 import type { BoqItemWithLines, EstimateItemRow, RequestWithOrders } from "@/types/app";
 
+const LIVE: string[] = ["planning", "active", "on_hold"];
+
 /** Quantity a request takes from its estimate line (closed requests count only what was ordered). */
 function quantityTaken(request: RequestWithOrders) {
   if (request.status === "cancelled") return 0;
@@ -29,13 +31,17 @@ function quantityTaken(request: RequestWithOrders) {
 /** Everything the CEO dashboard shows, read through RLS. */
 export async function getCeoDashboard() {
   const supabase = await createClient();
-  const [projects, people, estimates, { requests }, expenses] = await Promise.all([
-    getProjectList(),
+  const projects = await getProjectList();
+  // Live projects only: finished ones have nothing waiting and would grow every year (D-053).
+  const liveIds = projects.filter((project) => LIVE.includes(project.status)).map((project) => project.id);
+  const [people, estimates, { requests }, submittedExpenses, approvedExpenses] = await Promise.all([
     getPeople(),
     getPendingEstimates(),
-    getPurchaseRequests(),
-    getExpenses({ statuses: ["submitted", "approved"] }),
+    getPurchaseRequests({ projectIds: liveIds }),
+    getExpenses({ statuses: ["submitted"] }),
+    getExpenses({ statuses: ["approved"], projectIds: liveIds }),
   ]);
+  const expenses = [...submittedExpenses, ...approvedExpenses];
   const waitingExpenses = expenses.filter((expense) => expense.status === "submitted");
 
   const approvedIds = projects.map((project) => project.approved_estimate_id).filter((id): id is string => Boolean(id));

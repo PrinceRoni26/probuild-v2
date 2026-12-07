@@ -1,5 +1,9 @@
 "use client";
 
+import type { PipelineStat } from "@/features/purchasing/utils/purchaserBoard";
+import { SupplierTermsProvider } from "@/features/purchasing/components/SupplierTerms";
+import { PipelineCards } from "@/features/purchasing/components/PurchaserSummary";
+import { lastTermsBySupplier } from "@/features/purchasing/utils/purchaseStatus";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -7,12 +11,13 @@ import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/app/PageHeader";
 import { AttentionCount } from "@/components/app/StatusBadge";
 import { cn } from "@/lib/utils";
-import { STAGE_META, type BoardItem, type BoardTab } from "@/features/purchasing/utils/purchaserBoard";
+import { STAGE_META, type BoardItem, type BoardTab, matchesStat } from "@/features/purchasing/utils/purchaserBoard";
 import type { PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
 import { PurchaserBoardTable } from "@/features/purchasing/components/PurchaserBoardTable";
 import { PurchaserBoardCard } from "@/features/purchasing/components/PurchaserBoardCard";
 import { PurchaseRequestDetail } from "@/features/purchasing/components/PurchaseRequestDetail";
 import { QuantityLegend } from "@/features/purchasing/components/QuantityBar";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 type Filter = BoardTab | "all";
 
@@ -30,13 +35,16 @@ const EMPTY: Record<Filter, string> = {
   all: "Nothing assigned to you yet.",
 };
 
-export function PurchaserBoard({ items, userId }: { items: BoardItem[]; userId: string }) {
+export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; stats: PipelineStat[]; userId: string }) {
+  // A step box clicked above the list (D-052); null shows the tabs as usual.
+  const [stepFilter, setStepFilter] = useState<PipelineStat["key"] | null>(null);
   const [tab, setTab] = useState<Filter>(items.some((item) => STAGE_META[item.stage].tab === "mine") ? "mine" : "all");
   const [query, setQuery] = useState("");
   const [projectName, setProjectName] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetId, setSheetId] = useState<string | null>(null);
 
+  const supplierTerms = useMemo(() => lastTermsBySupplier(items.map((item) => item.request)), [items]);
   const projects = useMemo(() => [...new Set(items.map((item) => item.projectName))].sort(), [items]);
   const counts = useMemo(() => {
     const result: Record<Filter, number> = { mine: 0, waiting: 0, done: 0, all: items.length };
@@ -47,16 +55,25 @@ export function PurchaserBoard({ items, userId }: { items: BoardItem[]; userId: 
   const needle = query.trim().toLowerCase();
   const visible = items.filter(
     (item) =>
-      (tab === "all" || STAGE_META[item.stage].tab === tab) &&
+      (stepFilter ? matchesStat(item, stepFilter) : tab === "all" || STAGE_META[item.stage].tab === tab) &&
       (!projectName || item.projectName === projectName) &&
       (!needle || item.searchText.includes(needle)),
   );
+  const pages = usePagination(visible, { resetKey: [tab, stepFilter, projectName, needle].join("|") });
   const selected = visible.find((item) => item.request.id === selectedId) ?? visible[0] ?? null;
   const sheetItem = items.find((item) => item.request.id === sheetId) ?? null;
   const viewerFor = (item: BoardItem): PurchaseViewer => ({ role: "purchaser", userId, isSiteEngineer: false, projectStatus: item.projectStatus });
   const canAct = (item: BoardItem) => item.request.purchaser_id === userId && ["active", "on_hold"].includes(item.projectStatus);
 
   return (
+    <SupplierTermsProvider terms={supplierTerms}>
+    <PipelineCards stats={stats} selected={stepFilter} onSelect={setStepFilter} />
+    {stepFilter ? (
+      <p className="hidden items-center gap-2 text-sm md:flex" aria-live="polite">
+        Showing <strong>{stats.find((stat) => stat.key === stepFilter)?.label}</strong>
+        <button type="button" className="text-primary underline underline-offset-4" onClick={() => setStepFilter(null)}>Show all</button>
+      </p>
+    ) : null}
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="grid gap-3 xl:rounded-xl xl:border xl:bg-card xl:shadow-xs">
         <div className="grid gap-3 xl:px-4 xl:pt-4">
@@ -113,13 +130,14 @@ export function PurchaserBoard({ items, userId }: { items: BoardItem[]; userId: 
         ) : (
           <>
             <div className="hidden xl:block">
-              <PurchaserBoardTable items={visible} selectedId={selected?.request.id ?? null} onSelect={setSelectedId} />
+              <PurchaserBoardTable items={pages.pageItems} selectedId={selected?.request.id ?? null} onSelect={setSelectedId} />
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
-              {visible.map((item) => (
+              {pages.pageItems.map((item) => (
                 <PurchaserBoardCard key={item.request.id} item={item} canAct={canAct(item)} onOpen={() => setSheetId(item.request.id)} />
               ))}
             </div>
+            <div className="xl:px-3"><Pagination {...pages} label="requests" /></div>
           </>
         )}
         <div className="hidden px-4 pb-4 xl:block"><QuantityLegend /></div>
@@ -138,5 +156,6 @@ export function PurchaserBoard({ items, userId }: { items: BoardItem[]; userId: 
         </DialogContent>
       </Dialog>
     </div>
+    </SupplierTermsProvider>
   );
 }

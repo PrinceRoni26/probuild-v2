@@ -1,3 +1,5 @@
+import { SupplierTermsProvider } from "@/features/purchasing/components/SupplierTerms";
+import { lastTermsBySupplier } from "@/features/purchasing/utils/purchaseStatus";
 import { EmptyState, Notice, Stat } from "@/components/app/PageHeader";
 import { manilaToday } from "@/lib/dates";
 import { buildMaterialPlan, plannedLineOptions as linesFor, planStats } from "@/features/purchasing/utils/materialPlan";
@@ -21,6 +23,7 @@ export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
   const purchasers = people.filter((person) => person.role === "purchaser");
 
   return (
+    <SupplierTermsProvider terms={lastTermsBySupplier(purchases)}>
     <div className="grid gap-4">
       {project.status === "on_hold" ? (
         <Notice tone="warning">This project is on hold. You can still record deliveries; new requests and CEO approvals resume when it is active again.</Notice>
@@ -54,5 +57,6 @@ export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
         </details>
       ) : null}
     </div>
+    </SupplierTermsProvider>
   );
 }

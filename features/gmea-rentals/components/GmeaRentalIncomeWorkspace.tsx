@@ -43,8 +43,8 @@ export default function GmeaRentalIncomeWorkspace({ state }: { state: RentalInco
         { label: "Outstanding at month-end", value: formatRentalMoney(state.outstanding), hint: "Confirmed rental charges only" },
       ]} />
       <p className="text-xs text-slate-500">Other collections: {formatRentalMoney(summary.otherPayments)}. Balances use currently posted receipts through month-end.</p>
-      {state.unconfirmedBalances > 0 && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{state.unconfirmedBalances} historical charges are unconfirmed and excluded from outstanding balances. See Needs review for the original entries.</p>}
-      {summary.unclassifiedCount > 0 && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      {state.unconfirmedBalances > 0 && <p role="status" className="rounded-lg border border-info/20 bg-info-soft p-3 text-sm text-info">{state.unconfirmedBalances} historical charges are unconfirmed and excluded from outstanding balances. See Needs review for the original entries.</p>}
+      {summary.unclassifiedCount > 0 && <p role="status" className="rounded-lg border border-info/20 bg-info-soft p-3 text-sm text-info">
         {summary.unclassifiedCount} {summary.unclassifiedCount === 1 ? "receipt has" : "receipts have"} no payment type. {summary.unclassifiedCount === 1 ? "It is" : "They are"} included in total and other collections.
       </p>}
       {view === "analytics" ? <RentalIncomeCharts rentals={state.filteredRentals} month={month} /> : view === "transactions" || view === "monthly" ? <>

@@ -44,7 +44,7 @@ export function PostUpdatePanel({
       </header>
       <form onSubmit={submit} className="grid gap-4 p-4">
         <FormField label="Date" htmlFor="pu-date">
-          <Input id="pu-date" type="date" max={manilaToday()} value={progressDate} onChange={(e) => setProgressDate(e.target.value)} required className="h-11" />
+          <Input id="pu-date" name="progressDate" type="date" max={manilaToday()} value={progressDate} onChange={(e) => setProgressDate(e.target.value)} required className="h-11" />
         </FormField>
         <div className="grid gap-1.5">
           <label htmlFor="pu-percent" className="text-sm font-medium">Overall progress</label>
@@ -52,7 +52,7 @@ export function PostUpdatePanel({
             <input type="range" min={0} max={100} step={1} value={Number(percent) || 0} onChange={(e) => setPercent(e.target.value)}
               aria-label="Overall progress slider" className="h-11 flex-1 accent-primary" />
             <div className="relative w-24">
-              <Input id="pu-percent" type="number" min={0} max={100} step="0.01" value={percent} onChange={(e) => setPercent(e.target.value)}
+              <Input id="pu-percent" name="overallPercent" type="number" min={0} max={100} step="0.01" value={percent} onChange={(e) => setPercent(e.target.value)}
                 required className="h-11 pr-7 text-right font-semibold tabular-nums" />
               <span aria-hidden className="absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">%</span>
             </div>
@@ -64,11 +64,11 @@ export function PostUpdatePanel({
           ) : null}
         </div>
         <FormField label="What was done" htmlFor="pu-summary">
-          <Textarea id="pu-summary" value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={1000} required
+          <Textarea id="pu-summary" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={1000} required
             placeholder="e.g. Second-floor CHB walls 60% done" className="min-h-20" />
         </FormField>
         <FormField label="Remarks (optional)" htmlFor="pu-remarks">
-          <Textarea id="pu-remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={600} placeholder="Delays, crew size, issues" />
+          <Textarea id="pu-remarks" name="remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={600} placeholder="Delays, crew size, issues" />
         </FormField>
         <Button type="submit" size="lg" className="h-11 text-base" loading={pending}>{pending ? "Posting…" : "Post update"}</Button>
       </form>
