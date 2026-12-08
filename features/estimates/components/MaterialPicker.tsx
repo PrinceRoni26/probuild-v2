@@ -222,7 +222,7 @@ export function MaterialPicker({
                     return (
                       <li key={item.id} role="option" aria-selected={index === active}>
                         <button type="button" onClick={() => pick(item)} onMouseEnter={() => setActive(index)}
-                          className={cn("flex w-full items-center gap-3 border-b px-5 py-2.5 text-left",
+                          className={cn("flex w-full items-center gap-3 border-b px-5 py-2.5 text-left transition-colors hover:bg-muted/60",
                             index === active && "bg-brand-soft", entry?.catalogItem?.id === item.id && "font-semibold")}>
                           <span className="min-w-0 flex-1">
                             {item.name}
@@ -246,7 +246,7 @@ export function MaterialPicker({
             {query.trim() ? (
               <li role="option" aria-selected={active === results.length}>
                 <button type="button" onClick={pickNew} onMouseEnter={() => setActive(results.length)}
-                  className={cn("flex w-full items-center gap-2 px-5 py-3 text-left font-medium text-primary", active === results.length && "bg-brand-soft")}>
+                  className={cn("flex w-full items-center gap-2 px-5 py-3 text-left font-medium text-primary transition-colors hover:bg-muted/60", active === results.length && "bg-brand-soft")}>
                   <Plus className="size-4" aria-hidden />
                   {results.length === 0 ? "Not in the catalog. " : ""}Add “{query.trim()}” as a new item
                 </button>

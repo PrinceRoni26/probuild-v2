@@ -37,7 +37,7 @@ export function ChangePasswordForm() {
       <FormField label="Current password" htmlFor="pw-current">
         <Input id="pw-current" name="current" required type={type} autoComplete="current-password" className="h-11" value={current} onChange={(e) => setCurrent(e.target.value)} />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField label="New password" htmlFor="pw-new" hint="At least 8 characters.">
           <Input id="pw-new" name="next" required minLength={8} type={type} autoComplete="new-password" className="h-11" value={next} onChange={(e) => setNext(e.target.value)} />
         </FormField>

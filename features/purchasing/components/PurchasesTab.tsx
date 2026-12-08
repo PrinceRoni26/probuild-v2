@@ -4,7 +4,7 @@ import { lastTermsBySupplier } from "@/features/purchasing/utils/purchaseStatus"
 import { EmptyState, Notice, Stat } from "@/components/app/PageHeader";
 import { manilaToday } from "@/lib/dates";
 import { buildMaterialPlan, plannedLineOptions as linesFor, planStats } from "@/features/purchasing/utils/materialPlan";
-import { RequestCard } from "@/features/purchasing/components/RequestCard";
+import { RequestHistory } from "@/features/purchasing/components/RequestHistory";
 import { MaterialPlan } from "@/features/purchasing/components/MaterialPlan";
 import type { PlannedLineOption } from "@/features/purchasing/components/PurchaseRequestDialog";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
@@ -50,10 +50,8 @@ export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
             Request history ({purchases.length})
             <span className="text-xs font-normal text-muted-foreground group-open:hidden">Show every request and order</span>
           </summary>
-          <div className="grid gap-3 border-t p-4">
-            {purchases.map((request) => (
-              <RequestCard key={request.id} request={request} viewer={purchaseViewer} people={people} plannedLines={plannedLines} />
-            ))}
+          <div className="border-t p-4">
+            <RequestHistory purchases={purchases} viewer={purchaseViewer} people={people} plannedLines={plannedLines} />
           </div>
         </details>
       ) : null}

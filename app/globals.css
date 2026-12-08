@@ -132,8 +132,9 @@
   --muted-foreground: #4f5f67;
 
   /* Amber: only for things that need someone's action */
-  --attention: #f59e0b;
-  --attention-foreground: #1f1300;
+  /* Highlight for "needs someone's action": teal, not amber (D-090). Status colours stay as they are. */
+  --attention: #1a747c;
+  --attention-foreground: #ffffff;
 
   --destructive: #b42318;
   --border: #dbe3e6;
@@ -180,8 +181,15 @@
   h1, h2, h3 {
     @apply font-heading tracking-tight;
   }
-  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), select:not(:disabled), summary, label[for] {
+  /* Anything clickable shows the hand cursor (design.md). */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="menuitem"], [role="option"],
+  [role="menuitemcheckbox"], [role="menuitemradio"], a[href], select:not(:disabled), summary, label[for],
+  input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="file"]:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)), label:has(> input[type="radio"]:not(:disabled)) {
     cursor: pointer;
+  }
+  button:disabled, select:disabled, [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 }
 
@@ -195,9 +203,8 @@
 
 /* GMEA scope: old fonts, text colour, radii, letter-spacing and Tailwind v3 border default. */
 .gmea-legacy {
-  --gmea-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  --font-inter: var(--gmea-font);
-  --font-montserrat: var(--gmea-font);
+  /* GMEA pages use the app's own fonts now (D-086); --gmea-font is kept for old references. */
+  --gmea-font: var(--font-sans);
   --radius-xs: 0.125rem;
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
@@ -260,10 +267,10 @@
    (Its [data-workspace] and body[data-workspace-theme] rules were inactive there:
    nothing set those attributes, so they are not carried over.) */
 .workspace-surface {
-  border-radius: var(--workspace-panel-radius, 16px);
-  border-color: transparent;
-  background: #fff;
-  box-shadow: var(--workspace-panel-shadow);
+  /* App card style (D-086). */
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(16 24 40 / 5%);
 }
 .workspace-header-actions :is(button, a):is([class*="bg-white"], [class*="bg-teal"], [class*="bg-[#076d69]"]):not([class*="text-rose"]):not([class*="text-red"]) {
   min-height: 40px;
@@ -276,9 +283,9 @@
   font-weight: 500;
   box-shadow: 0 2px 6px rgb(7 109 105 / 8%);
 }
-.workspace-header-actions :is(button, a):is([class*="bg-white"], [class*="bg-teal"], [class*="bg-[#076d69]"]):not([class*="text-rose"]):not([class*="text-red"]):hover { background-color: #065c59; }
+.workspace-header-actions :is(button, a):is([class*="bg-white"], [class*="bg-teal"], [class*="bg-[#076d69]"]):not([class*="text-rose"]):not([class*="text-red"]):hover { opacity: .85; }
 .workspace-header-actions .workspace-secondary-action { background: #fff !important; color: #076d69 !important; border: 1px solid #076d69 !important; box-shadow: none !important; }
-.workspace-header-actions .workspace-secondary-action:hover { background: #f4faf7 !important; }
+.workspace-header-actions .workspace-secondary-action:hover { background: var(--muted) !important; }
 .workspace-header-actions :is(button, a):focus-visible { outline: 2px solid #076d69; outline-offset: 3px; }
 .workspace-header-actions :is(button, a):disabled { opacity: .55; }
 .workspace-header-actions select { max-width: 100%; min-width: 0; border: 1px solid #e1e9e7; font-size: 13px; font-weight: 400; border-radius: 10px; }
@@ -287,9 +294,9 @@
 }
 .skeleton-surface {
   min-width: 0;
-  background-color: #fff;
-  border-radius: var(--workspace-panel-radius, 16px);
-  box-shadow: var(--workspace-panel-shadow, 0 0 0 1px #e4e7ec);
+  background-color: var(--card);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(16 24 40 / 5%);
 }
 .skeleton-placeholder {
   background-color: #f6f8fa;
@@ -361,4 +368,24 @@
   .gmea-legacy .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem; margin-bottom: 0; }
   :where(.gmea-legacy .divide-y > :not(:last-child)) { border-top-width: 0; border-bottom-width: 0; }
   .gmea-legacy .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-bottom-width: 0; border-style: solid; }
+}
+
+/* GMEA pages sit inside the shared app frame, which already pads the page and sets its width.
+   Drop the old GMEA page wrapper's own padding, height, background and max width so GMEA pages
+   line up with every other page (D-086). Unlayered, so it wins over the Tailwind utilities. */
+.gmea-page > :is(main, div, section) {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+.gmea-page > :is(main, div, section) > .mx-auto {
+  max-width: none;
+}
+
+/* GMEA cards and panels in the app's card style: 12px corners, app border, light shadow (D-086). */
+.gmea-page .workspace-surface,
+.gmea-page [class*="rounded-[16px]"],
+.gmea-page [class*="rounded-[20px]"],
+.gmea-page [class*="rounded-[22px]"] {
+  border-radius: 0.75rem;
 }

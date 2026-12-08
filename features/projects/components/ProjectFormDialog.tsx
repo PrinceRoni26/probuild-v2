@@ -86,7 +86,7 @@ export function ProjectFormDialog({
             </FormField>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <FormField label="Budget ceiling (₱)" htmlFor="p-budget">
+            <FormField label="Budget ceiling (₱)" htmlFor="p-budget" hint="Highest contract price allowed">
               <Input id="p-budget" name="budgetCeiling" inputMode="decimal" data-kind="peso" value={String(form.budgetCeiling)} onChange={(e) => set("budgetCeiling", e.target.value)} required placeholder="0.00" />
             </FormField>
             <FormField label="Start date" htmlFor="p-start">

@@ -18,7 +18,7 @@ export default async function ProjectExpensesPage({ searchParams }: { searchPara
   return (
     <AccountingDialogs projects={projects} expenses={expenses}>
       <PendingTabsProvider>
-      <PageHeader title="Project expenses"
+      <PageHeader title="Project Expenses"
         description={project ? <ProjectPicker key={project.id} projects={projects} value={project.id} /> : null}
         actions={project?.hasEstimate ? <AddExpenseButton projectId={project.id} /> : null} />
       <TabPanel currentHref={project ? `/accounting/expenses?project=${project.id}` : "/accounting/expenses"} fallback={<TabContentSkeleton variant="table" />}>

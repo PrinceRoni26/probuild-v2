@@ -12,7 +12,7 @@ export default async function AccountingPage() {
   const data = thingsToDo({ expenses, unpaid, projects, today });
   return (
     <AccountingDialogs projects={projects} expenses={expenses}>
-      <PageHeader title="Things to do" description="Fix what the CEO returned, pay suppliers on time, and keep labor up to date."
+      <PageHeader title="Things to Do" description="Fix what the CEO returned, pay suppliers on time, and keep labor up to date."
         actions={<AddExpenseButton />} />
       <ThingsToDo data={data} projectNames={names} today={today} />
     </AccountingDialogs>

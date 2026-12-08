@@ -35,7 +35,7 @@ export function PostUpdatePanel({
   }
 
   return (
-    <section aria-labelledby="post-update" className={cn("rounded-xl border bg-card shadow-xs", stale && "border-attention/70 ring-1 ring-attention/30")}>
+    <section aria-labelledby="post-update" className={cn("rounded-xl border bg-card shadow-xs", stale && "border-primary/40")}>
       <header className="border-b px-4 py-3">
         <h2 id="post-update" className="text-lg font-semibold text-brand-deep">Post an update</h2>
         <p className={cn("text-sm", stale ? "text-warning" : "text-muted-foreground")}>

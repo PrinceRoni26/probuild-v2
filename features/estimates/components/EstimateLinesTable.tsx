@@ -1,12 +1,27 @@
-import { Fragment } from "react";
+"use client";
+
+import { Fragment, useState } from "react";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatPeso, formatPesoValue, formatQuantity } from "@/lib/money";
 import { boqUnitCostCents, categoryLabel, groupByLocation, storedBoqCents } from "@/features/estimates/utils/estimateLines";
+import { itemCost, type EstimateMoney } from "@/features/estimates/utils/quotation";
 import type { BoqItemWithLines } from "@/types/app";
+import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SearchField } from "@/components/app/ListControls";
 
-/** BOQ items with their detailed lines (read-only). */
-export function EstimateLinesTable({ boq, total }: { boq: BoqItemWithLines[]; total: number | string }) {
+/**
+ * BOQ items with their detailed lines (read-only). Each BOQ row's amount and unit cost include
+ * CP + OCM, as on the Excel's BOQ tab; the lines under it are direct costs (D-082).
+ */
+export function EstimateLinesTable({ boq, money }: { boq: BoqItemWithLines[]; money: EstimateMoney }) {
+  // Search by scope or line; 5 BOQ items a page. Totals below are always the whole estimate (D-089).
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = boq.filter((item) => !needle || [item.scope, ...item.lines.map((line) => line.description)].join(" ").toLowerCase().includes(needle));
+  const pages = usePagination(shown, { pageSize: 5, resetKey: needle });
   return (
+    <div className="grid gap-2">
+    {boq.length > 5 ? <SearchField value={query} onChange={setQuery} placeholder="Scope or material" label="Search the estimate" /> : null}
     <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <Table>
         <TableHeader>
@@ -21,8 +36,8 @@ export function EstimateLinesTable({ boq, total }: { boq: BoqItemWithLines[]; to
           </TableRow>
         </TableHeader>
         <TableBody>
-          {boq.map((item) => {
-            const totalCents = storedBoqCents(item);
+          {pages.pageItems.map((item) => {
+            const totalCents = itemCost(storedBoqCents(item), money.numbers).totalCents;
             const unitCents = boqUnitCostCents(totalCents, item.quantity);
             return (
               <Fragment key={item.id}>
@@ -69,12 +84,32 @@ export function EstimateLinesTable({ boq, total }: { boq: BoqItemWithLines[]; to
           })}
         </TableBody>
         <TableFooter>
+          <TableRow className="font-normal">
+            <TableCell colSpan={6}>Total direct cost (cost budget)</TableCell>
+            <TableCell className="text-right tabular-nums">{formatPeso(money.directCents)}</TableCell>
+          </TableRow>
+          <TableRow className="font-normal">
+            <TableCell colSpan={6}>Total indirect cost ({money.labels})</TableCell>
+            <TableCell className="text-right tabular-nums">{formatPeso(money.indirectCents)}</TableCell>
+          </TableRow>
           <TableRow>
-            <TableCell colSpan={6}>Estimate total (cost)</TableCell>
-            <TableCell className="text-right tabular-nums">{formatPesoValue(total)}</TableCell>
+            <TableCell colSpan={6}>Total project cost</TableCell>
+            <TableCell className="text-right tabular-nums">{formatPeso(money.projectCents)}</TableCell>
+          </TableRow>
+          {money.discountCents ? (
+            <TableRow className="font-normal">
+              <TableCell colSpan={6}>Discount</TableCell>
+              <TableCell className="text-right tabular-nums">−{formatPeso(money.discountCents)}</TableCell>
+            </TableRow>
+          ) : null}
+          <TableRow>
+            <TableCell colSpan={6}>{money.grandLabel} · contract price</TableCell>
+            <TableCell className="text-right tabular-nums">{formatPeso(money.contractCents)}</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
+    </div>
+    <Pagination {...pages} label="BOQ items" />
     </div>
   );
 }

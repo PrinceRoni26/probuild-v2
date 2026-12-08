@@ -11,6 +11,8 @@ import { rowTitle } from "@/features/accounting/utils/unpaid";
 import type { ExpenseWithAllocations } from "@/types/app";
 import { KindTag } from "@/features/accounting/components/KindTag";
 import { useAccountingDialogs } from "@/features/accounting/components/AccountingDialogs";
+import { ArrowRight } from "lucide-react";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 type Data = ReturnType<typeof thingsToDo>;
 
@@ -36,6 +38,11 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
   const where = (expense: ExpenseWithAllocations) => (expense.project_id ? projectNames[expense.project_id] ?? "Project" : "Overhead");
   const { tiles } = data;
 
+  // Each list shows 5 a page, so the page fits on one screen (D-089).
+  const returnedPages = usePagination(data.returned, { pageSize: 5 });
+  const paymentsDuePages = usePagination(data.paymentsDue, { pageSize: 5 });
+  const laborPages = usePagination(data.labor, { pageSize: 5 });
+  const waitingPages = usePagination(data.waiting, { pageSize: 5 });
   return (
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -51,8 +58,8 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
         <div className="grid gap-4">
           <Panel title="Returned by the CEO" count={data.returned.length}>
             {data.returned.length === 0 ? <Empty>Nothing returned. Good.</Empty> : (
-              <ul className="divide-y">
-                {data.returned.map((expense) => (
+              <><ul className="divide-y">
+                {returnedPages.pageItems.map((expense) => (
                   <li key={expense.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-4">
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2 font-medium">
@@ -65,14 +72,15 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                   </li>
                 ))}
               </ul>
+              <div className="px-3"><Pagination {...returnedPages} label="items" /></div></>
             )}
           </Panel>
 
           <Panel title="Supplier payments due" count={data.paymentsDue.length}
-            aside={<Link href="/accounting/unpaid-pos" className="text-sm text-primary underline underline-offset-4">All unpaid POs →</Link>}>
+            aside={<Link href="/accounting/unpaid-pos" className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm font-medium text-primary transition-colors hover:bg-muted">All unpaid POs <ArrowRight className="size-4" aria-hidden /></Link>}>
             {data.paymentsDue.length === 0 ? <Empty>No supplier payment is overdue or due in the next 7 days.</Empty> : (
-              <ul className="divide-y">
-                {data.paymentsDue.map((row) => (
+              <><ul className="divide-y">
+                {paymentsDuePages.pageItems.map((row) => (
                   <li key={row.order.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center sm:gap-4">
                     <div className="min-w-0">
                       <p className="font-medium">{rowTitle(row)} · {row.order.supplier_name}</p>
@@ -87,13 +95,14 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                   </li>
                 ))}
               </ul>
+              <div className="px-3"><Pagination {...paymentsDuePages} label="items" /></div></>
             )}
           </Panel>
 
           <Panel title="Labor not entered yet" count={data.labor.filter((entry) => entry.gap.kind !== "returned").length}>
             {data.labor.length === 0 ? <Empty>Labor is up to date on every active project.</Empty> : (
-              <ul className="divide-y">
-                {data.labor.map(({ project, gap }) => (
+              <><ul className="divide-y">
+                {laborPages.pageItems.map(({ project, gap }) => (
                   <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
                       <p className="font-medium">
@@ -113,14 +122,15 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                   </li>
                 ))}
               </ul>
+              <div className="px-3"><Pagination {...laborPages} label="items" /></div></>
             )}
           </Panel>
         </div>
 
         <Panel title="Waiting for the CEO" count={0} aside={<span className="text-sm text-muted-foreground">{data.waiting.length}</span>}>
           {data.waiting.length === 0 ? <Empty>Nothing waiting.</Empty> : (
-            <ul className="divide-y">
-              {data.waiting.map((expense) => (
+            <><ul className="divide-y">
+              {waitingPages.pageItems.map((expense) => (
                 <li key={expense.id} className="grid gap-0.5 px-4 py-3">
                   <p className="flex justify-between gap-3 font-medium">
                     <span className="min-w-0">{expense.project_id ? `${where(expense)}` : "Overhead"} · {expenseWhat(expense)}</span>
@@ -133,6 +143,7 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                 </li>
               ))}
             </ul>
+              <div className="px-3"><Pagination {...waitingPages} label="items" /></div></>
           )}
         </Panel>
       </div>

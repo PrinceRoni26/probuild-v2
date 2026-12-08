@@ -10,7 +10,7 @@ import GmeaOverviewDetailsTable from "@/features/gmea-overview/components/GmeaOv
 export default function GmeaOverviewDetailsPage({ initialData, metric, canEdit }: { initialData: GmeaOverviewData; metric: GmeaOverviewMetric; canEdit: boolean }) {
   const view = useGmeaOverviewDetails(initialData, metric, canEdit);
   const { pagination } = view;
-  return <main className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8"><div className="mx-auto max-w-[1440px] space-y-5">
+  return <main className=""><div className="space-y-6">
     <GmeaOverviewDetailsHeader metric={metric} value={view.totals[metric]} count={view.count} />
     <section className={styles.panel} aria-label="Metric breakdown">
       <div className={styles.filters}>

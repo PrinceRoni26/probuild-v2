@@ -1,1 +1,1 @@
-export { default } from "@/features/gmea-projects/components/GmeaProjectMetricSkeleton";
+export { default } from "@/features/gmea-overview/components/GmeaOverviewDetailsSkeleton";

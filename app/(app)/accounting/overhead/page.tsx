@@ -41,11 +41,11 @@ export default async function OverheadPage({ searchParams }: { searchParams: Pro
   return (
     <AccountingDialogs projects={[]} expenses={[]}>
       <PendingTabsProvider>
-      <PageHeader title="Company overhead" description="Costs that belong to no project. Same rules: proof required, CEO approves."
+      <PageHeader title="Operating Expenses" description="Costs of running the company, not tied to a project: rent, salaries, utilities, supplies. Proof required, CEO approves."
         actions={
           <>
             <MonthPicker key={month} months={monthOptions(today, usedMonths)} value={month} />
-            {role === "accounting" ? <AddExpenseButton projectId={null} label="Add overhead" /> : null}
+            {role === "accounting" ? <AddExpenseButton projectId={null} label="Add operating expense" /> : null}
           </>
         } />
       <TabPanel currentHref={`/accounting/overhead?month=${month}`} fallback={<TabContentSkeleton variant="table" />}>

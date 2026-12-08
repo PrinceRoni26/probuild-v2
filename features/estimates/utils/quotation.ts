@@ -120,3 +120,35 @@ export const storedQuoteNumbers = (source: StoredQuote) => ({
   pct1: Number(source.indirect1_pct), pct2: Number(source.indirect2_pct),
   pct3: source.indirect3_applied ? Number(source.indirect3_pct) : 0, discountCents: toCents(source.discount),
 });
+
+/**
+ * The CEO's three numbers for a saved estimate (D-082): contract price (quotation grand total, what
+ * the client pays), cost budget (direct cost: materials, labor, equipment; cost tracking uses it)
+ * and margin (CP + OCM (+ VAT) − discount).
+ */
+export function estimateMoney(
+  estimate: StoredQuote & { boq: { item_no: string; scope: string; quantity: number | string; unit: string; lines: { line_total: number | string }[] }[] },
+  vat: { mode: VatMode; rate: number },
+) {
+  const numbers = storedQuoteNumbers(estimate);
+  const totals = computeQuotation(
+    estimate.boq.map((item) => ({
+      itemNo: item.item_no, scope: item.scope, quantity: item.quantity, unit: item.unit,
+      directCents: sumCents(item.lines.map((line) => toCents(line.line_total))),
+    })),
+    numbers, vat,
+  );
+  const marginCents = totals.grandCents - totals.directCents;
+  return {
+    ...totals,
+    numbers,
+    discountCents: numbers.discountCents,
+    contractCents: totals.grandCents,
+    costBudgetCents: totals.directCents,
+    marginCents,
+    marginPct: totals.grandCents ? Math.round((marginCents / totals.grandCents) * 1000) / 10 : 0,
+    labels: [estimate.indirect1_label, estimate.indirect2_label, ...(estimate.indirect3_applied ? [estimate.indirect3_label] : [])].join(" + "),
+  };
+}
+
+export type EstimateMoney = ReturnType<typeof estimateMoney>;

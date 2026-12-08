@@ -1,7 +1,8 @@
+import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
-import { ComingLater } from "@/features/placeholder/components/ComingLater";
 
+/** The employee's old placeholder home: overtime is their page now (D-092). */
 export default async function Page() {
   await requireRole("employee");
-  return <ComingLater title="Home" module="Overtime requests" />;
+  redirect("/overtime");
 }

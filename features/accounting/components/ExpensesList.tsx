@@ -19,6 +19,8 @@ import {
 import { ExpenseFormDialog, type ExpenseFormScope } from "@/features/accounting/components/ExpenseFormDialog";
 import type { AppRole } from "@/lib/auth/routeAccess";
 import type { ExpenseWithAllocations } from "@/types/app";
+import { CATEGORY_LABELS } from "@/features/accounting/utils/expenses";
+import { ListPagination, ListToolbar, NoMatches, useListView } from "@/components/app/ListControls";
 
 export async function openExpenseProof(id: string) {
   const result = await getExpenseProofUrlAction({ id });
@@ -41,6 +43,14 @@ export function ExpensesList({
   const lookup = lineLookup(scope.kind === "project" ? scope.projects.flatMap((project) => project.boq) : []);
   const isAccounting = role === "accounting";
   const sorted = sortExpenses(expenses);
+  const view = useListView(sorted, {
+    search: (expense) => [expenseTitle(expense), expense.payee, expense.reference_no, `#${expense.expense_no}`].join(" "),
+    filters: {
+      status: { label: "Status", allLabel: "All statuses", value: (expense) => expense.status,
+        labels: Object.fromEntries(Object.entries(EXPENSE_STATUS).map(([key, meta]) => [key, meta.label])), order: Object.keys(EXPENSE_STATUS) },
+      kind: { label: "Kind", allLabel: "All kinds", value: (expense) => expense.category, labels: CATEGORY_LABELS },
+    },
+  });
 
   return (
     <section aria-label="Expenses" className="rounded-xl border bg-card shadow-xs">
@@ -55,8 +65,11 @@ export function ExpensesList({
           </EmptyState>
         </div>
       ) : (
+        <>
+        <ListToolbar view={view} placeholder="What, paid to, reference or #" className="px-4 pb-3" />
+        {view.visible.length === 0 ? <div className="px-4 pb-4"><NoMatches view={view} /></div> : null}
         <ul className="divide-y border-t">
-          {sorted.map((expense) => {
+          {view.pages.pageItems.map((expense) => {
             const status = EXPENSE_STATUS[expense.status];
             const voided = expense.status === "voided";
             return (
@@ -101,6 +114,8 @@ export function ExpensesList({
             );
           })}
         </ul>
+        <div className="px-3"><ListPagination view={view} label="expenses" /></div>
+        </>
       )}
 
       {editing ? (

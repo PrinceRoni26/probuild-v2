@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import type { PlanLine, PlannedLineOption } from "@/features/purchasing/utils/materialPlan";
 import { MaterialLineAction } from "@/features/purchasing/components/MaterialLineAction";
 import type { PersonOption } from "@/types/app";
+import { FilterSelect, SearchField } from "@/components/app/ListControls";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 type Filter = "all" | "needs" | "left";
 
@@ -14,7 +16,7 @@ function PlanBar({ line }: { line: PlanLine }) {
   const total = Math.max(line.planned ?? 0, line.requested, line.received, 0.01);
   return (
     <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-      <span className="bg-brand-deep" style={{ width: `${(line.received / total) * 100}%` }} />
+      <span className="bg-primary" style={{ width: `${(line.received / total) * 100}%` }} />
       <span className="bg-chart-2" style={{ width: `${(Math.max(0, line.requested - line.received) / total) * 100}%` }} />
     </div>
   );
@@ -45,8 +47,15 @@ export function MaterialPlan({
 }) {
   const needs = lines.filter((line) => line.needsYou).length;
   const [filter, setFilter] = useState<Filter>("all");
-  const visible = lines.filter((line) => filter === "all" || (filter === "needs" ? line.needsYou : (line.left ?? 0) > 0));
-  const groups = [...new Set(visible.map((line) => line.group))];
+  const [query, setQuery] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const needle = query.trim().toLowerCase();
+  const visible = lines.filter((line) => (filter === "all" || (filter === "needs" ? line.needsYou : (line.left ?? 0) > 0)) &&
+    (!groupFilter || line.group === groupFilter) && (!needle || `${line.name} ${line.refs}`.toLowerCase().includes(needle)));
+  // 10 lines per page, grouped headings kept on each page (D-089).
+  const pages = usePagination(visible, { resetKey: `${filter}|${groupFilter}|${needle}` });
+  const groups = [...new Set(pages.pageItems.map((line) => line.group))];
+  const groupOptions = [...new Set(lines.map((line) => line.group))].map((value) => ({ value, label: value }));
   const action = (line: PlanLine) => (
     <MaterialLineAction line={line} projectId={projectId} projectName={projectName} plannedLines={plannedLines} purchasers={purchasers} canAct={canAct} />
   );
@@ -74,6 +83,10 @@ export function MaterialPlan({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
+        <SearchField value={query} onChange={setQuery} placeholder="Material or reference" label="Search materials" />
+        {groupOptions.length > 1 ? <FilterSelect label="Scope" allLabel="All scopes" value={groupFilter} onChange={setGroupFilter} options={groupOptions} /> : null}
+      </div>
       {visible.length === 0 ? <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">Nothing here.</p> : (
         <>
           <table className="hidden w-full text-sm lg:table">
@@ -89,7 +102,7 @@ export function MaterialPlan({
               {groups.map((group) => (
                 <Fragment key={group}>
                   <tr className="bg-brand-soft"><th scope="colgroup" colSpan={4} className="px-4 py-2 text-left text-sm font-semibold text-secondary-foreground">{group}</th></tr>
-                  {visible.filter((line) => line.group === group).map((line) => (
+                  {pages.pageItems.filter((line) => line.group === group).map((line) => (
                     <tr key={line.key} className="border-t">
                       <td className="px-4 py-3">
                         <p className="flex flex-wrap items-center gap-2 font-semibold">
@@ -114,7 +127,7 @@ export function MaterialPlan({
               <div key={group}>
                 <h3 className="bg-brand-soft px-4 py-2 text-sm font-semibold text-secondary-foreground">{group}</h3>
                 <ul className="divide-y">
-                  {visible.filter((line) => line.group === group).map((line) => (
+                  {pages.pageItems.filter((line) => line.group === group).map((line) => (
                     <li key={line.key} className="grid gap-2 px-4 py-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -136,11 +149,12 @@ export function MaterialPlan({
       )}
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t px-4 py-3 text-xs text-muted-foreground" aria-label="Bar colors">
-        <li className="flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-brand-deep" />Received</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-primary" />Received</li>
         <li className="flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-chart-2" />Requested, not yet received</li>
         <li className="flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-border" />Not requested yet</li>
         <li>Labor and subcontract lines are tracked on Costs, not here.</li>
       </ul>
+      <div className="px-3"><Pagination {...pages} label="materials" /></div>
     </section>
   );
 }

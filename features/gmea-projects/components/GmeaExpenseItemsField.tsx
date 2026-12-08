@@ -79,7 +79,7 @@ export default function GmeaExpenseItemsField({
       </div>
       <button
         type="button"
-        className="ml-7 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900"
+        className="ml-7 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-foreground"
         onClick={() => addItem()}
       >
         <Plus size={14} aria-hidden="true" />

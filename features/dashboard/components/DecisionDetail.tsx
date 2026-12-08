@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/app/StatusBadge";
 import Link from "next/link";
 import { RequestPhotosButton } from "@/features/purchasing/components/RequestPhotosButton";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ function PriceBars({ item }: { item: DecisionItem }) {
           </p>
           <div aria-hidden className="h-1.5 rounded-full bg-border">
             <div
-              className={cn("h-full rounded-full", bar.highlight ? "bg-attention" : index === 0 ? "bg-chart-2" : "bg-primary")}
+              className={cn("h-full rounded-full", bar.highlight ? "bg-primary" : index === 0 ? "bg-chart-2" : "bg-primary/30")}
               style={{ width: `${(bar.cents / max) * 100}%` }}
             />
           </div>
@@ -39,6 +40,7 @@ export function DecisionDetail({ item, framed = true }: { item: DecisionItem; fr
       <header className={cn("grid gap-2 p-4", !framed && "pr-14")}>
         <p className="text-xs text-muted-foreground">{item.kindLabel} · {item.projectName}</p>
         <h2 className="text-xl font-semibold text-brand-deep">{item.title}</h2>
+        {item.priority ? <div><StatusBadge label={item.priority.label} tone={item.priority.tone} /></div> : null}
         <p className={cn("rounded-md px-3 py-2 text-sm", item.flag.tone === "danger" ? "bg-danger-soft text-danger" : "bg-info-soft text-info")}>
           <strong>Why this needs you:</strong> {item.why}
         </p>

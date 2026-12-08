@@ -33,18 +33,18 @@ const DEMO_PROJECTS = ["Dela Cruz Residence", "Bautista Commercial Building", "M
 const DEMO_DATA_DIR = new URL("./demo-data/", import.meta.url);
 const BOM_PROJECTS = JSON.parse(await readFile(new URL("bom-projects.json", DEMO_DATA_DIR), "utf8"));
 const USERS = [
-  { key: "admin", username: "demo_admin", full_name: "Patrick Stewart", role: "admin" },
-  { key: "ceo", username: "demo_ceo", full_name: "Ruel Dumaguit", role: "ceo" },
+  { key: "admin", username: "admin", full_name: "Patrick Stewart", role: "admin" },
+  { key: "ceo", username: "ceo", full_name: "Ruel Dumaguit", role: "ceo" },
   // D-054: estimators build estimates; site engineers request items and record deliveries.
-  { key: "engineer", username: "demo_engineer", full_name: "KC Lim", role: "estimator" },
-  { key: "engineer2", username: "demo_engineer2", full_name: "Julito Ochia", role: "estimator" },
-  { key: "siteEngineer", username: "demo_site_engineer", full_name: "Junriel Rebalde", role: "site_engineer" },
-  { key: "siteEngineer2", username: "demo_site_engineer2", full_name: "Jonathan Ouano", role: "site_engineer" },
-  { key: "purchaser", username: "demo_purchaser", full_name: "Jessa Bactasa", role: "purchaser" },
-  { key: "payroll", username: "demo_payroll", full_name: "Robbie Rivera", role: "payroll_manager" },
-  { key: "gmea", username: "demo_gmea", full_name: "GMEA Office", role: "gmea" },
-  { key: "employee", username: "demo_employee", full_name: "Jun Dela Rosa", role: "employee" },
-  { key: "accounting", username: "demo_accounting", full_name: "Liza Mercado", role: "accounting" },
+  { key: "engineer", username: "engineer", full_name: "KC Lim", role: "estimator" },
+  { key: "engineer2", username: "engineer2", full_name: "Julito Ochia", role: "estimator" },
+  { key: "siteEngineer", username: "site_engineer", full_name: "Junriel Rebalde", role: "site_engineer" },
+  { key: "siteEngineer2", username: "site_engineer2", full_name: "Jonathan Ouano", role: "site_engineer" },
+  { key: "purchaser", username: "purchaser", full_name: "Jessa Bactasa", role: "purchaser" },
+  { key: "payroll", username: "payroll", full_name: "Robbie Rivera", role: "payroll_manager" },
+  { key: "gmea", username: "gmea", full_name: "GMEA Office", role: "gmea" },
+  { key: "employee", username: "employee", full_name: "Jun Dela Rosa", role: "employee" },
+  { key: "accounting", username: "accounting", full_name: "Liza Mercado", role: "accounting" },
 ];
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -359,15 +359,15 @@ async function reviewExpense(ceo, id, decision, reason = "") {
 // Projects ------------------------------------------------------------------------------------
 
 async function seedProjects(ids) {
-  const ceo = await signIn("demo_ceo");
+  const ceo = await signIn("ceo");
   // Site engineers: Junriel Rebalde (Dela Cruz), Jonathan Ouano (Bautista). Estimators: KC Lim, Julito Ochia.
   // `engineer` / `siteEngineer` are the site engineers of Dela Cruz / Bautista.
-  const engineer = await signIn("demo_site_engineer");
-  const engineer2 = await signIn("demo_engineer2");
-  const estimator = await signIn("demo_engineer");
-  const siteEngineer = await signIn("demo_site_engineer2");
-  const purchaser = await signIn("demo_purchaser");
-  const accounting = await signIn("demo_accounting");
+  const engineer = await signIn("site_engineer");
+  const engineer2 = await signIn("engineer2");
+  const estimator = await signIn("engineer");
+  const siteEngineer = await signIn("site_engineer2");
+  const purchaser = await signIn("purchaser");
+  const accounting = await signIn("accounting");
 
   const { data: existing } = await ceo.from("projects").select("id").in("name", DEMO_PROJECTS);
   if (existing?.length) {
@@ -661,8 +661,8 @@ async function seedProjects(ids) {
  * Skips any that already exist, so it also runs on a database that was seeded before.
  */
 async function seedBomProjects(ids) {
-  const ceo = await signIn("demo_ceo");
-  const engineer = await signIn("demo_engineer2");
+  const ceo = await signIn("ceo");
+  const engineer = await signIn("engineer2");
   const { data: existing } = await ceo.from("projects").select("name").in("name", BOM_PROJECTS.map((project) => project.name));
   const have = new Set((existing ?? []).map((row) => row.name));
   for (const project of BOM_PROJECTS) {

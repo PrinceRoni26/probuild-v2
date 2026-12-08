@@ -9,6 +9,7 @@ import { useRunAction } from "@/components/app/useRunAction";
 import { formatDateTime } from "@/lib/dates";
 import { formatPeso, formatPesoValue, formatQuantity } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { Check } from "lucide-react";
 import {
   APPROVAL_REASON_LABELS, deliveredQuantity, isDeliveryDone, orderActionsFor, orderMoney, orderStatusMeta,
   type PurchaseViewer,
@@ -27,30 +28,30 @@ function orderSteps(order: OrderWithDeliveries, showMoney: boolean): Step[] {
   const priceOk = Boolean(order.ceo_approved_at) || ["approved", "issued", "settled"].includes(order.status);
   const priceDetail = order.ceo_approved_at
     ? `CEO · ${day(order.ceo_approved_at)}`
-    : priceOk ? "No CEO needed" : order.status === "price_returned" ? "Returned" : "With CEO";
+    : priceOk ? "No CEO needed" : order.status === "price_returned" ? "Returned" : "Waiting for CEO";
   const money = orderMoney(order);
   const issued = order.status === "issued" || order.status === "settled";
   const steps: Step[] = [
     { label: "Price approved", detail: priceDetail, state: priceOk ? "done" : "todo" },
     {
       label: "PO issued",
-      detail: order.po_issued_at ? `Purchaser · ${day(order.po_issued_at)}` : issued ? "No PO (paid directly)" : "—",
+      detail: order.po_issued_at ? `Purchaser · ${day(order.po_issued_at)}` : issued ? "No PO (paid directly)" : "Not yet",
       state: issued ? "done" : "todo",
     },
     {
       label: "Deliveries",
-      detail: `Site engineer · ${formatQuantity(delivered)} of ${formatQuantity(order.quantity)}`,
+      detail: `${formatQuantity(delivered)} of ${formatQuantity(order.quantity)} received`,
       state: isDeliveryDone(order) ? "done" : delivered > 0 ? "partial" : "todo",
     },
   ];
   if (showMoney) {
     steps.push({
       label: "Payments",
-      detail: `${formatPeso(money.paidCents).replace(/\.00$/, "")} of ${formatPeso(money.totalCents).replace(/\.00$/, "")}`,
+      detail: `${formatPeso(money.paidCents).replace(/\.00$/, "")} of ${formatPeso(money.totalCents).replace(/\.00$/, "")} paid`,
       state: money.unpaidCents === 0 ? "done" : money.paidCents > 0 ? "partial" : "todo",
     });
   }
-  steps.push({ label: "Settled", detail: "All delivered and all paid", state: order.status === "settled" ? "done" : "todo" });
+  steps.push({ label: "Settled", detail: order.status === "settled" ? "Done" : "Not yet", state: order.status === "settled" ? "done" : "todo" });
   return steps;
 }
 
@@ -78,33 +79,44 @@ export function OrderSummaryCard({
         </p>
         <StatusBadge label={status.label} tone={status.tone} />
       </div>
-      <p className="text-sm text-muted-foreground">
-        {order.supplier_name} · Quote {order.quotation_ref} · {formatPesoValue(order.unit_price)} × {formatQuantity(order.quantity)} ={" "}
-        <strong className="text-foreground tabular-nums">{formatPesoValue(order.total_price)}</strong>
-      </p>
+      <div className="flex items-end justify-between gap-3 rounded-md bg-muted/60 px-3 py-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{order.supplier_name}</p>
+          <p className="text-xs text-muted-foreground">
+            {order.quotation_ref ? <>Quote {order.quotation_ref}<br /></> : null}
+            <span className="tabular-nums">{formatPesoValue(order.unit_price)} × {formatQuantity(order.quantity)} {request.unit}</span>
+          </p>
+        </div>
+        <p className="shrink-0 text-right">
+          <span className="block text-xs text-muted-foreground">Total</span>
+          <strong className="text-base tabular-nums">{formatPesoValue(order.total_price)}</strong>
+        </p>
+      </div>
 
       {!cancelled ? (
-        <ol className={cn("grid grid-cols-2 gap-2 sm:grid-cols-5", steps.length === 4 && "sm:grid-cols-4")} aria-label="How this order moves">
+        <ol className="grid divide-y rounded-md border text-sm" aria-label="How this order moves">
           {steps.map((step) => (
-            <li key={step.label} className="grid gap-1">
-              <span aria-hidden className={cn("h-1 rounded-full", {
-                "bg-primary": step.state === "done",
-                "bg-chart-2": step.state === "partial",
-                "bg-border": step.state === "todo",
-              })} />
-              <span className={cn("text-xs font-semibold", step.state === "todo" && "text-muted-foreground")}>
+            <li key={step.label} className="flex items-center gap-3 px-3 py-2">
+              <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-full border", {
+                "border-primary bg-primary text-primary-foreground": step.state === "done",
+                "border-chart-2 bg-chart-2/15": step.state === "partial",
+                "border-border bg-muted": step.state === "todo",
+              })}>
+                {step.state === "done" ? <Check className="size-3" strokeWidth={3} /> : step.state === "partial" ? <span className="size-2 rounded-full bg-chart-2" /> : null}
+              </span>
+              <span className={cn("min-w-0 flex-1 font-medium", step.state === "todo" && "text-muted-foreground")}>
                 {step.label}
                 <span className="sr-only">{step.state === "done" ? " (done)" : step.state === "partial" ? " (in progress)" : " (not yet)"}</span>
               </span>
-              <span className="text-xs text-muted-foreground">{step.detail}</span>
+              <span className="shrink-0 text-right text-muted-foreground tabular-nums">{step.detail}</span>
             </li>
           ))}
         </ol>
       ) : null}
 
       {order.status === "price_pending" && order.approval_reasons.length ? (
-        <p className="text-xs text-warning">
-          With the CEO because the {order.approval_reasons.map((reason) => APPROVAL_REASON_LABELS[reason] ?? reason).join("; ")}.
+        <p className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
+          Waiting for the CEO: {order.approval_reasons.map((reason) => APPROVAL_REASON_LABELS[reason] ?? reason).join(", and ")}.
         </p>
       ) : null}
       {order.status === "price_returned" && order.return_reason ? <p className="text-xs text-danger">CEO: {order.return_reason}</p> : null}
@@ -114,11 +126,11 @@ export function OrderSummaryCard({
       {!cancelled ? <OrderProgress order={order} request={request} viewer={viewer} /> : null}
 
       {actions.includes("revise") || actions.includes("cancel") ? (
-        <div className="flex flex-wrap items-center justify-end gap-1">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {actions.includes("revise") && order.status !== "price_returned" ? (
-            <Button size="sm" variant="ghost" onClick={() => setDialog("revise")}>Change price</Button>
+            <Button size="sm" variant="outline" onClick={() => setDialog("revise")}>Change price</Button>
           ) : null}
-          {actions.includes("cancel") ? <Button size="sm" variant="ghost" onClick={() => setDialog("cancel")}>Cancel order</Button> : null}
+          {actions.includes("cancel") ? <Button size="sm" variant="destructive" onClick={() => setDialog("cancel")}>Cancel order</Button> : null}
         </div>
       ) : null}
 

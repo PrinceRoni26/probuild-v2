@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Search, X } from "lucide-react";
+import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatQuantity } from "@/lib/money";
@@ -78,8 +78,8 @@ export function PublicPlanList({ lines, suggestions, onPick }: { lines: PublicPl
                 </div>
                 {isFullyDelivered(line) ? (
                   <button type="button" onClick={() => onPick({ type: "plan", line })} aria-label={`Need more ${line.name}?`}
-                    className="min-h-11 shrink-0 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                    Need more? ›
+                    className="inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-2 text-sm font-medium text-primary transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    Need more? <ChevronRight className="size-4" aria-hidden />
                   </button>
                 ) : (
                   <Button size="lg" className="h-11 shrink-0 px-5" onClick={() => onPick({ type: "plan", line })} aria-label={`Request ${line.name}`}>

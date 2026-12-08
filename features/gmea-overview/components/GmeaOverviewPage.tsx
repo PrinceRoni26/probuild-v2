@@ -39,8 +39,8 @@ export default function GmeaOverviewPage({
   );
 
   return (
-    <main className="min-h-full bg-white px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-      <div className="mx-auto max-w-[1440px] space-y-4">
+    <main className="">
+      <div className="space-y-6">
         <GmeaOverviewHeader />
         <GmeaOverviewSummary summary={summary} />
         <GmeaOverviewDivisions divisions={summary.divisions} />

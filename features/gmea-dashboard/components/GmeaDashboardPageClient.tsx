@@ -9,7 +9,7 @@ import GmeaDashboardCharts from "@/features/gmea-dashboard/components/GmeaDashbo
 
 export default function GmeaDashboardPageClient({ initialData }: { initialData: GmeaDashboardData }) {
   const state = useGmeaDashboard(initialData), s = state.summary;
-  return <main className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8"><div className="mx-auto max-w-[1440px] space-y-4">
+  return <main className=""><div className="space-y-6">
     <DashboardPageHero eyebrow="GMEA" title="Dashboard" description="Overall collections, expenses, and balances across rentals, operations, and projects." />
     {state.error && <p role="alert" className="rounded-sm bg-rose-50 p-3 text-sm text-rose-700">Live updates are temporarily unavailable. Retrying automatically.</p>}
     <WorkspaceSummaryCards ariaLabel="Overall GMEA financial totals" cards={[

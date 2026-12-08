@@ -49,8 +49,8 @@ export function PaymentFields({
       <div className="grid gap-2 rounded-xl border p-3" aria-live="polite">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">After this payment</p>
         <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-          <span className="bg-brand-deep" style={{ width: `${(money.paidCents / Math.max(money.totalCents, 1)) * 100}%` }} />
-          <span className="bg-primary" style={{ width: `${(Math.min(thisCents, money.unpaidCents) / Math.max(money.totalCents, 1)) * 100}%` }} />
+          <span className="bg-primary" style={{ width: `${(money.paidCents / Math.max(money.totalCents, 1)) * 100}%` }} />
+          <span className="bg-chart-2" style={{ width: `${(Math.min(thisCents, money.unpaidCents) / Math.max(money.totalCents, 1)) * 100}%` }} />
         </div>
         <dl className="grid grid-cols-3 gap-2 text-sm">
           <div><dt className="text-xs text-muted-foreground">Paid before</dt><dd className="font-semibold tabular-nums">{formatPeso(money.paidCents)}</dd></div>

@@ -14,7 +14,9 @@ export default function WorkspaceListToolbar<T extends string>({ tabs, tab, onTa
   filtersClassName?: string;
 }) {
   return <div className={styles.toolbar}>
-    <WorkspaceTabSwitch label={tabsLabel} mode="filter" items={tabs} value={tab} onChange={onTabChange} className={styles.filterTabs} />
+    <div className="px-4 pt-4">
+      <WorkspaceTabSwitch label={tabsLabel} mode="filter" items={tabs} value={tab} onChange={onTabChange} />
+    </div>
     <div className={`${styles.filters} ${filtersClassName}`}>
       <label className={`${styles.field} ${styles.searchField}`}>
         <span>{searchLabel}</span>

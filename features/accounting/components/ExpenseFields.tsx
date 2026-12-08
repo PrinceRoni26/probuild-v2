@@ -20,7 +20,7 @@ const KIND_BUTTON: Partial<Record<ExpenseCategory, string>> = {
 export function ExpenseKindPicker({ form, locked }: { form: ExpenseForm; locked: boolean }) {
   return (
     <fieldset className="grid gap-1.5">
-      <legend className="mb-1 text-sm font-medium">{form.categories.length === 4 ? "Kind of expense" : "Type of overhead"}</legend>
+      <legend className="mb-1 text-sm font-medium">{form.categories.length === 4 ? "Kind of expense" : "Type of expense"}</legend>
       {/* Sized by the dialog's width, not the screen's: four labels don't fit in a narrow dialog. */}
       <div className="@container">
       <div role="radiogroup" className={cn("grid grid-cols-2 gap-2", form.categories.length > 4 ? "@sm:grid-cols-3 @2xl:grid-cols-5" : "@xl:grid-cols-4")}>

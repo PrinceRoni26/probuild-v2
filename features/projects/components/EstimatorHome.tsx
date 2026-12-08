@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { CircleAlert, FilePen, Send, CheckCircle2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { EmptyState } from "@/components/app/PageHeader";
+import { EmptyState, Stat } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { ListPagination, ListToolbar, NoMatches, useListView } from "@/components/app/ListControls";
 import { STAGE, type EstimatorCard, type EstimatorHomeData, type EstimatorStage } from "@/features/projects/utils/estimatorHome";
 
 const GROUP_TITLE: Partial<Record<EstimatorStage, string>> = {
@@ -25,14 +27,26 @@ const ctaClass = (stage: EstimatorStage) =>
 /** Estimator home (D-071): counts, "Your move" grouped by what to do, then one card per estimate. */
 export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
   const moveCount = data.moves.reduce((sum, group) => sum + group.cards.length, 0);
+  // Your move: one list (grouped headings kept), 8 per page, searchable (D-089).
+  const moves = useListView(data.moves.flatMap((group) => group.cards.map((card) => ({ stage: group.stage, card }))), {
+    search: ({ card }) => `${card.name} ${card.client ?? ""} ${card.location}`, pageSize: 5,
+  });
+  const cards = useListView(data.cards, {
+    search: (card) => `${card.name} ${card.client ?? ""} ${card.location}`,
+    filters: { stage: { label: "Stage", allLabel: "All stages", value: (card) => card.stage,
+      labels: Object.fromEntries(Object.entries(STAGE).map(([key, meta]) => [key, meta.label])), order: Object.keys(STAGE) } },
+    pageSize: 6,
+  });
   return (
     <div className="grid gap-6">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Tile label="Returned" value={data.counts.returned} Icon={CircleAlert} tone={data.counts.returned ? "danger" : undefined} />
-        <Tile label="To finish or start" value={data.counts.toDo} Icon={FilePen} tone={data.counts.toDo ? "attention" : undefined} />
-        <Tile label="With the CEO" value={data.counts.withCeo} Icon={Send} />
-        <Tile label="Approved" value={data.counts.approved} Icon={CheckCircle2} />
-      </dl>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Stat label="Returned" emphasis={data.counts.returned > 0}
+          value={<span className={data.counts.returned ? "text-danger" : ""}>{data.counts.returned}</span>}
+          hint={data.counts.returned ? "The CEO asked for changes" : "Nothing returned"} />
+        <Stat label="To finish or start" value={data.counts.toDo} emphasis={data.counts.toDo > 0} hint="Drafts and new projects" />
+        <Stat label="With the CEO" value={data.counts.withCeo} hint="Waiting for approval" />
+        <Stat label="Approved" value={data.counts.approved} hint="Contract price set" />
+      </div>
 
       <section aria-labelledby="move-heading" className="rounded-xl border bg-card shadow-xs">
         <h2 id="move-heading" className="flex items-center gap-2 border-b px-4 py-3 text-lg font-semibold text-brand-deep">
@@ -40,16 +54,22 @@ export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
         </h2>
         {moveCount === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nothing needs you right now. Estimates with the CEO are listed below.</p>
-        ) : data.moves.map((group) => (
-          <div key={group.stage}>
-            <p className="border-b bg-muted/40 px-4 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {GROUP_TITLE[group.stage]} · {group.cards.length}
-            </p>
-            <ul className="divide-y">
-              {group.cards.map((card) => <MoveRow key={card.id} card={card} />)}
-            </ul>
-          </div>
-        ))}
+        ) : (
+          <>
+            {moveCount > 5 ? <ListToolbar view={moves} placeholder="Project or client" className="border-b px-4 py-3" /> : null}
+            {moves.pages.pageItems.map(({ stage, card }, index, list) => (
+              <div key={card.id}>
+                {index === 0 || list[index - 1].stage !== stage ? (
+                  <p className="border-b bg-muted/40 px-4 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {GROUP_TITLE[stage]}
+                  </p>
+                ) : null}
+                <ul className="divide-y border-b last:border-b-0"><MoveRow card={card} /></ul>
+              </div>
+            ))}
+            <div className="px-3"><ListPagination view={moves} label="estimates" /></div>
+          </>
+        )}
       </section>
 
       <section aria-labelledby="estimates-heading" className="grid gap-3">
@@ -57,27 +77,17 @@ export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
         {data.cards.length === 0 ? (
           <EmptyState title="No projects assigned to you yet.">The CEO assigns you when a project is created.</EmptyState>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {data.cards.map((card) => <EstimateCard key={card.id} card={card} />)}
-          </div>
+          <>
+            <ListToolbar view={cards} placeholder="Project, client or location" />
+            {cards.visible.length === 0 ? <NoMatches view={cards} /> : (
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {cards.pages.pageItems.map((card) => <EstimateCard key={card.id} card={card} />)}
+              </div>
+            )}
+            <ListPagination view={cards} label="estimates" />
+          </>
         )}
       </section>
-    </div>
-  );
-}
-
-function Tile({ label, value, Icon, tone }: { label: string; value: number; Icon: typeof FilePen; tone?: "danger" | "attention" }) {
-  return (
-    <div className={cn("flex items-center gap-3 rounded-xl border bg-card px-4 py-3 shadow-xs",
-      tone === "danger" && "border-danger/50", tone === "attention" && "border-attention/60")}>
-      <span aria-hidden className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted",
-        tone === "danger" && "bg-danger-soft text-danger", tone === "attention" && "bg-attention/15")}>
-        <Icon className="size-4.5" />
-      </span>
-      <div>
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="text-xl leading-tight font-semibold tabular-nums">{value}</dd>
-      </div>
     </div>
   );
 }
@@ -91,7 +101,7 @@ function MoveRow({ card }: { card: EstimatorCard }) {
           {card.stage === "returned" && card.returnReason ? <>CEO: “{card.returnReason}”</> : (
             <>
               {[card.location, card.client].filter(Boolean).join(" · ")}
-              {card.estimateCents !== null ? ` · Draft ${formatPeso(card.estimateCents)}` : ""}
+              {card.estimateCents !== null ? ` · Contract price ${formatPeso(card.estimateCents)}` : ""}
             </>
           )}
         </p>
@@ -128,7 +138,7 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
         <dt className="text-muted-foreground">Budget ceiling</dt>
         <dd className="text-right font-medium tabular-nums">{formatPeso(card.budgetCents)}</dd>
-        <dt className="text-muted-foreground">Estimate (direct)</dt>
+        <dt className="text-muted-foreground">Contract price</dt>
         <dd className={cn("text-right font-medium tabular-nums", share !== null && share > 100 && "text-danger")}>
           {card.estimateCents === null ? "—" : formatPeso(card.estimateCents)}
         </dd>
@@ -142,7 +152,7 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
       {share !== null ? (
         <div className="grid gap-1">
           <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-border">
-            <span className={cn("block h-full rounded-full", share > 100 ? "bg-danger" : "bg-brand-deep")} style={{ width: `${Math.min(100, share)}%` }} />
+            <span className={cn("block h-full rounded-full", share > 100 ? "bg-danger" : "bg-primary")} style={{ width: `${Math.min(100, share)}%` }} />
           </span>
           <span className={cn("text-xs", share > 100 ? "text-danger" : "text-muted-foreground")}>
             {share > 100 ? `${share}% of the budget ceiling — above it` : `${share}% of the budget ceiling`}

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react-gmea";
 import styles from "@/features/gmea-legacy/workspace/workspace.module.css";
 import type { GmeaOverviewMetric, GmeaOverviewRecord } from "@/features/gmea-overview/types";
 import { formatOverviewMetric, overviewRecordValue } from "@/features/gmea-overview/utils/gmeaOverviewMetrics";
@@ -21,7 +20,7 @@ export default function GmeaOverviewDetailsTable({ rows, metric, filteredTotal, 
         {columns.map((column) => <td key={column.field} className={`whitespace-nowrap text-right tabular-nums ${column.field === "metric" && metric === "loss" ? "font-semibold text-rose-700" : ""}`}>
           {formatOverviewMetric(column.field === "metric" ? overviewRecordValue(record, metric) : record[column.field], column.field === "metric" ? metric : "revenue")}
         </td>)}
-        <td><Link href={record.href} aria-label={`View ${record.name}`} className={`${styles.recordLink} inline-flex items-center gap-1 whitespace-nowrap`}>View details<ArrowUpRight aria-hidden="true" size={14} /></Link></td>
+        <td><Link href={record.href} aria-label={`View ${record.name}`} className={`${styles.recordLink} inline-flex items-center gap-1 whitespace-nowrap`}>View details</Link></td>
       </tr>)}</tbody>
       {rows.length > 0 && <tfoot><tr><th scope="row" colSpan={5}>{hasFilters ? "Filtered total" : "Total"} · {filteredCount} {filteredCount === 1 ? "record" : "records"}</th><td colSpan={2} className="whitespace-nowrap text-right font-semibold tabular-nums">{formatOverviewMetric(filteredTotal, metric)}</td></tr></tfoot>}
     </table>

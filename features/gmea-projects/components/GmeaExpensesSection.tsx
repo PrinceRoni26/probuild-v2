@@ -15,6 +15,8 @@ import { useGmeaMutation } from "@/features/gmea-projects/hooks/useGmeaMutation"
 import GmeaExpenseForm from "@/features/gmea-projects/components/GmeaExpenseForm";
 import GmeaConfirmButton from "@/features/gmea-projects/components/GmeaConfirmButton";
 import { markGmeaExpenseViewedAction } from "@/actions/gmeaProjects";
+import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SearchField } from "@/components/app/ListControls";
 export default function GmeaExpensesSection({
   project,
   expenseOptions,
@@ -40,9 +42,13 @@ export default function GmeaExpensesSection({
         .catch(() => undefined);
     }
   }
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
   const visible = project.expenses.filter(
-    (e) => !(e.workbook_balance && e.amount === 0) && (!category || e.category === category),
+    (e) => !(e.workbook_balance && e.amount === 0) && (!category || e.category === category) &&
+      (!needle || `${e.description} ${e.supplier}`.toLowerCase().includes(needle)),
   );
+  const pages = usePagination(visible, { resetKey: `${category}|${needle}` });
   const amounts = visible.map(expenseBreakdown);
   const expenseStats = [
     { label: "Total expenses", value: sumMoney(amounts.map((amount) => amount.gross)) },
@@ -56,6 +62,7 @@ export default function GmeaExpensesSection({
           <h2 className="text-xl font-semibold tracking-tight text-slate-950">Expenses</h2>
           <p className="mt-1 text-sm text-slate-500">Project spending and payment records.</p>
         </div>
+        <SearchField value={query} onChange={setQuery} placeholder="Description or supplier" label="Search expenses" />
         {canEdit && (
           <button className={buttonClass} onClick={() => setEditor({})}>
             <Plus size={16} aria-hidden="true" /> New expense
@@ -105,7 +112,7 @@ export default function GmeaExpensesSection({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 tabular-nums">
-            {visible.map((e) => {
+            {pages.pageItems.map((e) => {
               const a = expenseBreakdown(e);
               const editable = canEdit && !e.workbook_balance;
               return (
@@ -144,7 +151,7 @@ export default function GmeaExpensesSection({
                       <button
                         type="button"
                         aria-label={editable ? "Edit expense" : "Details"}
-                        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-teal-700 transition-colors hover:bg-teal-50 hover:text-teal-900"
+                        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-teal-700 transition-colors hover:bg-muted hover:text-foreground"
                         onClick={() => openExpense(e)}
                       >
                         {editable ? <Pencil size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
@@ -182,6 +189,7 @@ export default function GmeaExpensesSection({
           </tbody>
         </table>
       </div>
+      <Pagination {...pages} label="expenses" />
       {editor?.expense?.workbook_balance ? (
         <GmeaWorkbookBalanceDetails expense={editor.expense} onClose={() => setEditor(null)} />
       ) : editor && (

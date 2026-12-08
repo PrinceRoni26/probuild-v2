@@ -12,6 +12,7 @@ import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { useRunAction } from "@/components/app/useRunAction";
 import { formatDateTime } from "@/lib/dates";
 import type { DocumentCategory, ProjectDocumentRow } from "@/types/app";
+import { ListPagination, ListToolbar, NoMatches, useListView } from "@/components/app/ListControls";
 
 const CATEGORIES: { value: DocumentCategory; label: string }[] = [
   { value: "plans", label: "Plans" },
@@ -38,6 +39,11 @@ export function DocumentsList({
   names: Record<string, string>;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
+  const view = useListView(documents, {
+    search: (document) => `${document.file_name} ${names[document.uploaded_by] ?? ""}`,
+    filters: { category: { label: "Type", allLabel: "All types", value: (document) => document.category,
+      labels: Object.fromEntries(CATEGORIES.map((category) => [category.value, category.label])), order: CATEGORIES.map((category) => category.value) } },
+  });
   const [removing, setRemoving] = useState<ProjectDocumentRow | null>(null);
   const { pending, run, isRunning } = useRunAction();
 
@@ -74,10 +80,11 @@ export function DocumentsList({
           <Button type="submit" loading={isRunning("upload")} disabled={pending}>{isRunning("upload") ? "Uploading…" : "Upload"}</Button>
         </form>
       ) : null}
-      {documents.length === 0 ? <EmptyState title="No documents yet." /> : null}
-      <ul className="divide-y rounded-xl border bg-card shadow-xs">
-        {documents.map((document) => (
-          <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+      {documents.length === 0 ? <EmptyState title="No documents yet." /> : <ListToolbar view={view} placeholder="File name or uploader" />}
+      {documents.length > 0 && view.visible.length === 0 ? <NoMatches view={view} /> : null}
+      <ul className={view.visible.length ? "divide-y rounded-xl border bg-card shadow-xs" : "hidden"}>
+        {view.pages.pageItems.map((document) => (
+          <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-muted/40">
             <div className="min-w-0">
               <button type="button" onClick={() => download(document)} className="truncate text-left font-medium hover:underline">
                 {document.file_name}
@@ -93,6 +100,7 @@ export function DocumentsList({
           </li>
         ))}
       </ul>
+      <ListPagination view={view} label="documents" />
       <ReasonDialog
         open={Boolean(removing)}
         onOpenChange={(open) => !open && setRemoving(null)}

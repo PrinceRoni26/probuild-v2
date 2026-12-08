@@ -25,7 +25,7 @@ export function OrderDeliveryCard({
         <span className="text-sm text-muted-foreground"> of {formatQuantity(d.ordered)} {unit} received</span>
       </p>
       <div aria-hidden className="h-2 overflow-hidden rounded-full bg-border">
-        <span className="block h-full bg-brand-deep" style={{ width: `${d.pct}%` }} />
+        <span className="block h-full bg-primary" style={{ width: `${d.pct}%` }} />
       </div>
       {order.deliveries.length ? (
         <ul className="divide-y text-sm">

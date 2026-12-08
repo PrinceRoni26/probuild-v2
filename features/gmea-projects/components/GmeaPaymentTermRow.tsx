@@ -55,7 +55,7 @@ export default function GmeaPaymentTermRow({
         <td className="p-3">
           <p className="font-medium text-slate-900">{term.description}</p>
           {term.notes && <p className="mt-1 text-xs text-amber-700">Legacy/contract note: {term.notes}</p>}
-          <button type="button" onClick={() => setHistoryOpen(true)} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900">
+          <button type="button" onClick={() => setHistoryOpen(true)} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-foreground">
             <Eye size={13} aria-hidden="true" /> View payment history
           </button>
         </td>
@@ -73,7 +73,7 @@ export default function GmeaPaymentTermRow({
         <td className="p-3">
           {canEdit && (
             <div className="flex flex-nowrap items-center justify-end gap-1">
-              <button type="button" disabled={summary.balance <= 0} onClick={() => setRecording(true)} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold text-teal-700 transition hover:bg-teal-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600 disabled:cursor-not-allowed disabled:opacity-35">
+              <button type="button" disabled={summary.balance <= 0} onClick={() => setRecording(true)} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold text-teal-700 transition hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600 disabled:cursor-not-allowed disabled:opacity-35">
                 <CreditCard size={14} aria-hidden="true" /> Record payment
               </button>
               <button type="button" disabled={term.receipts.length > 0 || !!term.imported_receipts?.length || project.payment_terms.length <= 1} onClick={() => setDeleting(true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-35">

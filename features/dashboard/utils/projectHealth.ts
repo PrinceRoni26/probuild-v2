@@ -63,7 +63,7 @@ export function projectBudget(project: ProjectInput, baselineCents: Cents | null
       return sum + buckets.actualCents + buckets.committedCents;
     }, 0);
   return baselineCents
-    ? { baselineCents, baselineLabel: "approved estimate", usedCents: used }
+    ? { baselineCents, baselineLabel: "cost budget", usedCents: used }
     : { baselineCents: toCents(project.budget_ceiling), baselineLabel: "budget ceiling", usedCents: used };
 }
 

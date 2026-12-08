@@ -15,7 +15,7 @@ export default function FinancialSnapshotChart({ divisions }: { divisions: GmeaO
       <h2 id="financial-snapshot-title" className="text-xl font-bold tracking-tight text-slate-950">Financial Snapshot</h2>
       <p className="mt-1 text-sm leading-6 text-slate-500">Compare revenue and expenses across both divisions.</p>
       <div className="mt-5 flex flex-wrap gap-5 text-sm font-semibold text-slate-600">
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-[#076d69]" />Revenue</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-primary" />Revenue</span>
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-[#b8ded6]" />Expenses</span>
       </div>
 
@@ -42,7 +42,7 @@ export default function FinancialSnapshotChart({ divisions }: { divisions: GmeaO
           <div key={division.name} className="workspace-surface p-4">
             <h3 className="text-sm font-semibold text-slate-800">{division.name}</h3>
             <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><dt className="text-slate-500">Revenue</dt><dd className="font-semibold tabular-nums text-[#076d69]">{formatOverviewMoney(division.revenue)}</dd></div>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><dt className="text-slate-500">Revenue</dt><dd className="font-semibold tabular-nums text-primary">{formatOverviewMoney(division.revenue)}</dd></div>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><dt className="text-slate-500">Expenses</dt><dd className="font-semibold tabular-nums text-[#53736f]">{formatOverviewMoney(division.expenses)}</dd></div>
             </dl>
           </div>

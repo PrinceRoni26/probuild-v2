@@ -15,7 +15,7 @@ export default function GmeaRentalsAnalyticsNav() {
   return (
     <nav
       aria-label="GMEA Rentals sections"
-      className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-[0_8px_22px_-20px_rgba(15,23,42,.3)]"
+      className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1"
     >
       {links.map((link) => {
         const active = pathname === link.href;
@@ -27,7 +27,7 @@ export default function GmeaRentalsAnalyticsNav() {
             className={cn(
               "rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition",
               active
-                ? "bg-brand-700 text-white shadow-xs"
+                ? "bg-card text-foreground shadow-xs"
                 : "text-slate-600 hover:bg-slate-50 hover:text-slate-950",
             )}
           >

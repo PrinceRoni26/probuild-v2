@@ -24,7 +24,7 @@ export function KindBar({ plannedCents, approvedCents, waitingCents }: { planned
   const waiting = clamp(pctOf(waitingCents, plannedCents));
   return (
     <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-border">
-      <span className="bg-brand-deep" style={{ width: `${approved}%` }} />
+      <span className="bg-primary" style={{ width: `${approved}%` }} />
       <span className="bg-info/50" style={{ width: `${Math.min(waiting, 100 - approved)}%` }} />
     </div>
   );
@@ -47,8 +47,8 @@ export function PlanBar({ title, plan, thisCents, footer }: {
     <section aria-label={title} className="grid gap-2 rounded-lg border bg-card p-3">
       <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</p>
       <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-        <span className="bg-brand-deep" style={{ width: `${approved}%` }} />
-        <span className="bg-warning" style={{ width: `${mine}%` }} />
+        <span className="bg-primary" style={{ width: `${approved}%` }} />
+        <span className="bg-chart-2" style={{ width: `${mine}%` }} />
       </div>
       <dl className="grid grid-cols-3 gap-2 text-xs">
         <div><dt className="text-muted-foreground">Approved so far</dt><dd className="text-sm font-semibold tabular-nums">{formatPeso(plan.approvedCents)}</dd></div>

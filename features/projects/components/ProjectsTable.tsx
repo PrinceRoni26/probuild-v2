@@ -5,7 +5,8 @@ import { EmptyState } from "@/components/app/PageHeader";
 import { formatDate } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
 import { PROJECT_STATUS } from "@/features/projects/utils/projectStatus";
-import { personName, type ProjectListItem } from "@/features/projects/server/getProjects";
+import type { ProjectListItem } from "@/features/projects/server/getProjects";
+import { personName } from "@/features/projects/utils/people";
 import type { PersonOption } from "@/types/app";
 
 export function ProjectsTable({ projects, people }: { projects: ProjectListItem[]; people: PersonOption[] }) {

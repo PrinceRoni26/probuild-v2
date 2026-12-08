@@ -182,7 +182,7 @@ export default function GmeaShell({
                     collapsed && "justify-center px-2.5",
                     settingsActive
                       ? collapsed
-                        ? "border-brand-700 bg-brand-700 text-white shadow-xs"
+                        ? "border-brand-700 bg-primary text-primary-foreground shadow-xs"
                         : "bg-apple-mist/40 text-apple-charcoal shadow-xs"
                       : "text-apple-smoke hover:bg-apple-mist/40 hover:text-apple-charcoal hover:shadow-xs",
                   )}
@@ -194,7 +194,7 @@ export default function GmeaShell({
                     settingsActive
                       ? collapsed
                         ? "bg-transparent text-white"
-                        : "bg-brand-700 text-white"
+                        : "bg-primary text-primary-foreground"
                       : "text-apple-smoke group-hover:text-apple-charcoal",
                   )}
                 >
@@ -288,7 +288,7 @@ export default function GmeaShell({
             </button>
           </div>
 
-          <main id="main" className="min-h-screen bg-white ">
+          <main id="main" className="min-h-screen bg-white">
             {/* GMEA pages bring their own old layout; shared V2 pages (Settings) keep V2's spacing. */}
             {pathname.startsWith("/gmea-") ? children : (
               <div className="px-4 py-6 md:px-8 md:py-8"><div className="mx-auto grid max-w-7xl gap-6">{children}</div></div>

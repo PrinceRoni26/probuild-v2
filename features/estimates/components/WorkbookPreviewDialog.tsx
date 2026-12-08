@@ -39,7 +39,7 @@ export function WorkbookPreviewDialog({ fileId, onClose }: { fileId: string; onC
             <div className="flex flex-wrap gap-1">
               {preview.sheets.map((entry, index) => (
                 <button key={entry.name} type="button" onClick={() => setSheetIndex(index)}
-                  className={cn("rounded-md px-2 py-1 text-xs", index === sheetIndex ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                  className={cn("rounded-md px-2 py-1 text-xs", index === sheetIndex ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70")}>
                   {entry.name}
                 </button>
               ))}

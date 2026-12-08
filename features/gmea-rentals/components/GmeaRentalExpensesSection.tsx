@@ -229,7 +229,7 @@ export default function GmeaRentalExpensesSection({
                         <button
                           type="button"
                           onClick={() => openExpense(expense)}
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-semibold text-teal-700 hover:bg-muted"
                         >
                           {canEdit ? <Pencil size={14} /> : <Eye size={14} />}
                           {canEdit ? "Edit" : "Details"}

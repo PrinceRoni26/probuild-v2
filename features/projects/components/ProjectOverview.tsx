@@ -1,7 +1,7 @@
 import { Notice, Stat } from "@/components/app/PageHeader";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
-import { personName } from "@/features/projects/server/getProjects";
+import { personName } from "@/features/projects/utils/people";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 import { buildCostSummary } from "@/features/costs/utils/costSummary";
 import { formatPeso } from "@/lib/money";

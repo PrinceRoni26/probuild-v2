@@ -106,7 +106,7 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
   return (
     <div className="grid gap-3">
       <Button size="lg" className="h-11 w-full text-base" onClick={() => setSheet(true)}>
-        Approve {WHAT[item.kind]} · {amountText(item)}
+        Approve {WHAT[item.kind]}{amountText(item) ? ` · ${amountText(item)}` : ""}
       </Button>
       <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); void sendBack(reason.trim()); }}>
         <FormField label="Reason for returning (required)" htmlFor={`return-${item.key}`}>

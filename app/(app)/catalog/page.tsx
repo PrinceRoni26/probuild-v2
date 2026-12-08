@@ -10,7 +10,7 @@ export default async function CatalogPage() {
   return (
     <>
       <PageHeader
-        title="Cost catalog"
+        title="Cost Catalog"
         description="Standard items and rates. Estimate lines copy these values, so later price changes do not alter saved estimates."
       />
       <CatalogManager items={items} />

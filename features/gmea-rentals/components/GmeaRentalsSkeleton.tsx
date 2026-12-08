@@ -17,8 +17,8 @@ function RentalSummarySkeleton({ count }: { count: number }) {
 export default function GmeaRentalsSkeleton({ view = "rentals", canEdit = true }: { view?: View; canEdit?: boolean }) {
   const analytics = view === "dashboard" || view === "reports";
   const workspace = view === "workspace";
-  return <main role="status" aria-busy="true" aria-label={"Loading rental " + view} className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-    <div className={`mx-auto max-w-[1440px] ${workspace ? "space-y-5" : "space-y-4"}`}>
+  return <main role="status" aria-busy="true" aria-label={"Loading rental " + view} className="">
+    <div className="space-y-6">
       {workspace ? <><Block className="h-5 w-32" /><header className="workspace-page-header pb-2"><div className="flex flex-col justify-between gap-5 sm:flex-row"><div className="min-w-0"><Block className="h-4 w-44" /><Block className="mt-2.5 h-[26px] w-52" /><div className="mt-4 flex flex-wrap gap-4"><Block className="h-5 w-32" /><Block className="h-5 w-40" /><Block className="h-5 w-52" /></div></div><Block className="h-6 w-24" /></div></header></>
         : <CeoPageHeroSkeleton variant={!canEdit && !analytics ? "workspace" : "dashboard"} action="none" titleWidth="w-56" actions={analytics ? <AnalyticsNavigationSkeleton /> : canEdit ? <><Block className="h-9 w-36" /><Block className="h-9 w-28" /></> : undefined} />}
       {view === "reports" && <SkeletonPanel className="p-5"><div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end"><SkeletonHeading /><div><Block className="mb-1 h-4 w-12" /><Block className="h-10 w-40" /></div></div></SkeletonPanel>}

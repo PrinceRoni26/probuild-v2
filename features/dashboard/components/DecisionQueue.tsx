@@ -4,12 +4,17 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/PageHeader";
+import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SearchField } from "@/components/app/ListControls";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { DecisionItem, DecisionKind } from "@/features/dashboard/utils/decisions";
 import { DecisionDetail } from "@/features/dashboard/components/DecisionDetail";
 import { DecisionActions } from "@/features/dashboard/components/DecisionActions";
+import { DecidedCard, DecidedRow } from "@/features/dashboard/components/DecidedItems";
+import { KindPill } from "@/features/dashboard/components/KindPill";
+import type { DecidedItem } from "@/features/dashboard/utils/recentDecisions";
 
 type Filter = DecisionKind | "all";
 const TABS: { key: Filter; label: string }[] = [
@@ -20,25 +25,13 @@ const TABS: { key: Filter; label: string }[] = [
   { key: "expense", label: "Expenses" },
 ];
 
-const KIND_STYLE: Record<DecisionKind, string> = {
-  price: "bg-brand-deep text-white",
-  request: "bg-brand-soft text-secondary-foreground",
-  estimate: "bg-muted text-foreground ring-1 ring-border",
-  expense: "bg-secondary text-secondary-foreground ring-1 ring-primary/30",
-};
-const KIND_SHORT: Record<DecisionKind, string> = { price: "Price", request: "Request", estimate: "Estimate", expense: "Expense" };
-
 const amount = (item: DecisionItem) => (item.amountCents === null ? "—" : `${item.approx ? "≈ " : ""}${formatPeso(item.amountCents)}`);
-
-function KindPill({ item, long = false }: { item: DecisionItem; long?: boolean }) {
-  return <span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap", KIND_STYLE[item.kind])}>{long ? item.kindLabel : KIND_SHORT[item.kind]}</span>;
-}
 
 function DecisionCard({ item, onDetails }: { item: DecisionItem; onDetails: () => void }) {
   return (
     <article className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs">
       <div className="flex items-center justify-between gap-2">
-        <KindPill item={item} long />
+        <KindPill kind={item.kind} label={item.kindLabel} />
         <span className="text-sm text-muted-foreground">{item.ageText}</span>
       </div>
       <div>
@@ -47,7 +40,10 @@ function DecisionCard({ item, onDetails }: { item: DecisionItem; onDetails: () =
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-heading text-xl font-semibold text-brand-deep tabular-nums">{amount(item)}</span>
-        <StatusBadge label={item.flag.label} tone={item.flag.tone} />
+        <div className="flex flex-wrap gap-1.5">
+          {item.priority ? <StatusBadge label={item.priority.label} tone={item.priority.tone} /> : null}
+          <StatusBadge label={item.flag.label} tone={item.flag.tone} />
+        </div>
       </div>
       <p className="text-sm text-muted-foreground">{item.summary}</p>
       <DecisionActions item={item} layout="card" />
@@ -58,26 +54,47 @@ function DecisionCard({ item, onDetails }: { item: DecisionItem; onDetails: () =
   );
 }
 
-/** Everything waiting for the CEO, oldest first. Desktop: list + detail panel. Phone: cards. */
-export function DecisionQueue({ items }: { items: DecisionItem[] }) {
+/**
+ * The CEO's decisions in one place: what is waiting (list + detail panel on desktop, cards on
+ * phone), followed in the same list and tab by what was approved or returned (D-084).
+ */
+export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decided: DecidedItem[] }) {
   const [tab, setTab] = useState<Filter>("all");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [sheetKey, setSheetKey] = useState<string | null>(null);
-  const count = (key: Filter) => (key === "all" ? items.length : items.filter((item) => item.kind === key).length);
-  const visible = items.filter((item) => tab === "all" || item.kind === tab);
-  const selected = visible.find((item) => item.key === selectedKey) ?? visible[0] ?? null;
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const found = (text: string) => !needle || text.toLowerCase().includes(needle);
+  // Counts everything listed under the tab: waiting plus approved or returned (D-084).
+  const count = (key: Filter) =>
+    key === "all" ? items.length + decided.length : items.filter((item) => item.kind === key).length + decided.filter((item) => item.kind === key).length;
+  const visible = items.filter((item) => (tab === "all" || item.kind === tab) && found(`${item.title} ${item.meta}`));
+  const decidedVisible = decided.filter((item) => (tab === "all" || item.kind === tab) && found(`${item.title} ${item.project}`));
+  // One list, 10 per page: waiting first (urgent, then newest), then approved or returned (D-088).
+  type Row = { type: "waiting"; item: DecisionItem } | { type: "decided"; item: DecidedItem };
+  const rows: Row[] = [
+    ...visible.map((item): Row => ({ type: "waiting", item })),
+    ...decidedVisible.map((item): Row => ({ type: "decided", item })),
+  ];
+  const pages = usePagination(rows, { pageSize: 10, resetKey: `${tab}|${needle}` });
+  const pageWaiting = pages.pageItems.flatMap((row) => (row.type === "waiting" ? [row.item] : []));
+  const selected = visible.find((item) => item.key === selectedKey) ?? pageWaiting[0] ?? null;
   const sheetItem = items.find((item) => item.key === sheetKey) ?? null;
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
-      <section className="grid gap-3 xl:rounded-xl xl:border xl:bg-card xl:shadow-xs" aria-labelledby="waiting-heading">
+    // Desktop: the list and the detail panel each scroll inside their own box; the box height
+    // fits the screen, so the page itself does not grow (D-088). Phones keep normal page scroll.
+    <div className={cn("grid items-start gap-4",
+      rows.length > 0 && "xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)] xl:items-stretch",
+      selected && "xl:grid-cols-[minmax(0,1fr)_400px]")}>
+      <section className="flex min-h-0 flex-col gap-3 xl:overflow-hidden xl:rounded-xl xl:border xl:bg-card xl:shadow-xs" aria-labelledby="waiting-heading">
         <div className="grid gap-3 xl:px-4 xl:pt-4">
           <h2 id="waiting-heading" className="text-lg font-semibold text-brand-deep">Waiting for your decision</h2>
           <div role="group" aria-label="Show" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1">
             {TABS.map((entry) => (
               <button key={entry.key} type="button" aria-pressed={entry.key === tab} onClick={() => setTab(entry.key)}
                 className={cn(
-                  "flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   entry.key === tab ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
                 )}>
                 {entry.label}
@@ -85,29 +102,35 @@ export function DecisionQueue({ items }: { items: DecisionItem[] }) {
               </button>
             ))}
           </div>
+          <SearchField value={query} onChange={setQuery} placeholder="Item, project or person" label="Search decisions" />
         </div>
 
-        {visible.length === 0 ? (
-          <div className="xl:px-4 xl:pb-4"><EmptyState title="Nothing is waiting for you.">New requests, prices and estimates show up here.</EmptyState></div>
+        {visible.length === 0 && decidedVisible.length === 0 ? (
+          <div className="xl:px-4 xl:pb-4">{needle ? <EmptyState title="Nothing matches your search." /> : <EmptyState title="Nothing is waiting for you.">New requests, prices and estimates show up here.</EmptyState>}</div>
         ) : (
           <>
-            <ul className="hidden divide-y border-t xl:block">
-              {visible.map((item) => {
+            <ul className="hidden min-h-0 flex-1 divide-y overflow-y-auto border-y xl:block">
+              {pages.pageItems.map((row) => {
+                if (row.type === "decided") return <DecidedRow key={row.item.key} item={row.item} />;
+                const item = row.item;
                 const active = item.key === selected?.key;
                 return (
-                  <li key={item.key} className={cn("relative grid grid-cols-[5.5rem_minmax(0,1fr)_auto_3.5rem] items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40",
+                  <li key={item.key} onClick={() => setSelectedKey(item.key)} className={cn("grid cursor-pointer grid-cols-[5.5rem_minmax(0,1fr)_auto_3.5rem] items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40",
                     active && "bg-brand-soft shadow-[inset_3px_0_0_var(--primary)] hover:bg-brand-soft")}>
-                    <span><KindPill item={item} /></span>
+                    <span><KindPill kind={item.kind} /></span>
                     <div className="min-w-0">
                       <button type="button" aria-pressed={active} onClick={() => setSelectedKey(item.key)}
-                        className="text-left text-sm font-semibold after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
+                        className="rounded-sm text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                         {item.title}
                       </button>
                       <p className="truncate text-xs text-muted-foreground">{item.meta}</p>
                     </div>
                     <div className="grid justify-items-end gap-1">
                       <span className="text-sm font-semibold tabular-nums">{amount(item)}</span>
-                      <StatusBadge label={item.flag.label} tone={item.flag.tone} />
+                      <div className="flex flex-wrap justify-end gap-1">
+                        {item.priority ? <StatusBadge label={item.priority.label} tone={item.priority.tone} /> : null}
+                        <StatusBadge label={item.flag.label} tone={item.flag.tone} />
+                      </div>
                     </div>
                     <span className="text-right text-xs text-muted-foreground">{item.ageText}</span>
                   </li>
@@ -115,14 +138,17 @@ export function DecisionQueue({ items }: { items: DecisionItem[] }) {
               })}
             </ul>
             <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
-              {visible.map((item) => <DecisionCard key={item.key} item={item} onDetails={() => setSheetKey(item.key)} />)}
+              {pages.pageItems.map((row) => row.type === "waiting"
+                ? <DecisionCard key={row.item.key} item={row.item} onDetails={() => setSheetKey(row.item.key)} />
+                : <DecidedCard key={row.item.key} item={row.item} />)}
             </div>
+            {pages.pageCount > 1 ? <div className="shrink-0 xl:px-3 xl:pb-3"><Pagination {...pages} label="items" /></div> : null}
           </>
         )}
       </section>
 
       {selected ? (
-        <div className="sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto rounded-xl xl:block">
+        <div className="hidden min-h-0 overflow-y-auto rounded-xl xl:block">
           <DecisionDetail key={selected.key} item={selected} />
         </div>
       ) : null}

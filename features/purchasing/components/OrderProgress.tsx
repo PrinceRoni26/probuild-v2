@@ -38,7 +38,8 @@ export function OrderProgress({
   const allowPo = viewer.role === "purchaser";
 
   return (
-    <div className="grid min-w-0 gap-3">
+    // Sized by its own width (container query), so it fits the narrow side panel and the wide project page.
+    <div className="@container grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5" aria-label="Order progress">
           {chips.map((chip) => <StatusBadge key={chip.label} {...chip} />)}
@@ -55,7 +56,7 @@ export function OrderProgress({
       ) : null}
 
       {order.status !== "approved" ? (
-        <div className={money ? "grid gap-3 md:grid-cols-2 [&>*]:min-w-0" : "grid gap-3"}>
+        <div className={money ? "grid gap-3 @xl:grid-cols-2 [&>*]:min-w-0" : "grid gap-3"}>
           <OrderDeliveryCard order={order} unit={request.unit} neededBy={request.needed_by} today={today} />
           {money ? <OrderPaymentCard order={order} canVoid={actions.includes("voidPayment")} /> : null}
         </div>

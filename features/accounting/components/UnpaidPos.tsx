@@ -14,6 +14,8 @@ import { centsToNumber, downloadExcel } from "@/features/accounting/utils/excelE
 import { PaidBar } from "@/features/accounting/components/Bars";
 import { FilterTabs } from "@/features/accounting/components/FilterTabs";
 import { useAccountingDialogs } from "@/features/accounting/components/AccountingDialogs";
+import { FilterSelect, SearchField } from "@/components/app/ListControls";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 function paidText(row: UnpaidRow) {
   const paid = `${formatPeso(row.paidCents)} paid`;
@@ -28,10 +30,18 @@ export function UnpaidPos({ rows, projectNames, today }: { rows: UnpaidRow[]; pr
   const [filter, setFilter] = useState<UnpaidFilter>("all");
   const { openPayment } = useAccountingDialogs();
   const totals = unpaidTotals(rows);
-  const shown = rows.filter((row) => matchesFilter(row, filter));
+  const [query, setQuery] = useState("");
+  const [project, setProject] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = rows.filter((row) => matchesFilter(row, filter) && (!project || row.projectId === project) &&
+    (!needle || [row.poNumber, row.order.supplier_name, row.request.item_name, projectNames[row.projectId], `#${row.order.order_no}`].join(" ").toLowerCase().includes(needle)));
+  const projectOptions = [...new Set(rows.map((row) => row.projectId))]
+    .map((value) => ({ value, label: projectNames[value] ?? "Project" })).sort((a, b) => a.label.localeCompare(b.label));
   const groups = [...new Set(shown.map((row) => row.projectId))]
     .map((projectId) => ({ projectId, name: projectNames[projectId] ?? "Project", rows: shown.filter((row) => row.projectId === projectId) }))
     .sort((a, b) => a.name.localeCompare(b.name));
+  // 3 projects per page (D-089).
+  const pages = usePagination(groups, { pageSize: 3, resetKey: `${filter}|${project}|${needle}` });
 
   function exportRows() {
     return downloadExcel(`Unpaid POs ${today}.xlsx`, "Unpaid POs", [
@@ -65,12 +75,16 @@ export function UnpaidPos({ rows, projectNames, today }: { rows: UnpaidRow[]; pr
         <FilterTabs label="Show" options={UNPAID_FILTERS.map((option) => ({ ...option }))} value={filter} onChange={setFilter} />
         <Button variant="outline" onClick={exportRows} disabled={shown.length === 0}>Export to Excel</Button>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchField value={query} onChange={setQuery} placeholder="PO, supplier, item or project" label="Search unpaid POs" />
+        {projectOptions.length > 1 ? <FilterSelect label="Project" allLabel="All projects" value={project} onChange={setProject} options={projectOptions} /> : null}
+      </div>
 
       {groups.length === 0 ? (
-        <EmptyState title={rows.length === 0 ? "Nothing unpaid." : "No PO matches this filter."}>
-          {rows.length === 0 ? "Every uploaded PO is fully paid." : "Choose another filter above."}
+        <EmptyState title={rows.length === 0 ? "Nothing unpaid." : "No PO matches."}>
+          {rows.length === 0 ? "Every uploaded PO is fully paid." : "Change the search or filters above."}
         </EmptyState>
-      ) : groups.map((group) => {
+      ) : pages.pageItems.map((group) => {
         const subtotal = group.rows.reduce((sum, row) => sum + row.unpaidCents, 0);
         return (
           <section key={group.projectId} aria-label={group.name} className="rounded-xl border bg-card shadow-xs">
@@ -111,6 +125,7 @@ export function UnpaidPos({ rows, projectNames, today }: { rows: UnpaidRow[]; pr
           </section>
         );
       })}
+      <Pagination {...pages} label="projects" />
       <p className="text-sm text-muted-foreground">Projects with nothing unpaid are hidden. The red marker on each bar is the value of what was delivered.</p>
     </div>
   );

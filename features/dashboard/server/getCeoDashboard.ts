@@ -6,7 +6,7 @@ import { getPeople, getProjectList, personName } from "@/features/projects/serve
 import { getPendingEstimates } from "@/features/estimates/server/getPendingEstimates";
 import { getPurchaseRequests } from "@/features/purchasing/server/getPurchaseQueues";
 import {
-  ageText, estimateDecision, expenseDecision, priceDecision, requestDecision, type DecisionContext, type DecisionItem, type LinePlan,
+  ageText, estimateDecision, expenseDecision, priceDecision, priorityRank, requestDecision, type DecisionContext, type DecisionItem, type LinePlan,
 } from "@/features/dashboard/utils/decisions";
 import { dashboardStats, healthRows, lateDeliveries, projectBudget } from "@/features/dashboard/utils/projectHealth";
 import { getExpenses } from "@/features/accounting/server/getExpenses";
@@ -88,7 +88,7 @@ export async function getCeoDashboard() {
       const project = projectById.get(projectId);
       return project
         ? projectBudget(project, baselines.get(projectId) ?? null, requests)
-        : { baselineCents: 0, baselineLabel: "approved estimate", usedCents: 0 };
+        : { baselineCents: 0, baselineLabel: "cost budget", usedCents: 0 };
     },
     personName: (id) => personName(people, id),
     estimateLine: (id) => (id ? lineById.get(id) : undefined),
@@ -113,7 +113,7 @@ export async function getCeoDashboard() {
         workDone: entry.project_id ? workDone.get(entry.project_id) ?? null : null,
       }),
     })),
-  ].sort((a, b) => b.waitingSince.localeCompare(a.waitingSince)); // newest first (D-041)
+  ].sort((a, b) => priorityRank(a) - priorityRank(b) || b.waitingSince.localeCompare(a.waitingSince)); // urgent first (D-083), then newest (D-041)
 
   const late = lateDeliveries(requests, today);
   const oldest = decisions.map((d) => d.waitingSince).sort()[0];

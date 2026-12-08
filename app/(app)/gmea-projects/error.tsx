@@ -22,7 +22,7 @@ export default function ErrorPage({
         <p className="text-sm">{error.message}</p>
       )}
       <button
-        className="rounded-xl bg-rose-800 px-4 py-2 text-sm text-white"
+        className="rounded-lg bg-danger px-4 py-2 text-sm text-white transition-opacity hover:opacity-85"
         onClick={reset}
       >
         Try again

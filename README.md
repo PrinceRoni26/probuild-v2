@@ -30,14 +30,14 @@ Mr. Sizzlers Restaurant) as planning projects with a materials-only draft estima
 
 | Username | Role | Lands on |
 | --- | --- | --- |
-| `demo_ceo` | CEO | `/dashboard` — approvals waiting |
-| `demo_engineer` | Estimator (KC Lim: Dela Cruz Residence, Santos Townhouse) | `/projects` |
-| `demo_engineer2` | Estimator (Julito Ochia: Bautista, Mabini Warehouse, BOM projects) | `/projects` |
-| `demo_site_engineer` | Site engineer (Junriel Rebalde, runs Dela Cruz Residence) | `/projects` |
-| `demo_site_engineer2` | Site engineer (Jonathan Ouano, runs Bautista Commercial Building) | `/projects` |
-| `demo_purchaser` | Purchaser | `/purchasing` |
-| `demo_accounting` | Accounting | `/accounting` — expenses returned / waiting |
-| `demo_admin`, `demo_payroll`, `demo_gmea`, `demo_employee` | Out-of-scope roles | "coming later" page |
+| `ceo` | CEO | `/dashboard` — approvals waiting |
+| `engineer` | Estimator (KC Lim: Dela Cruz Residence, Santos Townhouse) | `/projects` |
+| `engineer2` | Estimator (Julito Ochia: Bautista, Mabini Warehouse, BOM projects) | `/projects` |
+| `site_engineer` | Site engineer (Junriel Rebalde, runs Dela Cruz Residence) | `/projects` |
+| `site_engineer2` | Site engineer (Jonathan Ouano, runs Bautista Commercial Building) | `/projects` |
+| `purchaser` | Purchaser | `/purchasing` |
+| `accounting` | Accounting | `/accounting` — expenses returned / waiting |
+| `admin`, `payroll`, `gmea`, `employee` | Out-of-scope roles | "coming later" page |
 
 Sample data:
 
@@ -81,3 +81,7 @@ Dates display month first (MM/DD/YYYY).
 Not built yet: BOQ/BOM line import from Excel, CEO selling-price/markup view, activity log, user management UI, payroll, GMEA. See `docs/spec/decisions.md`.
 
 `npm.cmd run seed:demo:reset` rebuilds only the demo projects, BOM projects included (other data is untouched).
+
+`seed:demo` also adds 24 bulk projects at every stage (draft, submitted and returned estimates; active projects
+with requests, orders, deliveries, payments, expenses and progress) plus 3 months of operating expenses, to test
+long lists and phones. Rerunning skips what already exists; `seed:demo:reset` rebuilds both.

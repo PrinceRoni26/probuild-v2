@@ -9,7 +9,7 @@ export function PlanProgress({ line }: { line: PublicPlanLine }) {
     <div className="grid gap-2 rounded-lg border bg-muted/30 p-3">
       <div><StatusBadge label={line.tag.label} tone={line.tag.tone} /></div>
       <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-        <span className="bg-brand-deep" style={{ width: `${(line.received / total) * 100}%` }} />
+        <span className="bg-primary" style={{ width: `${(line.received / total) * 100}%` }} />
         <span className="bg-chart-2" style={{ width: `${(Math.max(0, line.requested - line.received) / total) * 100}%` }} />
       </div>
       <p className="text-sm text-muted-foreground tabular-nums">

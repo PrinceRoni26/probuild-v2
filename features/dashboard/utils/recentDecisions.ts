@@ -10,6 +10,8 @@ export type DecidedItem = {
   href: string;
   /** When it was decided (ISO time). */
   at: string;
+  /** How long ago, worked out on the server, e.g. "2 h" (D-084). */
+  agoText: string;
   amountCents: Cents | null;
   /** The return reason, when returned. */
   reason: string | null;

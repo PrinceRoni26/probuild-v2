@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LuArrowUpRight as ArrowUpRight } from "react-icons/lu";
 import type { GmeaProject } from "@/features/gmea-projects/types";
 import { formatMoney, projectSummary } from "@/features/gmea-projects/utils/gmeaCalculations";
 import { projectContainerStyle } from "@/features/gmea-projects/utils/projectAppearance";
@@ -19,7 +18,7 @@ export default function GmeaProjectPortfolioCard({
   const hasNewExpense = !canEdit && project.expenses.some((expense) => expense.is_new);
 
   return (
-    <article style={projectContainerStyle(project)} className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[16px] border bg-white shadow-workspace transition-shadow duration-200 ">
+    <article style={projectContainerStyle(project)} className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-colors hover:bg-muted/40">
       <div className="flex-1 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -58,8 +57,8 @@ export default function GmeaProjectPortfolioCard({
       </div>
 
       <footer className="flex items-center justify-between border-t border-slate-100 bg-slate-50/45 px-5 py-3">
-        <Link aria-label={`Open project: ${project.title}`} className="inline-flex items-center gap-2 text-[13px] font-bold text-[#08746f] after:absolute after:inset-0 after:z-10 after:rounded-[16px] after:content-[''] focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-teal-700" href={`/gmea-projects/${project.id}`}>
-          Open project <ArrowUpRight size={14} aria-hidden="true" />
+        <Link aria-label={`Open project: ${project.title}`} className="inline-flex items-center gap-2 text-[13px] font-bold text-primary after:absolute after:inset-0 after:z-10 after:rounded-[16px] after:content-[''] focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-teal-700" href={`/gmea-projects/${project.id}`}>
+          Open project
         </Link>
         {!canEdit && <button type="button" className="relative z-20 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-950 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700" onClick={onDetails}>Details</button>}
       </footer>

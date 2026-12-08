@@ -28,7 +28,7 @@ export default function OperationExpensesPageClient({ initialExpenses, canEdit }
     await state.removeExpense(deleting.id);
     refresh(["gmea-dashboard:overview"]);
   }
-  return <main className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8"><div className="mx-auto max-w-[1440px] space-y-4">
+  return <main className=""><div className="space-y-6">
     <DashboardPageHero eyebrow="GMEA" title="Operation Expenses" description="Transportation, water, salary, and electricity spending."
       actions={canEdit && <button type="button" className={styles.primaryButton} onClick={() => state.setEditor(null)}><Plus size={16} aria-hidden="true" />New operation expense</button>} />
     {state.error && <p role="alert" className="rounded-sm bg-rose-50 p-3 text-sm text-rose-700">Unable to refresh operation expenses. Reload to try again.</p>}

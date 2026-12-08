@@ -72,7 +72,7 @@ export function Stat({
   emphasis?: boolean;
 }) {
   return (
-    <div className={`@container min-w-0 rounded-xl border bg-card p-4 shadow-xs ${emphasis ? "border-attention/60 ring-1 ring-attention/30" : ""}`}>
+    <div className={`@container min-w-0 rounded-xl border bg-card p-4 shadow-xs ${emphasis ? "border-primary/40" : ""}`}>
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
       <p className="mt-1.5 text-base font-semibold tracking-tight whitespace-nowrap tabular-nums @[11rem]:text-lg @[14rem]:text-xl">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}

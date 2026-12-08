@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Building, Building2, Calculator, FileClock, FolderKanban, Home, LayoutDashboard, ListChecks, Menu, ReceiptText, Settings, ShoppingCart,
+  Building, Building2, Calculator, Clock, FileClock, FolderKanban, Home, LayoutDashboard, ListChecks, Menu, ReceiptText, Settings, ShoppingCart,
   Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +25,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   payroll: Wallet,
   gmea: Building2,
   home: Home,
+  overtime: Clock,
   accounting: ListChecks,
   overhead: Building,
   unpaid: FileClock,

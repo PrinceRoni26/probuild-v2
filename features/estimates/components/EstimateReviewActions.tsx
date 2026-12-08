@@ -13,6 +13,7 @@ import { ReasonDialog } from "@/components/app/ReasonDialog";
 import { useRunAction } from "@/components/app/useRunAction";
 import { formatPeso } from "@/lib/money";
 import type { PersonOption } from "@/types/app";
+import type { EstimateMoney } from "@/features/estimates/utils/quotation";
 
 /**
  * CEO review of a submitted estimate. Approving a planning project's estimate also
@@ -22,7 +23,8 @@ import type { PersonOption } from "@/types/app";
 export function EstimateReviewActions({
   estimateId,
   version,
-  totalCents,
+  money,
+  vatLabel,
   ceilingCents,
   replacesBaseline,
   engineers,
@@ -30,7 +32,9 @@ export function EstimateReviewActions({
 }: {
   estimateId: string;
   version: number;
-  totalCents: number;
+  /** Contract price, cost budget and margin of this estimate (D-082). */
+  money: EstimateMoney;
+  vatLabel: string;
   ceilingCents: number;
   replacesBaseline: boolean;
   engineers: PersonOption[];
@@ -40,7 +44,8 @@ export function EstimateReviewActions({
   const [returnOpen, setReturnOpen] = useState(false);
   const [siteEngineerId, setSiteEngineerId] = useState(defaultSiteEngineerId ?? "");
   const { pending, run, isRunning } = useRunAction();
-  const overCeiling = totalCents > ceilingCents;
+  // The budget ceiling is the maximum contract price (D-082).
+  const overCeiling = ceilingCents > 0 && money.contractCents > ceilingCents;
 
   async function approve(activate: boolean) {
     const project: { id: string | null; version: number | null } = { id: null, version: null };
@@ -79,12 +84,21 @@ export function EstimateReviewActions({
           <DialogHeader>
             <DialogTitle>Approve and start the project</DialogTitle>
             <DialogDescription>
-              {formatPeso(totalCents)} becomes the project baseline. Choose the site engineer to start work now.
+              You are approving a contract price of <strong className="text-foreground">{formatPeso(money.contractCents)}</strong> ({vatLabel}).
+              Choose the site engineer to start work now.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitApprove} className="grid gap-4">
+            <dl className="grid gap-1 rounded-lg bg-muted/50 p-3 text-sm">
+              <div className="flex justify-between gap-3"><dt>Cost budget <span className="text-muted-foreground">(materials, labor, equipment)</span></dt><dd className="tabular-nums">{formatPeso(money.costBudgetCents)}</dd></div>
+              <div className="flex justify-between gap-3"><dt>{money.labels}</dt><dd className="tabular-nums">{formatPeso(money.indirectCents)}</dd></div>
+              {money.discountCents ? <div className="flex justify-between gap-3"><dt>Discount</dt><dd className="tabular-nums">−{formatPeso(money.discountCents)}</dd></div> : null}
+              <div className="flex justify-between gap-3 border-t pt-1 font-semibold"><dt>Contract price</dt><dd className="tabular-nums">{formatPeso(money.contractCents)}</dd></div>
+              <div className="flex justify-between gap-3 text-success"><dt>Margin</dt><dd className="tabular-nums">{formatPeso(money.marginCents)} · {money.marginPct}%</dd></div>
+              <p className="pt-1 text-xs text-muted-foreground">Site spending is tracked against the cost budget.</p>
+            </dl>
             {overCeiling ? (
-              <Notice tone="warning">The estimate is above the budget ceiling of {formatPeso(ceilingCents)}.</Notice>
+              <Notice tone="warning">The contract price is above the budget ceiling of {formatPeso(ceilingCents)}.</Notice>
             ) : null}
             {replacesBaseline ? <Notice tone="warning">It replaces the current approved estimate.</Notice> : null}
             <FormField label="Site engineer" htmlFor="approve-site-engineer" hint="Runs the site: requests materials and records deliveries.">

@@ -89,12 +89,13 @@ export function EstimateEditor({
     return () => window.removeEventListener("keydown", onKey);
   }, [targetKey]);
 
-  const overCeiling = editor.totalCents > ceilingCents;
   // Direct cost + CP + OCM, as in the Excel's "TOTAL COST ITEM (DIRECT + INDIRECT COST)" (D-061).
   const quoteNumbers = parseDraftQuote(editor.quote);
   const quoteTotals = quoteNumbers
     ? computeQuotation(editor.boq.map((item) => ({ ...item, directCents: draftBoqCents(item) })), quoteNumbers, vat)
     : null;
+  // The budget ceiling is the maximum contract price (D-082).
+  const overCeiling = ceilingCents > 0 && (quoteTotals ? quoteTotals.grandCents : editor.totalCents) > ceilingCents;
 
   return (
     <div className="grid gap-4">
@@ -158,7 +159,7 @@ export function EstimateEditor({
               {formatPeso(quoteTotals ? quoteTotals.projectCents : editor.totalCents)}
             </p>
             <p className={`text-xs tabular-nums ${overCeiling ? "text-danger" : "text-muted-foreground"}`}>
-              Direct cost {formatPeso(editor.totalCents)}{overCeiling ? ` · above the budget ceiling of ${formatPeso(ceilingCents)}` : ""}
+              Cost budget (direct) {formatPeso(editor.totalCents)}{overCeiling ? ` · contract price above the budget ceiling of ${formatPeso(ceilingCents)}` : ""}
             </p>
           </div>
           {quoteTotals && quoteNumbers?.discountCents ? (

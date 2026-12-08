@@ -25,7 +25,7 @@ export default async function SettingsPage() {
 
       <SettingsSection title="Profile" description="Ask your administrator to change your name or role.">
         <div className="flex items-center gap-4">
-          <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-deep font-heading text-lg font-semibold text-white">
+          <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-soft font-heading text-lg font-semibold text-primary">
             {initials(profile.full_name)}
           </span>
           <dl className="grid min-w-0 gap-0.5">

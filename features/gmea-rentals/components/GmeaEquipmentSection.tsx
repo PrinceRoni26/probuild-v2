@@ -90,7 +90,7 @@ export default function GmeaEquipmentSection({
               <button
                 type="button"
                 onClick={onClear}
-                className="ml-3 text-teal-700 underline underline-offset-2 hover:text-teal-900"
+                className="ml-3 text-teal-700 underline underline-offset-2 hover:text-foreground"
               >
                 Clear filters
               </button>

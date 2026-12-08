@@ -30,7 +30,7 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
             {project.location}
             {project.client_name ? ` · ${project.client_name}` : ""} · {formatDate(project.start_date)} –{" "}
             {formatDate(project.end_date)}
-            {viewer.role === "ceo" ? ` · Ceiling ${formatPesoValue(project.budget_ceiling)}` : myRole ? ` · You: ${myRole}` : ""}
+            {viewer.role === "ceo" ? ` · Ceiling (max contract price) ${formatPesoValue(project.budget_ceiling)}` : myRole ? ` · You: ${myRole}` : ""}
           </p>
         </div>
         {canRequest ? (

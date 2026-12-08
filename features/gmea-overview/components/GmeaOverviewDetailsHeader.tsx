@@ -20,7 +20,7 @@ export default function GmeaOverviewDetailsHeader({ metric, value, count }: { me
     </header>
     <section aria-label={`${definition.label} summary`} className="space-y-2 py-1">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <p className={`text-[32px] font-semibold tracking-tight tabular-nums ${metric === "loss" ? "text-rose-700" : "text-[#076d69]"}`}>{formatOverviewMetric(value, metric)}</p>
+        <p className={`text-[32px] font-semibold tracking-tight tabular-nums ${metric === "loss" ? "text-rose-700" : "text-primary"}`}>{formatOverviewMetric(value, metric)}</p>
         <p className="text-sm text-[#53736f]">{count} {count === 1 ? "record" : "records"}</p>
       </div>
       <p className="max-w-4xl text-[13px] leading-6 text-[#53736f]">{definition.description}</p>

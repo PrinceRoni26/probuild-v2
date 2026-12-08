@@ -77,7 +77,8 @@ Rules:
 - The service-role key is never used for table reads or writes on behalf of a
   user. It is used only in `lib/supabase/storage.ts` (file upload/remove and
   signed download links, after an RLS read or RPC has confirmed access) and in
-  `scripts/` admin tooling (demo seed, account creation).
+  `scripts/` admin tooling (demo seed, account creation), and in `lib/supabase/authAdmin.ts` for the admin's
+  user management (create sign-in accounts, set passwords; D-091), only after the admin RPC check.
 - Next.js 16 here runs with `cacheComponents` off (see D-015). Read
   `node_modules/next/dist/docs/` before using a Next API you are unsure of —
   this version differs from older Next.js (see `AGENTS.md`).
@@ -128,6 +129,11 @@ Rules:
   `StatusBadge` (dot + label), never color alone.
 - Shared UI pieces: `components/app/` (`PageHeader`, `SectionTitle`, `Stat`,
   `Notice`, `EmptyState`, `StatusBadge`, `AttentionCount`, `FormField`, `ReasonDialog`).
+- **Every list must scale (D-089):** numbered pagination, a search box, and filters. Use
+  `useListView` + `ListToolbar` + `ListPagination` from `components/app/ListControls.tsx`
+  (or `usePagination` + `Pagination` for custom lists). Page sizes keep one page on one screen:
+  10 rows for tables and lists, 6 for card grids, 5 for side lists and tall cards. Never render
+  an unbounded list. Follow `docs/spec/design.md`.
 - Keep text contrast ≥ 4.5:1, visible focus rings, and labelled icon buttons.
   Check new screens at 390px and 1366px wide.
 

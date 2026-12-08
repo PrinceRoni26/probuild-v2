@@ -37,7 +37,7 @@ export default function WorkspaceSearchableInput({ label, value, options, onChan
           }} />
         {leadingIcon && <span className="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center" aria-hidden="true">{leadingIcon}</span>}
         <button type="button" aria-label={`Show ${label.toLowerCase()} options`} disabled={!canOpen}
-          className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-slate-500 disabled:opacity-40"
+          className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-md text-slate-500 transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
           onClick={() => { inputRef.current?.focus(); setShowAll(true); setActive(-1); setOpen(!open); }}><ChevronDown size={15} aria-hidden="true" /></button>
       </div></Popover.Anchor>
       <Popover.Portal><div className="gmea-legacy contents"><Popover.Content id={listId} role="listbox" aria-label={`${label} options`} align="start" sideOffset={4} collisionPadding={12}
@@ -47,7 +47,7 @@ export default function WorkspaceSearchableInput({ label, value, options, onChan
         onInteractOutside={event => { if (rootRef.current?.contains(event.target as Node)) event.preventDefault(); }}
         onEscapeKeyDown={event => { event.preventDefault(); event.stopPropagation(); setOpen(false); }}>
         {visible.map((option, index) => <button key={option} id={`${listId}-${index}`} type="button" role="option" tabIndex={-1} aria-selected={option === value}
-          className={`block w-full rounded-sm px-3 py-2 text-left text-sm ${active === index ? "bg-teal-50 text-teal-800" : "text-slate-700 hover:bg-teal-50"}`}
+          className={`block w-full rounded-sm px-3 py-2 text-left text-sm ${active === index ? "bg-teal-50 text-teal-800" : "text-slate-700 hover:bg-muted"}`}
           onMouseDown={event => event.preventDefault()} onClick={() => choose(option)}>{option}</button>)}
         {!visible.length && <p className="px-3 py-2 text-xs text-slate-500">Enter a new value. It will be remembered when you save.</p>}
       </Popover.Content></div></Popover.Portal>

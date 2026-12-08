@@ -12,6 +12,7 @@ import {
 } from "@/features/gmea-rentals/utils/rentalUi";
 import GmeaRentalPaymentForm from "@/features/gmea-rentals/components/GmeaRentalPaymentForm";
 import GmeaRentalVoidPaymentForm from "@/features/gmea-rentals/components/GmeaRentalVoidPaymentForm";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 export default function GmeaRentalCollectionsSection({
   rental,
@@ -23,6 +24,7 @@ export default function GmeaRentalCollectionsSection({
   const [recording, setRecording] = useState(false);
   const [voiding, setVoiding] = useState<RentalPayment | null>(null);
   const summary = rentalCollectionSummary(rental);
+  const paymentPages = usePagination(rental.payments);
   const tone = {
     Unpaid: "bg-slate-100 text-slate-700",
     "Partially Paid": "bg-amber-100 text-amber-800",
@@ -105,7 +107,7 @@ export default function GmeaRentalCollectionsSection({
           </h3>
         </div>
         <div className="divide-y divide-slate-100">
-          {rental.payments.map((payment) => (
+          {paymentPages.pageItems.map((payment) => (
             <article
               key={payment.id}
               className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 ${payment.status === "voided" ? "bg-rose-50/60 text-slate-500" : "bg-white"}`}
@@ -146,6 +148,7 @@ export default function GmeaRentalCollectionsSection({
             </p>
           )}
         </div>
+        <div className="px-3"><Pagination {...paymentPages} label="payments" /></div>
       </div>
 
       {recording && (

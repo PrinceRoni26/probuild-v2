@@ -63,18 +63,15 @@ export default function GmeaRentalsDashboard({
   ] as const;
 
   return (
-    <main className="min-h-full bg-white px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-      <div className="mx-auto max-w-[1440px] space-y-4">
-        <header className="rounded-[22px] bg-brand-800 px-6 py-7 text-white shadow-[0_18px_45px_-32px_rgba(3,62,60,.7)] sm:px-8">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/75">
-            GMEA Marketing Corporation
-          </p>
-          <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className="">
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-3 pb-1">
+          <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-[34px] font-bold tracking-[-0.045em] sm:text-[42px]">
+              <h1 className="text-2xl font-semibold">
                 Rentals dashboard
               </h1>
-              <p className="mt-2 text-sm text-white/80">
+              <p className="mt-1 text-sm text-muted-foreground">
                 A live view of rental operations, collections, and expenses.
               </p>
             </div>
@@ -86,16 +83,16 @@ export default function GmeaRentalsDashboard({
           aria-label="Rental dashboard summary"
           className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
         >
-          {cards.map(([label, value, Icon]) => (
+          {cards.map(([label, value]) => (
             <article
               key={label}
-              className="rounded-[12px] border border-slate-200/80 bg-white px-5 py-4 shadow-[0_8px_22px_-20px_rgba(15,23,42,.3)]"
+              className="rounded-xl border bg-card p-4 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <Icon size={13} className="text-brand-600" />
-                <p className="text-xs font-semibold text-slate-700">{label}</p>
+                
+                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
               </div>
-              <p className="mt-2 text-[22px] font-semibold tracking-[-0.035em] text-slate-950 tabular-nums">
+              <p className="mt-2 text-xl font-semibold tracking-tight text-foreground tabular-nums">
                 {value}
               </p>
             </article>
@@ -217,7 +214,7 @@ function DashboardList({
   children: React.ReactNode;
 }) {
   return (
-    <article className="rounded-[16px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_22px_-20px_rgba(15,23,42,.3)]">
+    <article className="rounded-xl border bg-card p-5 shadow-xs">
       <h2 className="text-[16px] font-bold -tracking-wide text-slate-950">
         {title}
       </h2>

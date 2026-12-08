@@ -1,9 +1,4 @@
 import Link from "next/link";
-import {
-  LuArrowUpRight as ArrowUpRight,
-  LuMapPin as MapPin,
-  LuUserRound as UserRound,
-} from "react-icons/lu";
 import type { GmeaProject } from "@/features/gmea-projects/types";
 import {
   contractCollectionSummary,
@@ -27,7 +22,7 @@ export default function CeoGmeaProjectCard({
   const hasNewExpense = project.expenses.some((expense) => expense.is_new);
 
   return (
-    <article style={projectContainerStyle(project)} className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[16px] border bg-white shadow-workspace transition-shadow duration-200 ">
+    <article style={projectContainerStyle(project)} className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-colors hover:bg-muted/40">
       <div className="flex-1 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -47,11 +42,9 @@ export default function CeoGmeaProjectCard({
 
         <div className="mt-3 grid gap-1.5 text-[13px] text-slate-500 sm:grid-cols-2">
           <p className="flex items-center gap-2">
-            <UserRound size={13} aria-hidden="true" />
             <span className="truncate">{project.client || "Client not set"}</span>
           </p>
           <p className="flex items-center gap-2">
-            <MapPin size={13} aria-hidden="true" />
             <span className="truncate">{project.location || "Location not set"}</span>
           </p>
         </div>
@@ -95,10 +88,10 @@ export default function CeoGmeaProjectCard({
       <footer className="flex items-center justify-between border-t border-slate-100 bg-slate-50/45 px-5 py-3">
         <Link
           aria-label={`Open project: ${project.title}`}
-          className="inline-flex items-center gap-2 text-[13px] font-bold text-[#08746f] after:absolute after:inset-0 after:z-10 after:rounded-[16px] after:content-[''] focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-teal-700"
+          className="inline-flex items-center gap-2 text-[13px] font-bold text-primary after:absolute after:inset-0 after:z-10 after:rounded-[16px] after:content-[''] focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-teal-700"
           href={`/gmea-projects/${project.id}`}
         >
-          View details <ArrowUpRight size={14} aria-hidden="true" />
+          View details
         </Link>
         {hasNewExpense && (
           <span className="rounded-full bg-[#e8faf4] px-2.5 py-1 text-[11px] font-semibold text-[#08775f]">

@@ -27,8 +27,8 @@ export function LaborDecisionPanel({ labor }: { labor: LaborDecision }) {
       <div className="grid gap-2 p-4">
         <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Labor plan if approved</h3>
         <div aria-hidden className="flex h-2.5 overflow-hidden rounded-full bg-border">
-          <span className="bg-brand-deep" style={{ width: `${approvedPct}%` }} />
-          <span className="bg-warning" style={{ width: `${thisPct}%` }} />
+          <span className="bg-primary" style={{ width: `${approvedPct}%` }} />
+          <span className="bg-chart-2" style={{ width: `${thisPct}%` }} />
         </div>
         <p className="flex justify-between text-sm">
           <span className="tabular-nums">{formatPeso(after)} of {formatPeso(labor.plan.plannedCents)}</span>

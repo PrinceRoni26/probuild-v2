@@ -30,7 +30,7 @@ function SignOutButtonContent({
         type="submit"
         disabled={busy}
         aria-label={busy ? "Logging out" : "Logout"}
-        className={`group relative flex min-h-10 w-full items-center gap-3 rounded-[10px] px-3 text-sm text-[#365753] transition-colors hover:bg-teal-50/60 hover:text-[#076d69] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700 disabled:cursor-not-allowed disabled:opacity-70 ${
+        className={`group relative flex min-h-10 w-full items-center gap-3 rounded-[10px] px-3 text-sm text-[#365753] transition-colors hover:bg-muted hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700 disabled:cursor-not-allowed disabled:opacity-70 ${
           collapsed ? "justify-center px-2.5" : ""
         }`}
       >

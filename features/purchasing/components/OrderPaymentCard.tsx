@@ -63,7 +63,7 @@ export function OrderPaymentCard({ order, canVoid }: { order: OrderWithDeliverie
         <p className="text-sm text-muted-foreground">No payment yet.</p>
       )}
       {p.unpaidCents > 0 ? (
-        <p className="flex justify-between gap-3 text-sm font-semibold text-warning">
+        <p className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-sm font-semibold text-warning">
           <span>{due ? `Balance due ${formatDate(due)}` : "Unpaid balance"}</span>
           <span className="tabular-nums">{formatPeso(p.unpaidCents)}</span>
         </p>

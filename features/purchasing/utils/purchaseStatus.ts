@@ -43,9 +43,9 @@ export const ORDER_STATUS: Record<PurchaseOrderStatus, { label: string; tone: Ba
 };
 
 export const APPROVAL_REASON_LABELS: Record<string, string> = {
-  first_price: "first price for this request",
-  higher_price: "price is higher than the last approved price",
-  over_balance: "quantity is more than the approved balance",
+  first_price: "this is the first price for this request",
+  higher_price: "the price is higher than the last approved price",
+  over_balance: "the quantity is more than the approved balance",
 };
 
 export const PRIORITY_LABELS: Record<PurchasePriority, string> = {

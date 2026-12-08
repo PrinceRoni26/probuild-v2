@@ -6,6 +6,11 @@ export const ALL_ROLES: readonly AppRole[] = [
   "admin", "ceo", "payroll_manager", "estimator", "site_engineer", "engineer", "purchaser", "gmea", "employee", "accounting",
 ];
 
+/** Everyone files overtime except the CEO (who approves it) and the admin (D-092). */
+export const OVERTIME_ROLES = [
+  "estimator", "site_engineer", "engineer", "purchaser", "accounting", "payroll_manager", "gmea", "employee",
+] as const satisfies readonly AppRole[];
+
 /**
  * D-054: the engineer job is split. Estimators build estimates; site engineers request
  * items and record deliveries. `engineer` is a legacy role that may do both.
@@ -47,13 +52,13 @@ export const ROLE_HOME: Record<AppRole, string> = {
   engineer: "/projects",
   purchaser: "/purchasing",
   gmea: "/gmea-dashboard",
-  employee: "/home",
+  employee: "/overtime",
   accounting: "/accounting",
 };
 
 export type NavIcon =
   | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home"
-  | "accounting" | "overhead" | "unpaid" | "expenses";
+  | "accounting" | "overhead" | "unpaid" | "expenses" | "overtime";
 
 /** Sidebar sections, in display order. Each section is separated by a divider (D-049). */
 export const NAV_GROUPS = [
@@ -83,24 +88,26 @@ export const ROUTES: readonly RouteRule[] = [
   // Accounting (D-045, D-048): Things to do, Unpaid POs, Project expenses, Company overhead.
   // Accounting can still open a project (Purchases, Expenses, Costs tabs) from a link,
   // but Projects is not in its sidebar.
-  { prefix: "/accounting", roles: ["accounting"], nav: { label: "Things to do", icon: "accounting", group: "main" } },
+  { prefix: "/accounting", roles: ["accounting"], nav: { label: "Things to Do", icon: "accounting", group: "main" } },
   { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid", group: "main" } },
-  { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project expenses", icon: "expenses", group: "main" } },
+  { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project Expenses", icon: "expenses", group: "main" } },
   { prefix: "/projects", roles: ["ceo", ...ENGINEER_ROLES, "accounting"], nav: { label: "Projects", icon: "projects", group: "main", hideFor: ["accounting"] } },
   { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing", group: "main" } },
-  { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Company overhead", icon: "overhead", group: "costs" } },
-  { prefix: "/catalog", roles: ["ceo", ...ESTIMATOR_ROLES], nav: { label: "Cost catalog", icon: "catalog", group: "costs" } },
+  { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Operating Expenses", icon: "overhead", group: "main" } },
+  { prefix: "/catalog", roles: ["ceo", ...ESTIMATOR_ROLES], nav: { label: "Cost Catalog", icon: "catalog", group: "costs" } },
   { prefix: "/admin", roles: ["admin"], nav: { label: "Users", icon: "users", group: "main" } },
   { prefix: "/payroll", roles: ["payroll_manager"], nav: { label: "Payroll", icon: "payroll", group: "main" } },
   // GMEA workspace (D-043, D-049): GMEA and the CEO both read it inside V2's frame,
   // with the same three entries the old sidebar had.
-  { prefix: "/gmea-overview", roles: ["gmea", "ceo"], nav: { label: "GMEA overview", icon: "gmea", group: "gmea" } },
-  { prefix: "/gmea-projects", roles: ["gmea", "ceo"], nav: { label: "GMEA electronics & solar", icon: "gmea", group: "gmea" } },
-  { prefix: "/gmea-rentals", roles: ["gmea", "ceo"], nav: { label: "GMEA rentals", icon: "gmea", group: "gmea" } },
+  { prefix: "/gmea-overview", roles: ["gmea", "ceo"], nav: { label: "GMEA Overview", icon: "gmea", group: "gmea" } },
+  { prefix: "/gmea-projects", roles: ["gmea", "ceo"], nav: { label: "GMEA Electronics & Solar", icon: "gmea", group: "gmea" } },
+  { prefix: "/gmea-rentals", roles: ["gmea", "ceo"], nav: { label: "GMEA Rentals", icon: "gmea", group: "gmea" } },
   { prefix: "/gmea-dashboard", roles: ["gmea", "ceo"] },
   { prefix: "/gmea-operation-expenses", roles: ["gmea", "ceo"] },
   { prefix: "/gmea", roles: ["gmea", "ceo"] }, // old V2 placeholder; redirects to /gmea-dashboard
-  { prefix: "/home", roles: ["employee"], nav: { label: "Home", icon: "home", group: "main" } },
+  // Overtime requests (D-092): everyone but the admin files; only the CEO approves.
+  { prefix: "/overtime", roles: ["ceo", ...OVERTIME_ROLES], nav: { label: "Overtime", icon: "overtime", group: "main" } },
+  { prefix: "/home", roles: ["employee"] }, // old placeholder; redirects to /overtime
   { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings", group: "account" } },
 ];
 

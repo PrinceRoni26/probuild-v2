@@ -52,7 +52,7 @@ export function ExpenseFormDialog({ scope, expense, initialCategory, onClose }: 
   const proofLabel = form.isLabor ? "Payroll summary" : overhead ? "Receipt, bill or payroll summary" : "Invoice or official receipt";
   return (
     <ResponsiveSheet onClose={onClose} dismissible={!pending}
-      title={expense ? `Fix expense #${expense.expense_no}` : overhead ? "Add company overhead" : "Add project expense"}
+      title={expense ? `Fix expense #${expense.expense_no}` : overhead ? "Add operating expense" : "Add project expense"}
       description="It counts in costs after the CEO approves it."
       footer={
         <div className="flex justify-end gap-2">

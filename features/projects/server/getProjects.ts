@@ -42,7 +42,4 @@ export async function getPeople(): Promise<PersonOption[]> {
   return data ?? [];
 }
 
-export function personName(people: PersonOption[], id: string | null | undefined) {
-  if (!id) return "—";
-  return people.find((person) => person.id === id)?.full_name ?? "Unknown";
-}
+export { personName } from "@/features/projects/utils/people";

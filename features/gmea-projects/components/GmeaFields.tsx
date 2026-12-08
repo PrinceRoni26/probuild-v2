@@ -151,7 +151,7 @@ export function SearchableSelect({
         <button
           type="button"
           aria-label={"Show " + label.toLowerCase() + " options"}
-          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-500"
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-slate-500 transition-colors hover:bg-muted hover:text-foreground"
           onClick={() => setOpen((current) => !current)}
         >
           <ChevronDown size={16} />
@@ -169,7 +169,7 @@ export function SearchableSelect({
               type="button"
               role="option"
               aria-selected={option === value}
-              className="block w-full rounded-lg px-3 py-2 text-left text-sm font-normal text-slate-700 hover:bg-teal-50 hover:text-teal-900"
+              className="block w-full rounded-lg px-3 py-2 text-left text-sm font-normal text-slate-700 hover:bg-muted hover:text-foreground"
               onClick={() => {
                 onChange(option);
                 setOpen(false);

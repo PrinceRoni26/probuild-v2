@@ -37,7 +37,7 @@ export default function CeoGmeaCharts({ data, months, onMonthsChange }: {
             <h2 className="text-[18px] font-semibold tracking-tight text-slate-950">Contract vs Expenses Trend</h2>
             <div className="mt-3 flex flex-wrap gap-5 text-sm text-slate-600">
               <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-[#b8ded6]" />Contract Amount</span>
-              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-[#076d69]" />Total Expenses</span>
+              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-primary" />Total Expenses</span>
             </div>
           </div>
           <select aria-label="Chart period" value={months} onChange={(event) => onMonthsChange(Number(event.target.value))} className={`${styles.control} w-auto!`}>

@@ -15,6 +15,7 @@ import { centsToNumber, downloadExcel } from "@/features/accounting/utils/excelE
 import { KindBar } from "@/features/accounting/components/Bars";
 import { FilterTabs } from "@/features/accounting/components/FilterTabs";
 import { ExpenseTable, TABLE_STATUS } from "@/features/accounting/components/ExpenseTable";
+import { FilterSelect, SearchField } from "@/components/app/ListControls";
 
 const CARD_TITLE: Record<string, string> = {
   labor: "Labor", subcontractor: "Subcontractors", equipment: "Equipment, fuel, hauling", permits_misc: "Permits, fees, misc.",
@@ -46,7 +47,12 @@ export function ProjectExpenses({ project, expenses, today }: { project: Expense
   const lookup = lineLookup(project.boq);
   const cards = kindPlans(project.boq, expenses);
   const count = (status: ExpenseStatus) => expenses.filter((expense) => expense.status === status).length;
-  const shown = filter === "all" ? expenses : expenses.filter((expense) => expense.status === filter);
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = expenses.filter((expense) => (filter === "all" || expense.status === filter) && (!kind || expense.category === kind) &&
+    (!needle || [expenseWhat(expense), expense.payee, expense.reference_no, expense.description, String(expense.expense_no)].join(" ").toLowerCase().includes(needle)));
+  const kinds = [...new Set(expenses.map((expense) => expense.category))].map((value) => ({ value, label: CATEGORY_LABELS[value] }));
   const approvedCents = expenses.filter((e) => e.status === "approved").reduce((sum, e) => sum + toCents(e.amount), 0);
 
   const exportRows = () => downloadExcel(`Expenses ${project.name} ${today}.xlsx`, "Expenses", [
@@ -89,8 +95,12 @@ export function ProjectExpenses({ project, expenses, today }: { project: Expense
           ]} />
           <Button variant="outline" onClick={exportRows} disabled={shown.length === 0}>Export to Excel</Button>
         </div>
+        <div className="flex flex-wrap items-center gap-2 border-b p-3">
+          <SearchField value={query} onChange={setQuery} placeholder="What, paid to, reference or #" label="Search expenses" />
+          {kinds.length > 1 ? <FilterSelect label="Kind" allLabel="All kinds" value={kind} onChange={setKind} options={kinds} /> : null}
+        </div>
         {shown.length === 0 ? (
-          <div className="p-4"><EmptyState title={expenses.length ? "Nothing with this status." : "No expenses on this project yet."} /></div>
+          <div className="p-4"><EmptyState title={expenses.length ? "No expense matches." : "No expenses on this project yet."} /></div>
         ) : <ExpenseTable expenses={shown} variant="project" lookup={lookup} />}
         <div className="flex flex-wrap justify-between gap-2 border-t px-4 py-3 text-sm text-muted-foreground">
           <span>Only approved expenses count in project costs. Voided ones stay here, crossed out.</span>

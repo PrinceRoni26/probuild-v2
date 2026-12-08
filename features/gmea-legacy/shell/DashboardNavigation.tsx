@@ -134,7 +134,7 @@ function renderSidebarLink(params: {
           collapsed && "justify-center px-2.5",
           active
             ? collapsed
-              ? "border-brand-700 bg-brand-700 text-white shadow-xs"
+              ? "border-brand-700 bg-primary text-primary-foreground shadow-xs"
               : "bg-apple-mist/40 text-apple-charcoal shadow-xs"
             : "text-apple-smoke hover:bg-apple-mist/40 hover:text-apple-charcoal hover:shadow-xs",
         )}
@@ -146,7 +146,7 @@ function renderSidebarLink(params: {
             active
               ? collapsed
                 ? "bg-transparent text-white"
-                : "bg-brand-700 text-white"
+                : "bg-primary text-primary-foreground"
               : "text-apple-smoke group-hover:text-apple-charcoal",
           )}
         >

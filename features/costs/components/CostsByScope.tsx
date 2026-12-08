@@ -5,6 +5,8 @@ import { ChevronRight } from "lucide-react";
 import { formatPeso, formatQuantity, type Cents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { ScopeRow } from "@/features/costs/utils/scopeSummary";
+import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SearchField } from "@/components/app/ListControls";
 
 const WATCH: Record<ScopeRow["watch"]["tone"], string> = {
   danger: "font-medium text-danger",
@@ -16,9 +18,9 @@ function UsedBar({ planned, actual, committed, pending }: { planned: Cents; actu
   const base = Math.max(planned, actual + committed + pending, 1);
   return (
     <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-      <span className="bg-brand-deep" style={{ width: `${(actual / base) * 100}%` }} />
-      <span className="bg-primary" style={{ width: `${(committed / base) * 100}%` }} />
-      <span className="bg-chart-2" style={{ width: `${(pending / base) * 100}%` }} />
+      <span className="bg-primary" style={{ width: `${(actual / base) * 100}%` }} />
+      <span className="bg-chart-2" style={{ width: `${(committed / base) * 100}%` }} />
+      <span className="bg-primary/30" style={{ width: `${(pending / base) * 100}%` }} />
     </div>
   );
 }
@@ -26,12 +28,17 @@ function UsedBar({ planned, actual, committed, pending }: { planned: Cents; actu
 /** Planned vs used per BOQ scope. A scope opens to show its estimate lines. */
 export function CostsByScope({ rows, totals }: { rows: ScopeRow[]; totals: { planned: Cents; used: Cents; left: Cents } }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = rows.filter((row) => !needle || row.label.toLowerCase().includes(needle));
+  const pages = usePagination(shown, { resetKey: needle });
   return (
     <section aria-labelledby="scope-heading" className="rounded-xl border bg-card shadow-xs">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
         <h2 id="scope-heading" className="text-lg font-semibold text-brand-deep">By scope (BOQ)</h2>
         <p className="text-sm text-muted-foreground">Select a scope to see its lines</p>
       </div>
+      {rows.length > 10 ? <div className="px-4 pb-3"><SearchField value={query} onChange={setQuery} placeholder="Scope" label="Search scopes" /></div> : null}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[46rem] text-sm">
           <thead className="border-y bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase">
@@ -44,14 +51,14 @@ export function CostsByScope({ rows, totals }: { rows: ScopeRow[]; totals: { pla
             </tr>
           </thead>
           <tbody className="divide-y">
-            {rows.map((row) => {
+            {pages.pageItems.map((row) => {
               const expanded = open === row.label;
               return (
                 <Fragment key={row.label}>
                   <tr className={cn("hover:bg-muted/40", expanded && "bg-brand-soft/60")}>
                     <th scope="row" className="px-4 py-3 text-left font-semibold">
                       <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : row.label)}
-                        className="flex min-h-8 items-center gap-1 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                        className="-mx-1 flex min-h-8 items-center gap-1 rounded-md px-1 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                         <ChevronRight aria-hidden className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-90")} />
                         {row.label}
                       </button>
@@ -93,6 +100,7 @@ export function CostsByScope({ rows, totals }: { rows: ScopeRow[]; totals: { pla
           </tfoot>
         </table>
       </div>
+      <div className="px-3"><Pagination {...pages} label="scopes" /></div>
     </section>
   );
 }

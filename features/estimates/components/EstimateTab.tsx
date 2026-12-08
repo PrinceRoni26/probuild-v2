@@ -4,9 +4,11 @@ import { EmptyState, Notice } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
 import { toCents } from "@/lib/money";
-import { personName } from "@/features/projects/server/getProjects";
+import { personName } from "@/features/projects/utils/people";
 import { ESTIMATE_STATUS } from "@/features/estimates/utils/estimateLines";
 import { EstimateLinesTable } from "@/features/estimates/components/EstimateLinesTable";
+import { QuotationSummary } from "@/features/estimates/components/QuotationSummary";
+import { estimateMoney } from "@/features/estimates/utils/quotation";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
 import { EstimateFilesPanel } from "@/features/estimates/components/EstimateFilesPanel";
 import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
@@ -40,12 +42,18 @@ function EstimateHeading({ estimate, workspace, title }: { estimate: EstimateWit
   );
 }
 
+const vatOf = (workspace: ProjectWorkspace) => ({ mode: workspace.project.vat_mode, rate: Number(workspace.project.vat_rate) });
+const vatLabel = (workspace: ProjectWorkspace) =>
+  workspace.project.vat_mode === "exclusive" ? "VAT exclusive" : workspace.project.vat_mode === "inclusive" ? `VAT ${Number(workspace.project.vat_rate)}% included` : "no VAT";
+
 function ReadOnlyEstimate({ estimate, workspace, title }: { estimate: EstimateWithItems; workspace: ProjectWorkspace; title: string }) {
+  const money = estimateMoney(estimate, vatOf(workspace));
   return (
     <section className="grid gap-3">
       <EstimateHeading estimate={estimate} workspace={workspace} title={title} />
+      <QuotationSummary money={money} vatLabel={vatLabel(workspace)} />
       {estimate.files.length ? <EstimateFilesPanel estimateId={estimate.id} files={estimate.files} canEdit={false} systemTotalCents={toCents(estimate.total)} /> : null}
-      <EstimateLinesTable boq={estimate.boq} total={estimate.total} />
+      <EstimateLinesTable boq={estimate.boq} money={money} />
     </section>
   );
 }
@@ -79,6 +87,7 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
       </section>,
     );
   } else if (openEstimate && (openEstimate.status === "submitted" || viewer.role === "ceo")) {
+    const money = estimateMoney(openEstimate, vatOf(workspace));
     sections.push(
       <section key="open" className="grid gap-3">
         <EstimateHeading estimate={openEstimate} workspace={workspace}
@@ -86,7 +95,7 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {openEstimate.notes ? <Notice>Engineer notes: {openEstimate.notes}</Notice> : null}
         {openEstimate.status === "returned" && openEstimate.return_reason ? <Notice tone="danger">Returned: {openEstimate.return_reason}</Notice> : null}
         {viewer.role === "ceo" && openEstimate.status === "submitted" && project.status === "planning" ? (
-          <EstimateReviewActions estimateId={openEstimate.id} version={openEstimate.version} totalCents={toCents(openEstimate.total)}
+          <EstimateReviewActions estimateId={openEstimate.id} version={openEstimate.version} money={money} vatLabel={vatLabel(workspace)}
             ceilingCents={ceilingCents} replacesBaseline={Boolean(approvedEstimate)}
             engineers={workspace.people.filter((person) => canRunSite(person.role))}
             defaultSiteEngineerId={project.site_engineer_id} />
@@ -94,14 +103,15 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
+        <QuotationSummary money={money} vatLabel={vatLabel(workspace)} ceilingCents={viewer.role === "ceo" ? ceilingCents : undefined} />
         {openEstimate.files.length ? <EstimateFilesPanel estimateId={openEstimate.id} files={openEstimate.files} canEdit={false} systemTotalCents={toCents(openEstimate.total)} /> : null}
-        <EstimateLinesTable boq={openEstimate.boq} total={openEstimate.total} />
+        <EstimateLinesTable boq={openEstimate.boq} money={money} />
       </section>,
     );
   }
 
   if (approvedEstimate) {
-    sections.push(<ReadOnlyEstimate key="approved" estimate={approvedEstimate} workspace={workspace} title="Approved estimate (baseline)" />);
+    sections.push(<ReadOnlyEstimate key="approved" estimate={approvedEstimate} workspace={workspace} title="Approved estimate" />);
   }
 
   if (sections.length === 0) {

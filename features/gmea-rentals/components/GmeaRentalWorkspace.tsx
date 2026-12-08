@@ -3,15 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import {
-  ArrowLeft,
-  CalendarDays,
-  CalendarRange,
-  MapPin,
-  Truck,
-  UserRound,
-  WalletCards,
-} from "lucide-react-gmea";
+import { ArrowLeft, CalendarRange, Truck, WalletCards } from "lucide-react-gmea";
 import type { GmeaRental, RentalOperationsData } from "@/features/gmea-rentals/types";
 import {
   getGmeaRentalAction,
@@ -58,39 +50,33 @@ export default function GmeaRentalWorkspace({
   );
   const total = rental.items.reduce((sum, item) => sum + item.subtotal, 0);
   return (
-    <main className="min-h-full bg-white px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-      <div className="mx-auto max-w-[1440px] space-y-5">
+    <main className="">
+      <div className="space-y-6">
         <Link
           href="/gmea-rentals"
           prefetch={false}
-          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-700"
+          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           GMEA Rentals
         </Link>
         <header
           id="overview"
-          className="rounded-[22px] bg-brand-800 p-6 text-white shadow-[0_18px_45px_-32px_rgba(3,62,60,.7)] sm:p-8"
+          className="rounded-xl border bg-card p-5 text-foreground shadow-xs flex flex-wrap items-start justify-between gap-4"
         >
           <div className="flex flex-col justify-between gap-5 sm:flex-row">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/70">
-                GMEA Rental Workspace
-              </p>
-              <h1 className="mt-2 text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+              <h1 className="mt-2 text-2xl font-semibold">
                 {rental.rental_number}
               </h1>
-              <div className="mt-4 flex flex-wrap gap-4 text-sm text-white/80">
+              <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-2">
-                  <UserRound size={14} aria-hidden="true" />
                   {rental.client}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <MapPin size={14} aria-hidden="true" />
                   {rental.location}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <CalendarDays size={14} aria-hidden="true" />
                   {formatRentalDate(rental.start_date)} –{" "}
                   {formatRentalDate(rental.end_date)}
                 </span>
@@ -125,13 +111,13 @@ export default function GmeaRentalWorkspace({
               icon: CalendarRange,
               tone: "text-violet-700",
             },
-          ].map(({ label, value, caption, icon: Icon, tone }) => (
+          ].map(({ label, value, caption }) => (
             <article
               key={label}
               className="min-h-28 min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,.045)]"
             >
               <div className="flex items-center gap-2">
-                <Icon size={14} className={tone} aria-hidden="true" />
+                
                 <p className="text-sm font-medium text-slate-500">{label}</p>
               </div>
               <p className="mt-1 wrap-break-word text-xl font-semibold tracking-tight text-slate-950 tabular-nums xl:text-2xl">
@@ -144,7 +130,7 @@ export default function GmeaRentalWorkspace({
 
         <nav
           aria-label="Rental sections"
-          className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1.5"
+          className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1"
         >
           {(
             [
@@ -160,10 +146,10 @@ export default function GmeaRentalWorkspace({
               aria-current={tab === label ? "page" : undefined}
               onClick={() => setTab(label)}
               className={
-                "whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-medium transition-colors " +
+                "flex min-h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring " +
                 (tab === label
-                  ? "bg-brand-700 text-white shadow-xs"
-                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900")
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
               }
             >
               {label}
@@ -174,7 +160,7 @@ export default function GmeaRentalWorkspace({
         {tab === "Equipment" && (
           <section
             id="equipment"
-            className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7"
+            className="rounded-xl border bg-card p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -239,12 +225,12 @@ export default function GmeaRentalWorkspace({
           </section>
         )}
         {tab === "Collections" && (
-          <div className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7">
+          <div className="rounded-xl border bg-card p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7">
             <GmeaRentalCollectionsSection rental={rental} canEdit={canEdit} />
           </div>
         )}
         {tab === "Expenses" && (
-          <div className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7">
+          <div className="rounded-xl border bg-card p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7">
             <GmeaRentalExpensesSection
               rental={rental}
               operations={operations}
@@ -253,7 +239,7 @@ export default function GmeaRentalWorkspace({
           </div>
         )}
         {tab === "Drivers / Operators" && (
-          <div className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7">
+          <div className="rounded-xl border bg-card p-5 shadow-[0_12px_34px_rgba(15,23,42,.055)] sm:p-7">
             <GmeaRentalCrewSection
               rental={rental}
               workers={operations.workers}

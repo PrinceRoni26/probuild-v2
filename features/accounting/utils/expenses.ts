@@ -63,7 +63,7 @@ export function lineLookup(boq: BoqItemWithLines[]): LineLookup {
 
 /** Where the expense is tied: estimate line(s), or a whole scope. */
 export function allocationText(expense: ExpenseWithAllocations, lookup: LineLookup) {
-  if (!expense.project_id) return "Company overhead";
+  if (!expense.project_id) return "Operating expenses";
   return expense.allocations
     .map((allocation) => (allocation.estimate_item_id
       ? lookup.lineLabel(allocation.estimate_item_id) ?? "Estimate line"

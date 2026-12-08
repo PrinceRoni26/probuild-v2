@@ -33,7 +33,7 @@ export async function currentPushEndpoint(): Promise<string | null> {
 /** Asks permission, subscribes this browser and saves it. Returns an error message or null. */
 export async function enablePush(phone?: string): Promise<string | null> {
   if (!pushSupported()) return "This browser can't show phone alerts.";
-  if (needsHomeScreen()) return "On iPhone, first tap Share → Add to Home Screen, then open ProBuild from there.";
+  if (needsHomeScreen()) return "On iPhone, first tap Share, then Add to Home Screen, then open ProBuild from there.";
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return "Alerts are blocked. Allow notifications for this site in your browser settings.";
   const reg = await registration();

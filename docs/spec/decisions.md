@@ -975,6 +975,156 @@ Numbered steps sit on the parts themselves (D-080): "1 Choose a type" above the 
 or pick an item below" above the search, "3 Enter the quantity, then press Enter" on the box that
 opens under the picked item.
 
+### D-081 — Demo usernames without "demo_"
+Decided by: owner (2026-12-08).
+Decision: demo accounts sign in as `admin`, `ceo`, `engineer`, `engineer2`, `site_engineer`,
+`site_engineer2`, `purchaser`, `payroll`, `gmea`, `employee`, `accounting` (email
+`<username>@probuild.local`). Migration `20261208000001` renames existing accounts; the seed
+scripts and README use the new names.
+
+### D-082 — Contract price, cost budget and margin, named the same everywhere
+Decided by: owner (2026-12-08).
+Decision: the CEO sees three named numbers for an estimate (`estimateMoney` in
+`features/estimates/utils/quotation.ts`):
+- **Contract price**: the quotation's grand total (direct + CP + OCM (+ VAT if included) −
+  discount), what the client pays. E.g. VACK ₱4,245,360.00.
+- **Cost budget**: the direct cost (materials, labor, equipment), `estimates.total`. Cost tracking
+  still compares spending with it. E.g. ₱3,553,136.80.
+- **Margin**: contract price − cost budget, with its % of the contract price.
+Where:
+1. Approve dialog: "You are approving a contract price of …", with cost budget, CP + OCM,
+   discount, contract price and margin; "Site spending is tracked against the cost budget."
+2. CEO's (and estimator's) read-only estimate: four tiles (contract price, cost budget, CP + OCM,
+   margin); BOQ rows show amounts and unit costs with CP + OCM like the Excel BOQ tab; the table
+   ends with total direct cost, total indirect cost, total project cost, discount and grand total.
+   "Approved estimate (baseline)" is now "Approved estimate".
+3. CEO dashboard and "Recently decided": the estimate's amount is the contract price; the facts
+   list contract price, cost budget, margin and budget ceiling.
+4. **Budget ceiling = maximum contract price.** It is compared with the contract price in the
+   editor, the approve dialog, the dashboard and the estimator's cards (which now show the
+   contract price). The project form hints "Highest contract price allowed"; the header reads
+   "Ceiling (max contract price)".
+5. Cost tracking: "Where the cost budget stands", "Left in the cost budget", plus contract price,
+   planned margin and **margin left** (planned margin minus spending above the cost budget).
+
+### D-083 — Request priority on the CEO queue; snappier purchaser tabs
+
+- The CEO's purchase-request card shows the requester's priority: **Urgent** (red badge) and **High priority** (amber badge) next to the estimate flag, in the card, the list and the detail panel. Low and medium show no badge. The details list always includes "Priority", and the "why" line adds "Marked urgent by the requester."
+- The CEO queue sorts urgent items first, then high, then everything else newest first (D-041 still orders within each group).
+- The budget bar on CEO decisions says "of cost budget ₱…" instead of "of approved estimate", matching D-082.
+- Purchaser board tabs switch instantly: no colour fade on the tab buttons, only the layout that fits the screen is rendered (table and detail panel at xl and wider, cards below), and the detail column stays in place with a "Pick a request" placeholder when a tab is empty, so the layout no longer jumps.
+- Purchaser board on desktop: the side detail panel has no inner scroll; it grows with its content and the page scrolls. A row click or the row's **View details** button shows the request there. Rows are clickable directly (no stretched overlay, which Safari could spread over the tabs). Step cards read "**1** order / ₱1,000.00"; the Received column reads "**0** / 2 unit" on one line.
+- Order card (request detail): the order steps are a vertical checklist (check / half / empty circle, label, short detail such as "0 of 2 received", "₱0 of ₱1,000 paid") instead of five squeezed columns. The CEO reason reads as a sentence in a soft amber box: "Waiting for the CEO: this is the first price for this request." 
+
+### D-084 — Decided items stay in the decision list, in their own tab
+
+- There is no separate "Recently decided" section or sub-list. What the CEO approved or returned in the last 30 days (D-053) is listed in the same "Waiting for your decision" list, after the waiting items, with the same row (desktop) and card (phone) design. The only difference is the status badge: **Approved** (green) or **Returned** (red, with the reason). A decided request stays under Requests, an estimate under Estimates.
+- Clicking a decided row opens the record (project page). Waiting rows still open the detail panel.
+- No "nothing waiting" line inside the list: it is one overall list. Tab counts count everything listed in the tab (waiting plus approved or returned). The kind label (Price, Request, Estimate, Expense) uses one style for every kind. No clear button: decided items drop off after 30 days. Each decided row says when, e.g. "Approved 2 h ago", in its second line.
+- The detail panel has no inner scroll (the page scrolls). When nothing is waiting in the tab, the list uses the full width.
+- Rows are clicked directly (no stretched overlay), as on the purchaser board (D-083).
+
+### D-085 — "Company overhead" is now "Operating expenses", in the main sidebar group
+
+- The page at `/accounting/overhead` (D-045) is labelled **Operating expenses** everywhere users see it: sidebar, page title, "Add operating expense", the expense form ("Type of expense"), and the CEO's decision rows ("Operating expenses" in place of a project name).
+- It moves from the **Costs** sidebar group to **Main** (after Project expenses for Accounting, after Projects for the CEO). Costs keeps the Cost catalog, which is an estimating tool, not spending.
+- Only labels change: route, table, categories and rules stay the same. "OCM" in estimates is unrelated wording.
+
+### D-086 — GMEA Overview works; GMEA pages match the app frame and their skeletons
+
+- **GMEA Overview** (`/gmea-overview`) now shows the overview dashboard (both divisions: summary, division cards, finance charts, activity and alerts) instead of forwarding to Electronics & Solar. Its summary cards open `/gmea-overview/<metric>` detail pages. Old project-metric links there still forward to `/gmea-projects/summary/<metric>`.
+- **Padding:** GMEA route layouts carry `gmea-page`. Its CSS drops the old GMEA page wrapper's own padding, min height, background and max width, so GMEA pages sit in the shared frame with the same padding and width as every other page.
+- **Skeletons:** the CEO's Electronics & Solar and Rentals pages have a plain workspace header, so their loading skeleton shows a plain header (eyebrow, title, description, bottom border) instead of the teal hero block. The Overview page keeps its teal hero, and so does its skeleton. Overview has its own skeleton instead of the Projects one.
+
+### D-087 — GMEA screens use the app's own design
+
+Supersedes the "old look" part of D-043 for visual style (behaviour unchanged).
+- No teal hero banners or building photo. Every GMEA page title is a plain page header like Dashboard and Projects (title, short description, actions on the right). Detail pages (one project, one rental) keep their facts in a white card. Loading skeletons match.
+- Fonts are the app's (no SF Pro override). Cards and panels use the app card style (12px corners, app border, light shadow). Stat tiles look like the Dashboard's (small uppercase label, value, hint). Tab switches are the grey segmented control with a white selected tab. Buttons and inputs use the app colours and corners (primary teal from the theme, no hard-coded #076d69).
+- Every tab row (status filters, Projects/Analytics, project and rental sections, Rentals/Dashboard/Reports) is the same grey segmented control as the CEO dashboard: white selected tab, count in a small pill. No underline tabs.
+- No decorative icons: stat tiles, activity lists, division cards, card facts (client, location, dates) and "Open" links are text only. Icons stay only inside action buttons and menus.
+- Page wrappers have no padding, background or max width of their own; spacing between sections is the app's (24px).
+- The old Tailwind v3 colour scope (`.gmea-legacy`) stays for the colours inside tables and charts.
+
+### D-088 — CEO decision list: 10 per page; detail panel scrolls on its own
+
+- The "Waiting for your decision" list shows 10 items per page with page buttons and "Showing 1–10 of N". Waiting items come first (urgent, then newest), then approved or returned ones. Changing tab goes back to page 1. Phones get the same paging on the cards.
+- On desktop the decision box fits the screen height. The list and the detail panel each scroll inside their own box (not sticky; like Facebook columns), so the page itself does not get long. Overrides the "no inner scroll" note in D-084 for this box. Phones keep normal page scroll.
+- The detail panel opens the first waiting item on the current page unless the CEO picked another.
+
+### D-089 — Every list scales: numbered pages, search, filters
+
+Asked by the owner: all pages, all roles, must stay usable with a lot of data.
+- Shared pieces: `components/app/ListControls.tsx` (`useListView`, `ListToolbar`, `SearchField`, `FilterSelect`,
+  `ListPagination`, `NoMatches`), numbered `Pagination` / `PageBar`, and `PageLinks` for server-paged lists.
+- Page sizes so a page fits on one screen: 10 rows (tables, lists), 6 (card grids), 5 (side lists, tall cards).
+- Applied to:
+  - CEO: decision list (search; 10 a page), Projects (search; status, estimator, site engineer), Project health
+    (search; status, "needs attention / late / on track").
+  - Estimator: Your move (search; 5 a page), Your estimates (search; stage; 6 a page).
+  - Site engineer: Your move (search; kind), Waiting on others (search), Assigned projects (search; status, role).
+  - Project page: material plan (search; scope; 10 a page), request history (search; status; 5 a page),
+    expenses (search; status, kind), progress updates (search; 5 a page), documents (search; type),
+    estimate lines (search; 5 BOQ items a page, totals stay whole), costs by scope (search when > 10).
+  - Purchaser: board (already searchable and filtered; now 10 a page with numbers).
+  - Accounting: Things to Do (each list 5 a page), Unpaid POs (search; project; 3 projects a page),
+    Project Expenses (search; kind), Operating Expenses (search; type).
+  - Cost catalog: search, cost type and status filters; 8 work types a page; 10 items a page in each.
+  - Site request tracker (foreman, phone): search; 5 a page.
+  - GMEA: its tables already had search, filters and numbered pages (5 rows); page buttons now use the app teal.
+    Added: GMEA account's project portfolio (6 cards a page), a project's expenses (search; 10 a page),
+    and a rental's payment history (10 a page).
+  - Left unpaged on purpose (always short): one order's deliveries, payments and documents; a rental's crew and
+    equipment items; a project's payment terms; fixed summary rows and charts; the notification bell (latest 50).
+
+### D-090 — Calmer colours: teal and white, status colours kept
+
+- No dark pills: step numbers, kind tags, receipt badges, table header rows and the avatar use light teal
+  (`bg-brand-soft text-primary`) instead of the deep teal fill. Progress bars use the theme teal; stacked
+  bars use three teal tones (`bg-primary`, `bg-chart-2`, `bg-primary/30`).
+- No amber outlines or counters for "needs your action": the `attention` token is teal now, highlighted
+  cards get a soft teal border, and the purchasing step cards lost the "Your move" pill.
+- **Status badges keep their colours** (amber, green, red, info) because the colour carries meaning (owner).
+
+### D-091 — User management (admin)
+
+Asked by the owner. Resolves Q-22: admin only.
+- `/admin` (Users): list with search, role and status filters; **Add account** (full name, username, role,
+  starting password), **Edit** (name, role, active), **Reset password**. Nothing is deleted: a person who left is
+  deactivated (cannot sign in; their records stay). An admin cannot change their own role or deactivate themselves.
+- New accounts cannot get the legacy `engineer` role (estimator or site engineer instead, D-054).
+- Sign-in accounts live in Supabase Auth, which only the service role can create or change. So
+  `lib/supabase/authAdmin.ts` is a third allowed service-role use (with `storage.ts` and `scripts/`), only in
+  `actions/users.ts`, only after the admin check: the RPC (`admin_record_user_created`,
+  `admin_record_password_reset`, `admin_update_user`) re-checks the admin and writes the audit row. A created
+  account whose RPC fails is deleted again. Deactivating also bans the Auth account; reactivating lifts it.
+- `profiles` gets a `version` column (stale-save protection).
+
+### D-092 — Overtime requests
+
+Asked by the owner.
+- **Who files:** every account except the CEO and the admin. **Who approves:** only the CEO (approve, or return
+  with a reason). Returned requests are fixed and resent; waiting or returned ones can be cancelled.
+- A request has: date, start and end time (hours worked out from them; past midnight allowed; at most 16 h),
+  project/site (optional, "Office / no project"), reason. Dates from 60 days back to 31 days ahead.
+- Approved overtime is **a record only** for now (owner): it does not change project costs. The payroll module
+  (later.md) will use it.
+- `/overtime` (sidebar "Overtime") for the CEO and every filer; it is the employee's landing page (the old `/home`
+  placeholder redirects there). Filers see their own; the CEO, Accounting and the payroll manager also see
+  everyone's (Mine / Everyone switch for those who also file). Search, status, person and project filters, 10 a page.
+- Notifications: the CEO is told about new and resent requests; the requester is told when approved or returned.
+- Table `overtime_requests` (RLS: own rows, or CEO / Accounting / payroll manager), RPCs `save_overtime_request`,
+  `cancel_overtime_request`, `review_overtime_request`. Migration `20261208000002_admin_users_overtime.sql`.
+
+### D-093 — Site engineer home matches the estimator's
+
+- Same layout as the estimator home (D-071): four count cards (Deliveries to record, Returned to you, Waiting on
+  others, My projects), then **Your move**, then **Waiting on others**, then the project cards, stacked in one column.
+- Your move: no icon squares, no coloured border. Grouped headings (Returned to you, Deliveries to record, Progress
+  updates to post, Estimates), one plain row each with one button (filled for "fix" and "record delivery",
+  outline otherwise). Buttons are full width and 44px tall on phones.
+- Project cards: plain title (not an underlined link) and a full-width **Open project** button at the bottom.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

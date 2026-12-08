@@ -1754,6 +1754,66 @@ export type Database = {
           },
         ]
       }
+      overtime_requests: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          end_time: string
+          hours: number
+          id: string
+          project_id: string | null
+          reason: string
+          request_no: number
+          requester_id: string
+          return_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          start_time: string
+          status: string
+          updated_at: string
+          version: number
+          work_date: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          end_time: string
+          hours: number
+          id?: string
+          project_id?: string | null
+          reason: string
+          request_no?: number
+          requester_id: string
+          return_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          start_time: string
+          status?: string
+          updated_at?: string
+          version?: number
+          work_date: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          end_time?: string
+          hours?: number
+          id?: string
+          project_id?: string | null
+          reason?: string
+          request_no?: number
+          requester_id?: string
+          return_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          start_time?: string
+          status?: string
+          updated_at?: string
+          version?: number
+          work_date?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1765,6 +1825,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
           username: string
+          version: number
         }
         Insert: {
           created_at?: string
@@ -1776,6 +1837,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           username: string
+          version?: number
         }
         Update: {
           created_at?: string
@@ -1787,6 +1849,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           username?: string
+          version?: number
         }
         Relationships: []
       }
@@ -2642,6 +2705,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_record_password_reset: { Args: { p_id: string }; Returns: undefined }
+      admin_record_user_created: { Args: { p_id: string }; Returns: undefined }
+      admin_update_user: {
+        Args: { p_full_name: string; p_id: string; p_is_active: boolean; p_role: Database["public"]["Enums"]["app_role"]; p_version: number }
+        Returns: undefined
+      }
+      cancel_overtime_request: { Args: { p_id: string; p_version: number }; Returns: undefined }
+      overtime_hours: { Args: { p_end: string; p_start: string }; Returns: number }
+      review_overtime_request: { Args: { p_decision: string; p_id: string; p_reason: string; p_version: number }; Returns: undefined }
+      save_overtime_request: {
+        Args: { p_end: string; p_id: string | null; p_project_id: string | null; p_reason: string; p_start: string; p_version: number | null; p_work_date: string }
+        Returns: string
+      }
       activate_project: {
         Args: { p_id: string; p_site_engineer_id: string; p_version: number }
         Returns: undefined

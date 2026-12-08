@@ -1,4 +1,5 @@
 import { formatPeso } from "@/lib/money";
+import { estimateMoney } from "@/features/estimates/utils/quotation";
 import { buildCostSummary } from "@/features/costs/utils/costSummary";
 import { scopeRows } from "@/features/costs/utils/scopeSummary";
 import { CostsByScope } from "@/features/costs/components/CostsByScope";
@@ -13,11 +14,18 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
   const share = (cents: number) => (base > 0 ? (cents / base) * 100 : 0);
   const rows = scopeRows(summary.lines);
   const used = summary.actualCents + summary.committedCents + summary.pendingCents;
+  // Contract price and margin (D-082). The cost budget is the approved estimate's direct cost;
+  // spending above it comes out of the margin (CP + OCM − discount).
+  const money = workspace.approvedEstimate
+    ? estimateMoney(workspace.approvedEstimate, { mode: workspace.project.vat_mode, rate: Number(workspace.project.vat_rate) })
+    : null;
+  const overrun = Math.max(0, summary.actualCents + summary.committedCents - summary.baselineCents);
+  const marginLeft = money ? money.marginCents - overrun : null;
 
   const parts = [
-    { key: "actual", label: "Actual — PO issued, paid or approved", cents: summary.actualCents, note: `${Math.round(share(summary.actualCents))}% of estimate`, swatch: "bg-brand-deep" },
-    { key: "committed", label: "Committed — approved, no PO yet", cents: summary.committedCents, note: `${Math.round(share(summary.committedCents))}%`, swatch: "bg-primary" },
-    { key: "pending", label: "Pending — waiting for approval", cents: summary.pendingCents, note: `${Math.round(share(summary.pendingCents))}% (estimated)`, swatch: "bg-chart-2" },
+    { key: "actual", label: "Actual — PO issued, paid or approved", cents: summary.actualCents, note: `${Math.round(share(summary.actualCents))}% of the cost budget`, swatch: "bg-primary" },
+    { key: "committed", label: "Committed — approved, no PO yet", cents: summary.committedCents, note: `${Math.round(share(summary.committedCents))}%`, swatch: "bg-chart-2" },
+    { key: "pending", label: "Pending — waiting for approval", cents: summary.pendingCents, note: `${Math.round(share(summary.pendingCents))}% (estimated)`, swatch: "bg-primary/30" },
     { key: "free", label: "Free", cents: free, note: "after pending", swatch: "bg-border" },
   ];
 
@@ -26,13 +34,13 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
       <section aria-labelledby="stands-heading" className="grid gap-4 rounded-xl border bg-card p-4 shadow-xs">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="stands-heading" className="text-lg font-semibold text-brand-deep">Where the estimate stands</h2>
+            <h2 id="stands-heading" className="text-lg font-semibold text-brand-deep">Where the cost budget stands</h2>
             <p className="text-sm text-muted-foreground">
-              {summary.baselineCents ? `Approved estimate ${formatPeso(summary.baselineCents)} · ` : "No approved estimate yet · "}budget ceiling {formatPeso(summary.ceilingCents)}
+              {summary.baselineCents ? `Cost budget ${formatPeso(summary.baselineCents)} (materials, labor, equipment) · ` : "No approved estimate yet · "}budget ceiling {formatPeso(summary.ceilingCents)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-muted-foreground">Left under the {summary.baselineCents ? "estimate" : "ceiling"}</p>
+            <p className="text-sm text-muted-foreground">Left in the {summary.baselineCents ? "cost budget" : "ceiling"}</p>
             <p className={`font-heading text-2xl font-bold tabular-nums sm:text-3xl ${leftUnder < 0 ? "text-danger" : "text-success"}`}>{formatPeso(leftUnder)}</p>
           </div>
         </div>
@@ -49,6 +57,30 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
           ))}
         </dl>
       </section>
+
+      {money && marginLeft !== null ? (
+        <section aria-label="Contract price and margin" className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-3">
+          <div>
+            <p className="text-xs text-muted-foreground">Contract price</p>
+            <p className="text-lg font-semibold tabular-nums">{formatPeso(money.contractCents)}</p>
+            <p className="text-xs text-muted-foreground">What the client pays</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Planned margin</p>
+            <p className="text-lg font-semibold tabular-nums">{formatPeso(money.marginCents)}</p>
+            <p className="text-xs text-muted-foreground">{money.labels} less discount · {money.marginPct}%</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Margin left</p>
+            <p className={`text-lg font-semibold tabular-nums ${marginLeft < money.marginCents ? (marginLeft < 0 ? "text-danger" : "text-warning") : "text-success"}`}>
+              {formatPeso(marginLeft)}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {overrun > 0 ? `${formatPeso(overrun)} spent above the cost budget came out of the margin` : "Nothing spent above the cost budget yet"}
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       <CostsByScope rows={rows} totals={{ planned: summary.baselineCents, used, left: summary.baselineCents - used }} />
       <p className="text-xs text-muted-foreground">

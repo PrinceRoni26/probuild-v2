@@ -6,7 +6,7 @@ import { formatDate, manilaToday } from "@/lib/dates";
 import { PageHeader } from "@/components/app/PageHeader";
 import { getPeople, getProjectList } from "@/features/projects/server/getProjects";
 import { getEngineerHome } from "@/features/projects/server/getEngineerHome";
-import { ProjectsTable } from "@/features/projects/components/ProjectsTable";
+import { ProjectsList } from "@/features/projects/components/ProjectsList";
 import { NewProjectButton } from "@/features/projects/components/NewProjectButton";
 import { EngineerHome } from "@/features/projects/components/EngineerHome";
 import { EstimatorHome } from "@/features/projects/components/EstimatorHome";
@@ -15,13 +15,10 @@ import { getCeoDashboard } from "@/features/dashboard/server/getCeoDashboard";
 import { ProjectHealth } from "@/features/dashboard/components/ProjectHealth";
 import { PendingTabsProvider, TabLink, TabPanel } from "@/components/app/PendingTabs";
 import { TabContentSkeleton } from "@/components/app/PageSkeletons";
-import { PageLinks } from "@/components/app/PageLinks";
 
-const PAGE_SIZE = 25;
-
-export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string; page?: string }> }) {
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string }> }) {
   const { profile, userId } = await requireRole("ceo", ...ENGINEER_ROLES, "accounting");
-  const { archived, view, tab, page: pageParam } = await searchParams;
+  const { archived, view, tab } = await searchParams;
   const isCeo = profile.role === "ceo";
   const isAccounting = profile.role === "accounting";
 
@@ -74,10 +71,6 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   ]);
   const base = isCeo || isAccounting ? "/projects" : "/projects?view=table";
   const join = base.includes("?") ? "&" : "?";
-  // 25 projects per page (D-053).
-  const pageCount = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, Number(pageParam) || 1), pageCount);
-  const pageHref = (n: number) => `${base}${join}${new URLSearchParams({ ...(showArchived ? { archived: "1" } : {}), ...(n > 1 ? { page: String(n) } : {}) }).toString()}`.replace(/[?&]$/, "");
 
   return (
     <PendingTabsProvider>
@@ -110,8 +103,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       <TabPanel currentHref={showHealth ? "/projects?tab=health" : "/projects"} fallback={<TabContentSkeleton variant="table" />}>
         {showHealth && dashboard ? <ProjectHealth rows={dashboard.health} /> : (
           <>
-            <ProjectsTable projects={projects.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)} people={people} />
-            <PageLinks page={page} pageCount={pageCount} total={projects.length} pageSize={PAGE_SIZE} hrefFor={pageHref} label="projects" />
+            <ProjectsList projects={projects} people={people} />
           </>
         )}
       </TabPanel>

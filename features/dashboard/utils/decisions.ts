@@ -4,6 +4,8 @@ import { formatDate } from "@/lib/dates";
 import { formatPeso, formatQuantity, lineTotalCents, toCents, type Cents } from "@/lib/money";
 import { lastApprovedPrice, requesterLabel } from "@/features/purchasing/utils/purchaseStatus";
 import { CATEGORY_LABELS, allocationText, periodText, expenseTitle, type LineLookup } from "@/features/accounting/utils/expenses";
+import { estimateMoney } from "@/features/estimates/utils/quotation";
+import type { PendingBoq } from "@/features/estimates/server/getPendingEstimates";
 import type {
   EstimateItemRow, EstimateRow, ExpenseWithAllocations, OrderWithDeliveries, ProjectRow, RequestWithOrders,
 } from "@/types/app";
@@ -13,6 +15,17 @@ import type {
 export type DecisionKind = "price" | "request" | "estimate" | "expense";
 export type Flag = { label: string; tone: BadgeTone };
 export type Fact = { label: string; value: string };
+
+const PRIORITY_FLAG: Partial<Record<string, Flag>> = {
+  urgent: { label: "Urgent", tone: "danger" },
+  high: { label: "High priority", tone: "warning" },
+};
+const PRIORITY_TEXT: Record<string, string> = { low: "Low", medium: "Medium", high: "High", urgent: "Urgent" };
+
+/** Urgent first, then high, then the rest (D-083). */
+export function priorityRank(item: DecisionItem) {
+  return item.priority?.label === "Urgent" ? 0 : item.priority ? 1 : 2;
+}
 export type PriceBar = { label: string; cents: Cents; highlight: boolean };
 export type BudgetImpact = { baselineCents: Cents; baselineLabel: string; usedCents: Cents; thisCents: Cents };
 
@@ -28,6 +41,8 @@ export type DecisionItem = {
   amountCents: Cents | null;
   approx: boolean;
   flag: Flag;
+  /** Site engineer's priority, shown only when high or urgent (D-083). */
+  priority?: Flag;
   waitingSince: string;
   ageText: string;
   why: string;
@@ -154,6 +169,8 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
   const why = !request.estimate_item_id
     ? "It is not on the approved estimate."
     : flag.tone === "danger" ? "It asks for more than is left on the estimate line." : "New purchase request, within the estimate.";
+  const priority = PRIORITY_FLAG[request.priority];
+  const urgentNote = request.priority === "urgent" ? " Marked urgent by the requester." : request.priority === "high" ? " Marked high priority by the requester." : "";
   const ctxBase = base(request.project_id, ctx);
 
   return {
@@ -169,9 +186,10 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
     amountCents: amount,
     approx: true,
     flag,
+    priority,
     waitingSince: request.updated_at,
     ageText: ageText(request.updated_at, ctx.now),
-    why,
+    why: why + urgentNote,
     summary: line
       ? `Planned ${formatQuantity(line.quantity)} ${line.unit} · ${formatQuantity(taken)} already requested`
       : "Not on the estimate",
@@ -183,6 +201,7 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
       { label: "This request", value: `${formatQuantity(request.quantity)} ${request.unit}` },
       { label: "Estimate unit cost", value: unitCents === null ? "—" : formatPeso(unitCents) },
       { label: "Needed by", value: formatDate(request.needed_by) },
+      { label: "Priority", value: PRIORITY_TEXT[request.priority] ?? request.priority },
     ],
     notes: [
       request.above_estimate_reason ? `Reason: ${request.above_estimate_reason}` : "",
@@ -197,10 +216,15 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
   };
 }
 
-export function estimateDecision(estimate: EstimateRow, ctx: DecisionContext): DecisionItem {
+/**
+ * A submitted estimate. The big number is the contract price (what the client pays); the cost
+ * budget and margin are in the facts. The budget ceiling is the maximum contract price (D-082).
+ */
+export function estimateDecision(estimate: EstimateRow & { boq: PendingBoq }, ctx: DecisionContext): DecisionItem {
   const project = ctx.project(estimate.project_id);
   const ceiling = toCents(project?.budget_ceiling ?? 0);
-  const total = toCents(estimate.total);
+  const money = estimateMoney(estimate, { mode: project?.vat_mode ?? "exclusive", rate: Number(project?.vat_rate ?? 12) });
+  const total = money.contractCents;
   const share = Math.round(pct(total, ceiling));
   const since = estimate.submitted_at ?? estimate.updated_at;
   const ctxBase = base(estimate.project_id, ctx);
@@ -211,17 +235,19 @@ export function estimateDecision(estimate: EstimateRow, ctx: DecisionContext): D
     kindLabel: "Estimate",
     ...ctxBase,
     projectActive: true,
-    title: `${ctxBase.projectName} — cost estimate`,
+    title: `${ctxBase.projectName} — estimate (contract price)`,
     meta: `${ctxBase.projectName} · ${ctx.personName(estimate.created_by)}`,
     amountCents: total,
     approx: false,
     flag: { label: `${share}% of budget ceiling`, tone: share > 100 ? "danger" : share >= 90 ? "warning" : "success" },
     waitingSince: since,
     ageText: ageText(since, ctx.now),
-    why: share > 100 ? "The estimate is above the budget ceiling." : "The estimate engineer submitted it for your review.",
-    summary: `Budget ceiling ${formatPeso(ceiling)}`,
+    why: share > 100 ? "The contract price is above the budget ceiling." : "The estimate engineer submitted it for your review.",
+    summary: `Contract price · cost budget ${formatPeso(money.costBudgetCents)} · margin ${money.marginPct}%`,
     facts: [
-      { label: "Estimate total", value: formatPeso(total) },
+      { label: "Contract price", value: formatPeso(total) },
+      { label: "Cost budget", value: formatPeso(money.costBudgetCents) },
+      { label: "Margin", value: `${formatPeso(money.marginCents)} · ${money.marginPct}%` },
       { label: "Budget ceiling", value: formatPeso(ceiling) },
       { label: "Share of ceiling", value: `${share}%` },
       { label: "Submitted", value: since ? formatDate(since.slice(0, 10)) : "—" },
@@ -249,7 +275,7 @@ export function expenseDecision(
 ): DecisionItem {
   const overhead = !expense.project_id;
   const ctxBase = overhead
-    ? { projectId: "", projectName: "Company overhead", projectActive: true }
+    ? { projectId: "", projectName: "Operating expenses", projectActive: true }
     : { ...base(expense.project_id!, ctx), projectActive: true };
   const amount = toCents(expense.amount);
 
@@ -264,7 +290,7 @@ export function expenseDecision(
   }
   const scopeOnly = expense.allocations.length > 0 && expense.allocations.every((allocation) => !allocation.estimate_item_id);
   const flag: Flag = overhead
-    ? { label: "Company overhead", tone: "neutral" }
+    ? { label: "Operating expense", tone: "neutral" }
     : overCents > 0 ? { label: `Over plan by ${formatPeso(overCents)}`, tone: "warning" }
     : scopeOnly ? { label: "Whole scope", tone: "info" }
     : { label: "Within plan", tone: "success" };
@@ -312,6 +338,6 @@ export function expenseDecision(
     labor: ctx.labor(expense),
     target: { id: expense.id, version: expense.version },
     openHref: overhead ? "/accounting/overhead" : `/projects/${expense.project_id}?tab=expenses`,
-    openLabel: overhead ? "Open company overhead" : "Open the project's expenses",
+    openLabel: overhead ? "Open operating expenses" : "Open the project's expenses",
   };
 }

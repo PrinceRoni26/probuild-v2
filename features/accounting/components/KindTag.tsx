@@ -8,7 +8,7 @@ export function KindTag({ category, className }: { category: ExpenseCategory; cl
   return (
     <span className={cn(
       "inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap",
-      solid ? "border-brand-deep bg-brand-deep text-white" : "border-primary/30 bg-brand-soft text-brand-deep",
+      solid ? "border-primary/30 bg-brand-soft text-primary" : "border-primary/30 bg-brand-soft text-brand-deep",
       className,
     )}>
       {KIND_TAG[category]}

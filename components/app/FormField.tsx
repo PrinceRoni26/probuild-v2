@@ -44,7 +44,7 @@ export function FormField({
   className?: string;
 }) {
   return (
-    <div className={cn("group/field grid gap-1.5", className)}>
+    <div className={cn("group/field grid content-start gap-1.5", className)}>
       <Label htmlFor={htmlFor} className="gap-1.5 leading-snug">
         <FieldLabelText label={label} />
       </Label>

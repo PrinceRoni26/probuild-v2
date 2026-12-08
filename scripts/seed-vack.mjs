@@ -2,7 +2,7 @@
 //
 //   npm run seed:vack
 //
-// Creates "VACK- 4 STOREY COMMERCIAL BUILDING" (CEO), then Julito Ochia (demo_engineer2, estimator)
+// Creates "VACK- 4 STOREY COMMERCIAL BUILDING" (CEO), then Julito Ochia (engineer2, estimator)
 // saves the estimate: 9 BOQ items, 56 lines with locations, 10% + 10% indirect costs, the
 // ₱18,404.16 discount, exclusions and terms. Lines are linked to the cost catalog items loaded by
 // migration 20261207000005. Skips if the project already exists. Data: demo-data/vack-phase2.json.
@@ -34,8 +34,8 @@ async function rpc(client, fn, args) {
 const manilaDate = (offsetDays) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date(Date.now() + offsetDays * 86400000));
 
-const ceo = await signIn("demo_ceo");
-const estimator = await signIn("demo_engineer2");
+const ceo = await signIn("ceo");
+const estimator = await signIn("engineer2");
 const { data: existing } = await ceo.from("projects").select("id").eq("name", data.project.name).maybeSingle();
 if (existing) {
   console.log(`"${data.project.name}" already exists. Delete it (npm run clear:demo) to load it again.`);

@@ -1,9 +1,9 @@
 import type { QuantitySegments } from "@/features/purchasing/utils/purchaserBoard";
 
 const SEGMENTS = [
-  { key: "received", label: "Received", className: "bg-brand-deep" },
-  { key: "issued", label: "PO issued, on the way", className: "bg-primary" },
-  { key: "ordered", label: "Ordered, no PO yet", className: "bg-chart-2" },
+  { key: "received", label: "Received", className: "bg-primary" },
+  { key: "issued", label: "PO issued, on the way", className: "bg-chart-2" },
+  { key: "ordered", label: "Ordered, no PO yet", className: "bg-primary/30" },
 ] as const;
 
 /**

@@ -28,7 +28,7 @@ Every role may also open `/settings` (profile, password, avatar).
 | purchaser | `/purchaser-dashboard` | Yes — purchase orders and delivery |
 | gmea | `/gmea-dashboard` | No (GMEA is in `later.md`) |
 | employee | `/home` | No (overtime requests only) |
-| accounting (V2) | `/accounting` | Yes — project expenses, company overhead, PO payments |
+| accounting (V2) | `/accounting` | Yes — project expenses, operating expenses (company overhead), PO payments |
 
 Logged-in users who open `/auth/login` are sent to their landing page.
 Opening a route the role may not use redirects to that role's landing page.
@@ -105,7 +105,7 @@ Opening a route the role may not use redirects to that role's landing page.
   count is returned + payments due + missing labor.
 - Sidebar: Things to do (`/accounting`), Unpaid POs (`/accounting/unpaid-pos`, grouped by
   project, filters, Export to Excel), Project expenses (`/accounting/expenses?project=`,
-  approved vs planned per kind, status filters, Export to Excel), Company overhead
+  approved vs planned per kind, status filters, Export to Excel), Operating expenses
   (`/accounting/overhead?month=`), Settings.
 - Also allowed (from links, not in the sidebar): `/projects/[projectId]` (tabs: overview,
   purchases, expenses, cost tracking). Sees work done % through `project_work_done()`,

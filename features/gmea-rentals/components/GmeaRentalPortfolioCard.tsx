@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react-gmea";
 import type { GmeaRental } from "@/features/gmea-rentals/types";
 import { formatRentalDate, formatRentalMoney } from "@/features/gmea-rentals/utils/rentalUi";
 import RentalStatusBadge from "@/features/gmea-rentals/components/RentalStatusBadge";
@@ -12,7 +11,7 @@ export default function GmeaRentalPortfolioCard({
   const total = rental.items.reduce((sum, item) => sum + item.subtotal, 0);
 
   return (
-    <article className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[16px] border border-transparent bg-white shadow-workspace transition-shadow ">
+    <article className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-colors hover:bg-muted/40">
       <div className="flex-1 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -51,9 +50,9 @@ export default function GmeaRentalPortfolioCard({
         <Link
           href={`/gmea-rentals/${rental.id}`}
           prefetch={false}
-          className="relative z-20 inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-lg text-[13px] font-bold text-[#08746f] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="relative z-20 inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-lg text-[13px] font-bold text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700"
         >
-          Open rental <ArrowUpRight size={14} aria-hidden="true" />
+          Open rental
         </Link>
       </footer>
     </article>

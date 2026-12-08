@@ -4,7 +4,8 @@ import type { PipelineStat } from "@/features/purchasing/utils/purchaserBoard";
 import { SupplierTermsProvider } from "@/features/purchasing/components/SupplierTerms";
 import { PipelineCards } from "@/features/purchasing/components/PurchaserSummary";
 import { lastTermsBySupplier } from "@/features/purchasing/utils/purchaseStatus";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
+import { useIsWide } from "@/features/purchasing/hooks/useIsWide";
 import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -52,15 +53,17 @@ export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; s
     return result;
   }, [items]);
 
-  const needle = query.trim().toLowerCase();
-  const visible = items.filter(
+  const needle = useDeferredValue(query.trim().toLowerCase());
+  const visible = useMemo(() => items.filter(
     (item) =>
       (stepFilter ? matchesStat(item, stepFilter) : tab === "all" || STAGE_META[item.stage].tab === tab) &&
       (!projectName || item.projectName === projectName) &&
       (!needle || item.searchText.includes(needle)),
-  );
+  ), [items, stepFilter, tab, projectName, needle]);
   const pages = usePagination(visible, { resetKey: [tab, stepFilter, projectName, needle].join("|") });
+  // Render only the layout that fits the screen; null (server render) keeps both, hidden by CSS.
   const selected = visible.find((item) => item.request.id === selectedId) ?? visible[0] ?? null;
+  const wide = useIsWide();
   const sheetItem = items.find((item) => item.request.id === sheetId) ?? null;
   const viewerFor = (item: BoardItem): PurchaseViewer => ({ role: "purchaser", userId, isSiteEngineer: false, projectStatus: item.projectStatus });
   const canAct = (item: BoardItem) => item.request.purchaser_id === userId && ["active", "on_hold"].includes(item.projectStatus);
@@ -87,9 +90,9 @@ export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; s
                   aria-pressed={active}
                   onClick={() => setTab(entry.key)}
                   className={cn(
-                    "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors sm:min-h-9 sm:rounded-md sm:border-0 sm:px-3",
+                    "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium sm:min-h-9 sm:rounded-md sm:border-0 sm:px-3",
                     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    active ? "border-brand-deep bg-brand-deep text-white sm:bg-card sm:text-foreground sm:shadow-xs" : "bg-card text-muted-foreground hover:text-foreground sm:bg-transparent",
+                    active ? "border-primary bg-brand-soft text-primary sm:bg-card sm:text-foreground sm:shadow-xs" : "bg-card text-muted-foreground hover:text-foreground sm:bg-transparent",
                   )}
                 >
                   <span className="sm:hidden">{entry.short}</span>
@@ -128,24 +131,33 @@ export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; s
         {visible.length === 0 ? (
           <div className="xl:px-4 xl:pb-4"><EmptyState title={needle || projectName ? "No requests match." : EMPTY[tab]} /></div>
         ) : (
-          <>
-            <div className="hidden xl:block">
-              <PurchaserBoardTable items={pages.pageItems} selectedId={selected?.request.id ?? null} onSelect={setSelectedId} />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
-              {pages.pageItems.map((item) => (
-                <PurchaserBoardCard key={item.request.id} item={item} canAct={canAct(item)} onOpen={() => setSheetId(item.request.id)} />
-              ))}
-            </div>
+          <div className="grid gap-3">
+            {wide !== false ? (
+              <div className="hidden xl:block">
+                <PurchaserBoardTable items={pages.pageItems} selectedId={selected?.request.id ?? null} onSelect={setSelectedId} />
+              </div>
+            ) : null}
+            {wide !== true ? (
+              <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
+                {pages.pageItems.map((item) => (
+                  <PurchaserBoardCard key={item.request.id} item={item} canAct={canAct(item)} onOpen={() => setSheetId(item.request.id)} />
+                ))}
+              </div>
+            ) : null}
             <div className="xl:px-3"><Pagination {...pages} label="requests" /></div>
-          </>
+          </div>
         )}
         <div className="hidden px-4 pb-4 xl:block"><QuantityLegend /></div>
       </div>
 
-      {selected ? (
-        <div className="sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto rounded-xl xl:block">
-          <PurchaseRequestDetail key={selected.request.id} item={selected} viewer={viewerFor(selected)} />
+      {wide !== false ? (
+        // No inner scroll: the panel grows with its content and the page scrolls (D-083).
+        <div className="hidden xl:block">
+          {selected ? (
+            <PurchaseRequestDetail key={selected.request.id} item={selected} viewer={viewerFor(selected)} />
+          ) : (
+            <div className="rounded-xl border border-dashed bg-card p-6 text-sm text-muted-foreground">Pick a request to see its details.</div>
+          )}
         </div>
       ) : null}
 

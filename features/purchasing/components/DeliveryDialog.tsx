@@ -80,7 +80,7 @@ export function DeliveryDialog({
             {late > 0 ? <StatusBadge label={`${late} ${late === 1 ? "day" : "days"} late`} tone="danger" /> : null}
           </div>
           <div aria-hidden className="h-2 overflow-hidden rounded-full bg-border">
-            <div className="h-full bg-brand-deep" style={{ width: `${(received / Math.max(Number(order.quantity), 1)) * 100}%` }} />
+            <div className="h-full bg-primary" style={{ width: `${(received / Math.max(Number(order.quantity), 1)) * 100}%` }} />
           </div>
           <p className="flex justify-between text-sm">
             <span><strong className="tabular-nums">{formatQuantity(received)}</strong> of {formatQuantity(order.quantity)} {unit} received</span>

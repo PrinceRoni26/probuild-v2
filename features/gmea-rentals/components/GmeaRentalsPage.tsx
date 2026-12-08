@@ -137,8 +137,8 @@ export default function GmeaRentalsPage({
   const { title, description } = rentalSections[section];
 
   return (
-    <main className={`min-h-full ${canEdit ? "bg-white" : "bg-[#f5f6f8]"} px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8`}>
-      <div className="mx-auto max-w-[1440px] space-y-4">
+    <main>
+      <div className="space-y-6">
         {canEdit ? <GmeaRentalsHeader
           canEdit={canEdit}
           section={section}

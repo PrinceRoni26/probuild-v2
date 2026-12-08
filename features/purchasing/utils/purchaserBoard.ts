@@ -173,7 +173,7 @@ export function buildBoardItem(
       ruleHint = "The first price on a request goes to the CEO for approval.";
       break;
     case "with_ceo":
-      whereText = `${formatPesoValue(focus?.total_price)} waiting for the CEO`;
+      whereText = `${formatPesoValue(focus?.total_price)} for approval`;
       break;
     case "arriving": {
       const unpaid = focus ? orderMoney(focus).unpaidCents : 0;
@@ -223,7 +223,13 @@ export function sortBoard(items: BoardItem[]) {
   });
 }
 
-export type PipelineStat = { key: BoardStage | "needs_order"; step: number; label: string; count: number; detail: string; yourMove: boolean };
+export type PipelineStat = {
+  key: BoardStage | "needs_order"; step: number; label: string; count: number;
+  /** What is counted: "request" for step 1, "order" after that. */
+  noun: "request" | "order";
+  /** Money for this step, e.g. "₱1,000.00". Empty when count is 0 or there is no amount. */
+  detail: string; yourMove: boolean;
+};
 
 /** The five purchasing steps, counted across all requests (a request can sit in more than one). */
 export function pipelineStats(items: BoardItem[]): PipelineStat[] {
@@ -243,14 +249,15 @@ export function pipelineStats(items: BoardItem[]): PipelineStat[] {
   const withCeo = ordersIn("price_pending");
   const issued = ordersIn("issued");
 
+  const money = (list: OrderWithDeliveries[]) => (list.length ? total(list) : "");
   return [
-    { key: "needs_order", step: 1, label: "Needs an order", count: needsOrder.length, yourMove: true,
-      detail: estimated > 0 ? `≈ ${formatPeso(estimated)} to buy` : plural(needsOrder.length, "request") },
-    { key: "returned", step: 2, label: "Price returned", count: returned.length, detail: total(returned), yourMove: true },
-    { key: "upload", step: 3, label: "Upload PO or receipt", count: upload.length, detail: total(upload), yourMove: true },
-    { key: "with_ceo", step: 4, label: "Price with CEO", count: withCeo.length, detail: total(withCeo), yourMove: false },
-    { key: "arriving", step: 5, label: "PO issued, open", count: issued.length,
-      detail: `${formatPeso(sumCents(issued.map((order) => orderMoney(order).unpaidCents)))} unpaid`, yourMove: false },
+    { key: "needs_order", step: 1, label: "Needs an order", count: needsOrder.length, noun: "request", yourMove: true,
+      detail: estimated > 0 ? `≈ ${formatPeso(estimated)}` : "" },
+    { key: "returned", step: 2, label: "Price returned", count: returned.length, noun: "order", detail: money(returned), yourMove: true },
+    { key: "upload", step: 3, label: "Upload PO or receipt", count: upload.length, noun: "order", detail: money(upload), yourMove: true },
+    { key: "with_ceo", step: 4, label: "Price with CEO", count: withCeo.length, noun: "order", detail: money(withCeo), yourMove: false },
+    { key: "arriving", step: 5, label: "PO issued, open", count: issued.length, noun: "order",
+      detail: issued.length ? `${formatPeso(sumCents(issued.map((order) => orderMoney(order).unpaidCents)))} unpaid` : "", yourMove: false },
   ];
 }
 

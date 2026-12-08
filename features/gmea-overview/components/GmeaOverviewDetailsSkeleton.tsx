@@ -2,8 +2,8 @@ import { SkeletonBlock as Block } from "@/features/gmea-legacy/components/Loadin
 import { SkeletonTable } from "@/features/gmea-legacy/components/PageSkeletonParts";
 
 export default function GmeaOverviewDetailsSkeleton() {
-  return <main role="status" aria-busy="true" aria-label="Loading GMEA details" className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-    <div className="mx-auto max-w-[1440px] space-y-5">
+  return <main role="status" aria-busy="true" aria-label="Loading GMEA details" className="">
+    <div className="space-y-6">
       <div className="flex flex-wrap justify-between gap-4 border-b border-[#edf1f5] pb-5">
         <div><Block className="mb-5 h-5 w-64" /><Block className="h-8 w-72" /><Block className="mt-1 h-5 w-80" /></div>
         <Block className="h-9 w-40 sm:mt-9" />

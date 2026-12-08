@@ -2,7 +2,7 @@ import { SkeletonBlock } from "@/features/gmea-legacy/components/LoadingSkeleton
 import layout from "@/features/gmea-projects/components/gmeaProjectTable.module.css";
 
 export default function GmeaProjectMetricSkeleton() {
-  return <main role="status" aria-busy="true" aria-label="Loading project details" className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8"><div className="mx-auto max-w-[1440px] space-y-5">
+  return <main role="status" aria-busy="true" aria-label="Loading project details" className=""><div className="space-y-6">
     <header className="workspace-page-header flex flex-wrap justify-between gap-4 pb-5"><div><SkeletonBlock className="mb-5 h-4 w-48" /><SkeletonBlock className="h-8 w-64" /><SkeletonBlock className="mt-2 h-4 w-64" /></div><SkeletonBlock className="h-9 w-40 sm:mt-9" /></header>
     <div className="space-y-2 py-1"><SkeletonBlock className="h-10 w-64" /><SkeletonBlock className="h-4 w-3/4" /></div>
     <section data-skeleton-panel="true" className="skeleton-surface overflow-hidden"><div className="flex flex-wrap gap-4 px-[18px] py-4"><SkeletonBlock className="h-14 min-w-40 flex-1" /><SkeletonBlock className="mt-auto h-9 w-28" /></div>

@@ -13,6 +13,8 @@ import { categoryLabel } from "@/features/estimates/utils/estimateLines";
 import { matchesQuery, workTypesOf } from "@/features/catalog/utils/catalogSearch";
 import { CatalogItemDialog, catalogForm } from "@/features/catalog/components/CatalogItemDialog";
 import type { CatalogItemRow } from "@/types/app";
+import { FilterSelect } from "@/components/app/ListControls";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 /**
  * Cost catalog (D-055, D-067): one folding group per work type, like the BOQ items. Groups start
@@ -22,12 +24,19 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
   const [form, setForm] = useState<CatalogItemInput | null>(null);
   const [query, setQuery] = useState("");
   const [openTypes, setOpenTypes] = useState<Set<string>>(() => new Set());
+  const [category, setCategory] = useState("");
+  const [active, setActive] = useState("");
 
   const workTypes = workTypesOf(items);
-  const searching = query.trim().length > 0;
+  const searching = query.trim().length > 0 || Boolean(category) || Boolean(active);
+  const keep = (item: CatalogItemRow) => matchesQuery(item, query) && (!category || item.category === category) &&
+    (!active || (active === "active") === item.is_active);
   const groups = workTypes
-    .map((type) => ({ type, rows: items.filter((item) => item.work_type === type && matchesQuery(item, query)) }))
+    .map((type) => ({ type, rows: items.filter((item) => item.work_type === type && keep(item)) }))
     .filter((group) => group.rows.length > 0);
+  // 8 work types a page; each open group pages its own items (D-089).
+  const groupPages = usePagination(groups, { pageSize: 8, resetKey: `${query}|${category}|${active}` });
+  const categories = [...new Set(items.map((item) => item.category))].map((value) => ({ value, label: categoryLabel(value) }));
   const allOpen = workTypes.every((type) => openTypes.has(type));
   const toggle = (type: string) => setOpenTypes((current) => {
     const next = new Set(current);
@@ -46,6 +55,9 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
         {!searching && items.length ? (
           <Button variant="ghost" onClick={() => setOpenTypes(allOpen ? new Set() : new Set(workTypes))}>{allOpen ? "Fold all" : "Open all"}</Button>
         ) : null}
+        {categories.length > 1 ? <FilterSelect label="Cost type" allLabel="All" value={category} onChange={setCategory} options={categories} /> : null}
+        <FilterSelect label="Status" allLabel="All" value={active} onChange={setActive}
+          options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} />
         <Button onClick={() => setForm(catalogForm(undefined, "General"))}><Plus /> Add item</Button>
       </div>
 
@@ -55,13 +67,13 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
         <EmptyState title="No items match.">Try another word.</EmptyState>
       ) : (
         <div className="grid gap-2">
-          {groups.map((group) => {
+          {groupPages.pageItems.map((group) => {
             const open = searching || openTypes.has(group.type);
             return (
               <section key={group.type} className="overflow-hidden rounded-xl border bg-card shadow-xs">
-                <div className="flex items-center gap-2 bg-brand-soft px-4 py-2 text-secondary-foreground">
+                <div className={cn("flex items-center gap-2 bg-card px-4 py-2 text-foreground transition-colors", !searching && "hover:bg-muted/40", open && "border-b")}>
                   <button type="button" onClick={() => toggle(group.type)} aria-expanded={open} disabled={searching}
-                    className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                    className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-md py-1 text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                     <ChevronRight className={cn("size-4 shrink-0 transition-transform", open && "rotate-90")} aria-hidden />
                     {group.type}
                     <span className="text-sm font-normal opacity-70">· {group.rows.length} {group.rows.length === 1 ? "item" : "items"}</span>
@@ -82,33 +94,47 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
                           <th className="w-24" />
                         </tr>
                       </thead>
-                      <tbody>
-                        {group.rows.map((item) => (
-                          <tr key={item.id} className={cn("border-b last:border-b-0", !item.is_active && "opacity-60")}>
-                            <td className="px-4 py-2 font-medium">
-                              <span className="mr-1.5">{item.name}</span>
-                              {item.owner_supplied ? <StatusBadge label="OSM" tone="info" /> : null}
-                              {item.is_active ? null : <StatusBadge label="Inactive" tone="muted" />}
-                            </td>
-                            <td className="px-2 py-2 text-muted-foreground">{categoryLabel(item.category)}</td>
-                            <td className="px-2 py-2 text-muted-foreground">{item.unit}</td>
-                            <td className="px-2 py-2 text-right tabular-nums">{formatPesoValue(item.unit_cost)}</td>
-                            <td className="px-2 py-2 text-right">
-                              <Button size="sm" variant="ghost" onClick={() => setForm(catalogForm(item))}><Pencil /> Edit</Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
+                      <GroupRows rows={group.rows} onEdit={(item) => setForm(catalogForm(item))} />
                     </table>
                   </div>
                 ) : null}
               </section>
             );
           })}
+          <Pagination {...groupPages} label="work types" />
         </div>
       )}
 
       {form ? <CatalogItemDialog key={form.id ?? `new-${form.workType}`} initial={form} workTypes={workTypes} onClose={() => setForm(null)} /> : null}
     </div>
+  );
+}
+
+/** One work type's items, 10 a page. */
+function GroupRows({ rows, onEdit }: { rows: CatalogItemRow[]; onEdit: (item: CatalogItemRow) => void }) {
+  const pages = usePagination(rows, { resetKey: rows.map((row) => row.id).join(",") });
+  return (
+    <>
+      <tbody>
+        {pages.pageItems.map((item) => (
+          <tr key={item.id} className={cn("border-b transition-colors last:border-b-0 hover:bg-muted/40", !item.is_active && "opacity-60")}>
+            <td className="px-4 py-2 font-medium">
+              <span className="mr-1.5">{item.name}</span>
+              {item.owner_supplied ? <StatusBadge label="OSM" tone="info" /> : null}
+              {item.is_active ? null : <StatusBadge label="Inactive" tone="muted" />}
+            </td>
+            <td className="px-2 py-2 text-muted-foreground">{categoryLabel(item.category)}</td>
+            <td className="px-2 py-2 text-muted-foreground">{item.unit}</td>
+            <td className="px-2 py-2 text-right tabular-nums">{formatPesoValue(item.unit_cost)}</td>
+            <td className="px-2 py-2 text-right">
+              <Button size="sm" variant="ghost" onClick={() => onEdit(item)}><Pencil /> Edit</Button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+      {pages.pageCount > 1 ? (
+        <tfoot><tr><td colSpan={5} className="px-3"><Pagination {...pages} label="items" /></td></tr></tfoot>
+      ) : null}
+    </>
   );
 }

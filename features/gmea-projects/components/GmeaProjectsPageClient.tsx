@@ -2,11 +2,7 @@
 
 import { useMemo, useState } from "react";
 import useSWR from "swr";
-import {
-  LuChevronDown as ChevronDown,
-  LuListFilter as ListFilter,
-  LuSearch as Search,
-} from "react-icons/lu";
+import { LuChevronDown as ChevronDown, LuListFilter as ListFilter, LuSearch as Search } from "react-icons/lu";
 import { getGmeaProjectsDataAction } from "@/actions/gmeaProjects";
 import type { GmeaProject } from "@/features/gmea-projects/types";
 import { projectSummary, sumMoney } from "@/features/gmea-projects/utils/gmeaCalculations";
@@ -17,6 +13,7 @@ import GmeaPortfolioStats from "@/features/gmea-projects/components/GmeaPortfoli
 import GmeaProjectForm from "@/features/gmea-projects/components/GmeaProjectForm";
 import GmeaProjectOverview from "@/features/gmea-projects/components/GmeaProjectOverview";
 import GmeaProjectPortfolioCard from "@/features/gmea-projects/components/GmeaProjectPortfolioCard";
+import { Pagination, usePagination } from "@/components/app/Pagination";
 
 export default function GmeaProjectsPageClient({
   projects,
@@ -48,6 +45,8 @@ export default function GmeaProjectsPageClient({
   }, [filter, liveProjects, query, statusFilter]);
   const clients = useMemo(() => selectPortfolioClients(liveProjects), [liveProjects]);
   const hasFilters = Boolean(query.trim()) || filter !== "all" || statusFilter !== "active";
+  // 6 cards a page (D-089).
+  const pages = usePagination(visible, { pageSize: 6, resetKey: visible.map((project) => project.id).join(",") });
 
   const activeProjects = liveProjects.filter((project) => project.status === "active");
   const completedCount = liveProjects.length - activeProjects.length;
@@ -56,8 +55,8 @@ export default function GmeaProjectsPageClient({
   const expenseTotal = sumMoney(summaries.map((summary) => summary.expenses));
 
   return (
-    <div className="min-h-full bg-white px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-      <div className="mx-auto max-w-[1440px] space-y-4">
+    <div className="">
+      <div className="space-y-6">
         <GmeaPortfolioHero canEdit={canEdit} onCreate={() => setCreate(true)} />
         <GmeaPortfolioStats
           projectCount={activeProjects.length}
@@ -75,12 +74,12 @@ export default function GmeaProjectsPageClient({
                 {visible.length} {visible.length === 1 ? "project" : "projects"}
                 {hasFilters ? ` of ${liveProjects.length} shown` : " in your portfolio"}
                 {hasFilters && (
-                  <button type="button" onClick={() => { setQuery(""); setFilter("all"); setStatusFilter("active"); }} className="ml-3 rounded-sm text-teal-700 underline underline-offset-2 hover:text-teal-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700">
+                  <button type="button" onClick={() => { setQuery(""); setFilter("all"); setStatusFilter("active"); }} className="ml-3 rounded-sm text-teal-700 underline underline-offset-2 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-700">
                     Clear filters
                   </button>
                 )}
               </p>
-              <div className="mt-3 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1" aria-label="Filter by project status">
+              <div className="mt-3 inline-flex gap-1 rounded-lg bg-muted p-1" aria-label="Filter by project status">
                 {([
                   ["active", "Active", activeProjects.length],
                   ["completed", "Completed", completedCount],
@@ -91,7 +90,7 @@ export default function GmeaProjectsPageClient({
                     type="button"
                     aria-pressed={statusFilter === value}
                     onClick={() => setStatusFilter(value)}
-                    className={"rounded-lg px-3 py-1.5 text-xs font-semibold transition " + (statusFilter === value ? "bg-white text-teal-800 shadow-xs" : "text-slate-500 hover:text-slate-900")}
+                    className={"flex min-h-8 items-center rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none " + (statusFilter === value ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
                   >
                     {label} ({count})
                   </button>
@@ -138,8 +137,9 @@ export default function GmeaProjectsPageClient({
           </div>
 
           {visible.length ? (
+            <>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {visible.map((project) => (
+              {pages.pageItems.map((project) => (
                 <GmeaProjectPortfolioCard
                   key={project.id}
                   project={project}
@@ -148,6 +148,8 @@ export default function GmeaProjectsPageClient({
                 />
               ))}
             </div>
+            <Pagination {...pages} label="projects" />
+            </>
           ) : (
             <div className="mt-4 rounded-[16px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
               <p className="text-sm font-semibold text-slate-900">No projects found</p>

@@ -4,8 +4,8 @@ import { SkeletonStats, SkeletonTable } from "@/features/gmea-legacy/components/
 import type { RentalSection } from "@/features/gmea-rentals/utils/rentalSections";
 
 export default function GmeaRentalSectionSkeleton({ section }: { section: RentalSection }) {
-  return <main role="status" aria-busy="true" aria-label={"Loading rental " + section} className="min-h-full px-4 py-5 sm:px-6 sm:py-6 lg:px-7 xl:px-8">
-    <div className="mx-auto max-w-[1440px] space-y-4">
+  return <main role="status" aria-busy="true" aria-label={"Loading rental " + section} className="">
+    <div className="space-y-6">
       <CeoPageHeroSkeleton variant="workspace" action="none" titleWidth="w-56" />
       {section === "income" && <SkeletonStats count={6} helper className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" />}
       <SkeletonPanel className="space-y-5 p-4 sm:p-5">

@@ -1,19 +1,6 @@
 import Link from "next/link";
-import {
-  CalendarClock,
-  CircleDollarSign,
-  FolderPlus,
-  ReceiptText,
-  Wrench,
-} from "lucide-react-gmea";
 import type { GmeaOverviewActivity, GmeaOverviewAlert } from "@/features/gmea-overview/types";
 
-const activityIcons = {
-  project: FolderPlus,
-  payment: CircleDollarSign,
-  expense: ReceiptText,
-  rental: CalendarClock,
-};
 
 export default function GmeaOverviewOperations({
   activity,
@@ -24,7 +11,7 @@ export default function GmeaOverviewOperations({
 }) {
   return (
     <section className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
-      <article className="rounded-[16px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_22px_-20px_rgba(15,23,42,.3)]">
+      <article className="rounded-xl border bg-card p-5 shadow-xs">
         <div>
           <h2 className="text-[16px] font-bold -tracking-wide text-slate-950">
             Recent Activity
@@ -35,16 +22,12 @@ export default function GmeaOverviewOperations({
         </div>
         <div className="mt-3 divide-y divide-slate-100">
           {activity.slice(0, 6).map((item) => {
-            const Icon = activityIcons[item.kind];
             return (
               <Link
                 key={item.id}
                 href={item.href}
                 className="flex gap-3 py-3 transition hover:bg-slate-50"
               >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-brand-600">
-                  <Icon size={16} />
-                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold text-slate-900">
@@ -71,9 +54,8 @@ export default function GmeaOverviewOperations({
           )}
         </div>
       </article>
-      <article className="rounded-[16px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_22px_-20px_rgba(15,23,42,.3)]">
+      <article className="rounded-xl border bg-card p-5 shadow-xs">
         <div className="flex items-center gap-2">
-          <Wrench size={16} className="text-brand-600" />
           <div>
             <h2 className="text-[16px] font-bold -tracking-wide text-slate-950">
               Upcoming / Alerts

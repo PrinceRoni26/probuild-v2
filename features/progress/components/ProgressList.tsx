@@ -13,6 +13,8 @@ import { ProgressChart } from "@/features/progress/components/ProgressChart";
 import { PostUpdatePanel } from "@/features/progress/components/PostUpdatePanel";
 import { ProgressUpdateDialog } from "@/features/progress/components/ProgressUpdateDialog";
 import type { ProgressUpdateRow } from "@/types/app";
+import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SearchField } from "@/components/app/ListControls";
 
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
@@ -33,6 +35,10 @@ export function ProgressList({
   const latest = updates.find((update) => !update.voided_at);
   const latestPct = latest ? Number(latest.overall_percent) : null;
   const ahead = spentPct !== null && latestPct !== null && spentPct - latestPct >= 5;
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = updates.filter((update) => !needle || `${update.summary} ${update.remarks ?? ""} ${formatDate(update.progress_date)}`.toLowerCase().includes(needle));
+  const pages = usePagination(shown, { pageSize: 5, resetKey: needle });
 
   return (
     <div className={cn("grid items-start gap-4", canEdit && "lg:grid-cols-[minmax(0,1fr)_340px]")}>
@@ -52,10 +58,15 @@ export function ProgressList({
         </section>
 
         <section aria-labelledby="updates-heading" className="rounded-xl border bg-card shadow-xs">
-          <h2 id="updates-heading" className="border-b px-4 py-3 text-lg font-semibold text-brand-deep">Updates</h2>
-          {updates.length === 0 ? <p className="px-4 py-8 text-center text-sm text-muted-foreground">No progress updates yet.</p> : (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+            <h2 id="updates-heading" className="text-lg font-semibold text-brand-deep">Updates</h2>
+            {updates.length > 5 ? <SearchField value={query} onChange={setQuery} placeholder="Search updates" label="Search updates" /> : null}
+          </div>
+          {updates.length === 0 ? <p className="px-4 py-8 text-center text-sm text-muted-foreground">No progress updates yet.</p> : shown.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">No update matches.</p>
+          ) : (
             <ul className="divide-y">
-              {updates.map((update) => {
+              {pages.pageItems.map((update) => {
                 const change = update.voided_at ? null : pointsChange(updates, update);
                 return (
                   <li key={update.id} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 px-4 py-3">
@@ -90,6 +101,7 @@ export function ProgressList({
               })}
             </ul>
           )}
+          <div className="px-3"><Pagination {...pages} label="updates" /></div>
         </section>
       </div>
 

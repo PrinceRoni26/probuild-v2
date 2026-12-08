@@ -15,8 +15,8 @@ import GmeaProjectMetricSummary from "@/features/gmea-projects/components/GmeaPr
 export default function CeoGmeaProjectsPageClient({ projects }: { projects: GmeaProject[] }) {
   const portfolio = useCeoGmeaPortfolio(projects);
   const [view, setView] = useState<"projects" | "analytics">("projects");
-  return <div className="min-h-screen bg-[#f5f6f8] p-4 sm:p-6">
-    <div className="mx-auto max-w-[1600px] space-y-5">
+  return <div className="bg-[#f5f6f8]">
+    <div className="space-y-6">
       <CeoPageHeader eyebrow="GMEA / Projects" title="Projects" description="Track GMEA project costs and collections." />
       <WorkspaceTabSwitch label="GMEA project views" value={view} onChange={setView}
         items={[{ value: "projects", label: "Projects" }, { value: "analytics", label: "Analytics" }]} />

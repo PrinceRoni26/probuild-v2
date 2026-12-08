@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { StageTimeline } from "@/features/site-requests/components/StageTimeline";
 import { senderReady, type Sender } from "@/features/site-requests/components/SenderOnboarding";
 import type { TrackerItem } from "@/features/site-requests/types";
+import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SearchField } from "@/components/app/ListControls";
 
 type Filter = "all" | "ceo" | "approved" | "ordered" | "on_the_way" | "delivered";
 
@@ -39,7 +41,10 @@ export function PublicTracker({
   const [filter, setFilter] = useState<Filter>("all");
   const [cancelling, setCancelling] = useState<TrackerItem | null>(null);
   const count = (key: Filter) => (key === "all" ? items.length : items.filter((item) => stageOf(item) === key).length);
-  const visible = filter === "all" ? items : items.filter((item) => stageOf(item) === filter);
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const visible = items.filter((item) => (filter === "all" || stageOf(item) === filter) && (!needle || `${item.itemName} #${item.requestNo}`.toLowerCase().includes(needle)));
+  const pages = usePagination(visible, { pageSize: 5, resetKey: `${filter}|${needle}` });
   const returned = items.filter((item) => item.state === "returned").length;
 
   return (
@@ -49,20 +54,21 @@ export function PublicTracker({
         {CHIPS.map((chip) => (
           <button key={chip.key} type="button" aria-pressed={filter === chip.key} onClick={() => setFilter(chip.key)}
             className={cn("min-h-10 shrink-0 rounded-full border px-3.5 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              filter === chip.key ? "border-primary bg-brand-soft font-semibold text-primary" : "border-input bg-card",
+              filter === chip.key ? "border-primary bg-brand-soft font-semibold text-primary" : "border-input bg-card hover:bg-muted",
               chip.key === "ceo" && returned > 0 && filter !== chip.key && "border-danger/40 text-danger")}>
             {chip.label} <span className="tabular-nums">({count(chip.key)})</span>
           </button>
         ))}
       </div>
+      {items.length > 5 ? <SearchField value={query} onChange={setQuery} placeholder="Item or #request" label="Search requests" className="sm:max-w-none" /> : null}
 
       {visible.length === 0 ? (
         <p className="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
           Nothing here.
         </p>
       ) : (
-        <ul className="grid gap-3">
-          {visible.map((item) => (
+        <><ul className="grid gap-3">
+          {pages.pageItems.map((item) => (
             <li key={item.id} className={cn("grid gap-3 rounded-xl border bg-card p-4 shadow-xs", item.state === "returned" && "border-danger/40")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -93,6 +99,7 @@ export function PublicTracker({
             </li>
           ))}
         </ul>
+        <Pagination {...pages} label="requests" /></>
       )}
 
       {cancelling ? <CancelSheet item={cancelling} sender={sender} onClose={() => setCancelling(null)} /> : null}

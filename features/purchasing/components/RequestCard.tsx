@@ -2,7 +2,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatQuantity } from "@/lib/money";
-import { personName } from "@/features/projects/server/getProjects";
+import { personName } from "@/features/projects/utils/people";
 import { PRIORITY_LABELS, requesterLabel, requestStatusMeta, requestQuantities, type PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus";
 import { RequestActions } from "@/features/purchasing/components/RequestActions";
 import { OrderRow } from "@/features/purchasing/components/OrderRow";

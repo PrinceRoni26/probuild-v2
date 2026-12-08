@@ -53,42 +53,29 @@ export function OrderDocuments({ order }: { order: OrderWithDeliveries }) {
   return (
     <section aria-label="Documents" className="min-w-0 rounded-xl border bg-card">
       <h4 className="px-4 pt-3 pb-2 font-semibold text-brand-deep">Documents</h4>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-sm">
-          <thead className="border-y bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase">
-            <tr>
-              <th scope="col" className="px-4 py-2 font-semibold">Type</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Document</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Counts as</th>
-              <th scope="col" className="px-4 py-2 text-right font-semibold">Amount</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows.map((row) => (
-              <tr key={row.key} className={cn(row.struck && "text-muted-foreground")}>
-                <td className="px-4 py-2.5">
-                  <span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold",
-                    row.kind === "po" ? "border bg-secondary text-secondary-foreground" : "bg-brand-deep text-primary-foreground")}>
-                    {row.kind === "po" ? "PO" : "Receipt"}
-                  </span>
-                </td>
-                <td className="px-3 py-2.5">
-                  <button type="button" onClick={() => open(row)}
-                    className={cn("text-left font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", row.struck && "line-through")}>
-                    {row.name}
-                  </button>
-                  <span className="block text-xs text-muted-foreground">{row.sub}</span>
-                  {row.note ? <span className="block text-xs">{row.note}</span> : null}
-                </td>
-                <td className={cn("px-3 py-2.5", row.kind === "payment" && !row.struck && "font-medium text-success")}>{row.countsAs}</td>
-                <td className={cn("px-4 py-2.5 text-right tabular-nums", row.kind === "payment" && !row.struck && "font-semibold", row.struck && "line-through")}>
-                  {row.amount}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {/* A stacked list, not a table: it has to fit the narrow side panel as well as the project page. */}
+      <ul className="divide-y border-t text-sm">
+        {rows.map((row) => (
+          <li key={row.key} className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-4 py-3", row.struck && "text-muted-foreground")}>
+            <span className={cn("mt-0.5 rounded-md px-2 py-0.5 text-xs font-semibold",
+              row.kind === "po" ? "border bg-secondary text-secondary-foreground" : "bg-brand-soft text-primary")}>
+              {row.kind === "po" ? "PO" : "Receipt"}
+            </span>
+            <div className="min-w-0">
+              <button type="button" onClick={() => open(row)}
+                className={cn("max-w-full truncate text-left font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", row.struck && "line-through")}>
+                {row.name}
+              </button>
+              <span className="block text-xs text-muted-foreground">{row.sub}</span>
+              {row.note ? <span className="block text-xs">{row.note}</span> : null}
+              <span className={cn("block text-xs", row.kind === "payment" && !row.struck ? "font-medium text-success" : "text-muted-foreground")}>{row.countsAs}</span>
+            </div>
+            <span className={cn("text-right tabular-nums", row.kind === "payment" && !row.struck && "font-semibold", row.struck && "line-through")}>
+              {row.amount}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -7,11 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs && node --env-file=.env.local scripts/seed-bulk.mjs",
     "seed:vack": "node --env-file=.env.local scripts/seed-vack.mjs",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --remote --schema public > types/database.ts",
-    "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.mjs --reset",
+    "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.mjs --reset && node --env-file=.env.local scripts/seed-bulk.mjs --reset",
     "clear:demo": "node --env-file=.env.local scripts/clear-data.mjs",
     "gmea:import": "node scripts/gmea-import.mjs"
   },
