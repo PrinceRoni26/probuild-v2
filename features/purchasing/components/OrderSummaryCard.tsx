@@ -57,11 +57,13 @@ function orderSteps(order: OrderWithDeliveries, showMoney: boolean): Step[] {
 
 /** One order on a request: price, how it moves, delivery and payment, documents and the purchaser's small actions. */
 export function OrderSummaryCard({
-  order, request, viewer,
+  order, request, viewer, compact = false,
 }: {
   order: OrderWithDeliveries;
   request: RequestWithOrders;
   viewer: PurchaseViewer;
+  /** Purchaser's side panel (D-104): no step checklist; the status badge already says where it is. */
+  compact?: boolean;
 }) {
   const [dialog, setDialog] = useState<null | "revise" | "cancel">(null);
   const { pending, run } = useRunAction();
@@ -93,7 +95,7 @@ export function OrderSummaryCard({
         </p>
       </div>
 
-      {!cancelled ? (
+      {!cancelled && !compact ? (
         <ol className="grid divide-y rounded-md border text-sm" aria-label="How this order moves">
           {steps.map((step) => (
             <li key={step.label} className="flex items-center gap-3 px-3 py-2">
@@ -123,7 +125,7 @@ export function OrderSummaryCard({
       {order.cancel_reason ? <p className="text-xs text-muted-foreground">Cancelled: {order.cancel_reason}</p> : null}
       {order.notes ? <p className="text-xs">{order.notes}</p> : null}
 
-      {!cancelled ? <OrderProgress order={order} request={request} viewer={viewer} /> : null}
+      {!cancelled ? <OrderProgress order={order} request={request} viewer={viewer} compact={compact} /> : null}
 
       {actions.includes("revise") || actions.includes("cancel") ? (
         <div className="flex flex-wrap items-center justify-end gap-2">

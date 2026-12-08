@@ -1125,6 +1125,132 @@ Asked by the owner.
   outline otherwise). Buttons are full width and 44px tall on phones.
 - Project cards: plain title (not an underlined link) and a full-width **Open project** button at the bottom.
 
+### D-094 — Site engineer home in tabs (supersedes the stacked layout of D-093)
+
+- Owner, 2026-12-08: the stacked page made site engineers scroll past Your move and Waiting on others to reach
+  their projects. The four count cards stay on top; below them three tabs: **My projects** (default),
+  **Your move** (amber count when anything needs them) and **Waiting on others**. Only the chosen tab shows.
+- The tab is kept in the address as `?section=move|waiting` (no server round trip), so Back and reload return to it.
+- Row and card design from D-093 is unchanged.
+
+### D-095 — Show password and a strength meter
+
+- Owner, 2026-12-08: every password box on the sign-in page and in Settings → Change password has an eye button
+  inside it (`components/app/PasswordInput.tsx`) that shows or hides what was typed. It is a labelled button
+  ("Show password" / "Hide password"), so keyboards and screen readers can use it. It replaces the single
+  "Show passwords" button the change-password form had.
+- Change password shows a strength meter under the new password: four bars and a word (Too short, Weak, Fair,
+  Good, Strong), plus a checklist (8+ characters, upper and lower case, a number, a symbol). Longer passwords
+  score higher; common words, the user's own username or name, and runs like 1234 or aaaa cap it at Weak/Fair.
+  Logic: `features/settings/utils/passwordStrength.ts`.
+- The meter is a guide only. The rules that block saving are unchanged: at least 8 characters (checked in the
+  action), the two new passwords match, and (new) the new password must differ from the current one.
+- The confirm box says "Passwords match" or "Doesn't match the new password yet" as you type.
+- The admin's Add account / Reset password boxes stay plain visible text (D-091), so they get neither.
+
+### D-096 — Expense tables stay tables on every screen
+
+- Owner, 2026-12-08: Project Expenses and Operating Expenses are always shown as a table, never as stacked cards.
+  On screens too narrow for all columns the table scrolls sideways inside its card.
+- Proof column: the file (paperclip + name on one line, cut with … and the full name on hover), with the row's
+  buttons on one line under it: Fix and resubmit + Cancel (returned), Edit + Cancel (with CEO), Void (CEO, approved).
+
+### D-097 — Accounting "Things to Do" in tabs
+
+- Owner, 2026-12-08: same pattern as D-094. The four count cards stay on top; below them four tabs, one list each:
+  **Returned by CEO**, **Supplier payments** (due or overdue in 7 days), **Labor to enter**, **Waiting for CEO**.
+  The first three show an amber count when they have items. The page opens on the first of those three that has
+  something; with nothing to do, on Returned by CEO. `?section=returned|payments|labor|waiting` keeps the tab.
+- Shared tab bar: `components/app/SectionTabs.tsx` (also used by the site engineer home).
+
+### D-098 — Unpaid POs: project cards first
+
+- Owner, 2026-12-08: Unpaid POs opens on one card per project with something unpaid (6 a page): unpaid total,
+  number of POs, overdue / due-in-7-days badges, and what is owed for goods already delivered. Clicking a card
+  opens that project's PO list (10 a page) with "All projects" to go back; `?project=<id>` keeps it, and the
+  browser's Back button returns to the cards.
+- The count cards, Show filters (All / Overdue / Due soon / Delivered), search and Export stay above and apply
+  to both views. The project dropdown is hidden while a project is open.
+
+### D-099 — Expense tables: What and When in separate columns
+
+- Owner, 2026-12-08: in Project Expenses and Operating Expenses, "What · when" / "What · period" is split in two.
+  **What**: the description (labor: "Labor · 18 workers"), with payee and receipt no. under it (Operating expenses:
+  receipt no. only, since Paid to has its own column). **When** (project) / **Period** (overhead): the period when
+  there is one (labor week, monthly bill), else the expense date.
+
+### D-100 — No sidebar count on Accounting's Things to Do
+
+- Owner, 2026-12-08: the amber count next to "Things to Do" in Accounting's sidebar is removed (it replaces the
+  badge from D-048). The counts stay on the Things to Do tabs (D-097) and count cards.
+
+### D-101 — Purchasing list without "View details"
+
+- Owner, 2026-12-08: the "View details" button column is removed from the purchaser's request table. Clicking
+  anywhere on a row, or its item name (keyboard), still opens the request in the side panel (D-083).
+
+### D-102 — Item and Project apart in Purchasing
+
+- Owner, 2026-12-08: a collapsible sidebar was tried and then removed at the owner's request (too glitchy); the
+  sidebar stays a fixed 15rem.
+- The purchaser's request table splits "Item · project" into **Item** and
+  **Project**.
+
+### D-103 — Purchasing: no step numbers, no sidebar count
+
+- Owner, 2026-12-08: the five step cards at the top of Purchasing drop their 1–5 number circles (order and
+  labels stay). The amber count next to "Purchasing" in the purchaser's sidebar is removed (replaces that badge).
+
+### D-104 — Purchasing with less text
+
+- Purchasing shows less text:
+  - No page description; the five step cards show title, count and one labelled amount ("Estimated ₱…",
+    "₱… total", "₱… unpaid"), or "None right now" when the count is 0.
+  - Request table and phone cards: no request number (#189), no "N orders" line, no "where it is" line under the
+    status; Needed by shows a second line only when late. The bar-colour legend under the table is gone.
+  - Side panel: project name (no request number), "Needed by" with the priority only when High or Urgent, no
+    "Requested by" line, "Orders" heading without a count, order cards without the five-step checklist or the
+    long "Price approved. Upload the PO…" paragraph, and no rule hint under the main button.
+  - The request number stays searchable and still shows in other screens.
+
+### D-105 — Estimator home in tabs
+
+- Owner, 2026-12-08: same pattern as the site engineer home (D-094). The four count cards stay on top; below them
+  two tabs: **Your estimates** (default, the estimate cards) and **Your move** (amber count; returned, drafts and
+  not-started estimates). `?section=move` keeps the tab.
+
+### D-106 — Shell layout in plain CSS
+
+- 2026-12-08: the sidebar sometimes filled the whole screen in the owner's browser while the dev server was
+  rebuilding styles. The layout-critical rules (sidebar beside the page, 15rem wide) are also plain CSS rendered in
+  the page by the sidebar (`features/shell/components/shellLayout.ts`, a React `<style>` tag: `.app-shell`,
+  `.app-sidebar`), so they never depend on the built style sheet. The page content's width is an inline style.
+
+### D-107 — CEO dashboard: one page scrollbar
+
+- Owner, 2026-12-08: the dashboard is no longer fixed to one screen height with scrolling boxes inside (replaces
+  D-088's layout). The decision list (still paged) and the detail panel grow with their content and only the page
+  scrolls. On wide screens the detail panel sticks near the top while you scroll the list.
+- The amber count next to "Dashboard" in the CEO's sidebar is removed. (GMEA Rentals keeps its unread count.)
+- CEO Projects tabs get their own loading skeletons (`TabPanel` `fallbacks` per tab): **Health** shows the health
+  card (title, filters, 6-column rows with two bars), **All projects** shows the filters and table, without the
+  count tiles neither tab has.
+
+### D-108 — Responsive check of every role (2026-12-08)
+
+- Every page of every role (CEO, estimator, site engineer, purchaser, accounting, GMEA, admin, payroll, employee,
+  and the public /request and sign-in pages) was loaded at 390px and the main ones at 768px, measuring anything
+  past the screen edge. Fixes:
+  - Wide tables inside a sideways-scrolling box use `contain: inline-size` on that box, so the table scrolls inside
+    it instead of stretching the whole page (Cost tracking stretched phones to 754px; same guard added to the BOQ,
+    catalog, expense and GMEA tables).
+  - Phone top bar: the page name sits between the logo and the bell and is cut with "…"; it no longer runs over
+    "ProBuild" (e.g. "GMEA Electronics & Solar").
+  - Tab bars (`SectionTabs`) take a short label on phones (Projects / Your move / Waiting; Returned / Payments /
+    Labor / Waiting; Estimates / Your move) so every tab fits.
+  - Estimate editor: the total bar is sticky from tablet up only; on phones it sits at the end instead of covering
+    a quarter of the screen. BOQ group titles wrap with the quantity instead of squeezing.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

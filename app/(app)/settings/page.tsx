@@ -54,7 +54,7 @@ export default async function SettingsPage() {
       ) : null}
 
       <SettingsSection title="Password" description="Use at least 8 characters. You stay signed in on this device.">
-        <ChangePasswordForm />
+        <ChangePasswordForm avoid={[profile.username, ...profile.full_name.split(/\s+/)]} />
       </SettingsSection>
 
       <SettingsSection title="Sign out" description="Sign out of ProBuild on this device.">

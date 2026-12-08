@@ -176,7 +176,7 @@ export default function GmeaRentalWorkspace({
               </strong>
             </div>
             <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
                 <table className="w-full min-w-[720px] text-left text-sm">
                   <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>

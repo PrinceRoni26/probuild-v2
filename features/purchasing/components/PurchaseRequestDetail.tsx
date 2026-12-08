@@ -1,6 +1,5 @@
 "use client";
 
-import { Info } from "lucide-react";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDate } from "@/lib/dates";
 import { formatQuantity } from "@/lib/money";
@@ -20,18 +19,15 @@ export function PurchaseRequestDetail({ item, viewer, framed = true }: { item: B
     <section aria-label={`Request #${request.request_no}`} className={cn("grid", framed && "rounded-xl border bg-card shadow-xs")}>
       <header className="grid gap-2 border-b p-4">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs text-muted-foreground">Request #{request.request_no} · {item.projectName}</p>
+          <p className="text-xs text-muted-foreground">{item.projectName}</p>
           <StatusBadge label={item.stageLabel} tone={STAGE_META[item.stage].tone} />
         </div>
         <h2 className="text-xl font-semibold text-brand-deep">{request.item_name}</h2>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span>
-            Needed by <strong className="text-foreground">{formatDate(request.needed_by)}</strong>
-            {item.due ? <span className={item.due.late ? "font-semibold text-danger" : ""}> · {item.due.text}</span> : null}
-          </span>
-          <span>Priority <strong className="text-foreground">{item.priorityLabel}</strong></span>
+        <p className="text-sm text-muted-foreground">
+          Needed by <strong className="text-foreground">{formatDate(request.needed_by)}</strong>
+          {item.due?.late ? <span className="font-semibold text-danger"> · {item.due.text}</span> : null}
+          {request.priority === "high" || request.priority === "urgent" ? <> · <strong className="text-danger">{item.priorityLabel}</strong> priority</> : null}
         </p>
-        <p className="text-sm text-muted-foreground">Requested by {item.requestedByName}</p>
         {request.above_estimate ? <p className="text-sm text-danger">Above estimate: {request.above_estimate_reason}</p> : null}
         {request.notes ? <p className="text-sm">Note: {request.notes}</p> : null}
       </header>
@@ -39,7 +35,7 @@ export function PurchaseRequestDetail({ item, viewer, framed = true }: { item: B
       <div className="grid gap-3 border-b p-4">
         <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Quantity</h3>
         <QuantityBar segments={item.segments} className="h-2.5" />
-        <dl className="grid grid-cols-4 gap-2 text-sm">
+        <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           {[
             ["Approved", `${formatQuantity(q.approved)} ${request.unit}`],
             ["Ordered", formatQuantity(q.ordered)],
@@ -55,25 +51,17 @@ export function PurchaseRequestDetail({ item, viewer, framed = true }: { item: B
       </div>
 
       <div className="grid gap-3 border-b p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Orders on this request</h3>
-          <span className="text-xs text-muted-foreground">{request.orders.length} {request.orders.length === 1 ? "order" : "orders"}</span>
-        </div>
+        <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Orders</h3>
         {request.orders.length === 0 ? (
           <p className="text-sm text-muted-foreground">No orders yet.</p>
         ) : (
-          [...request.orders].reverse().map((order) => <OrderSummaryCard key={order.id} order={order} request={request} viewer={viewer} />)
+          [...request.orders].reverse().map((order) => <OrderSummaryCard key={order.id} order={order} request={request} viewer={viewer} compact />)
         )}
       </div>
 
       {item.primaryLabel && canAct ? (
         <div className="grid gap-2 p-4">
           <NextStepButton item={item} />
-          {item.ruleHint ? (
-            <p className="flex gap-2 text-xs text-muted-foreground">
-              <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" /> {item.ruleHint}
-            </p>
-          ) : null}
         </div>
       ) : (
         <p className="p-4 text-sm text-muted-foreground">{item.whereText}.</p>

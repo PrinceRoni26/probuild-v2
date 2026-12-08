@@ -14,6 +14,7 @@ import { AttentionCount } from "@/components/app/StatusBadge";
 import { NAV_GROUPS, type NavGroup, type NavIcon } from "@/lib/auth/routeAccess";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
+import { SHELL_LAYOUT_CSS } from "@/features/shell/components/shellLayout";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -66,7 +67,9 @@ export function AppSidebar({
   })).filter((section) => section.items.length > 0);
 
   return (
-    <aside className="sticky top-0 z-40 flex w-full max-md:max-h-dvh max-md:overflow-y-auto shrink-0 flex-col bg-sidebar text-sidebar-foreground md:h-screen md:w-60">
+    <aside className="app-sidebar sticky top-0 z-40 flex w-full max-md:max-h-dvh max-md:overflow-y-auto shrink-0 flex-col bg-sidebar text-sidebar-foreground md:h-screen md:w-60">
+      {/* React hoists this into <head> once (D-106). */}
+      <style href="app-shell-layout" precedence="high">{SHELL_LAYOUT_CSS}</style>
       <div className="flex items-center gap-3 px-4 py-3 md:px-5 md:py-6">
         <button
           type="button"
@@ -80,11 +83,12 @@ export function AppSidebar({
           {!menuOpen && totalWaiting > 0 ? <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-danger" /> : null}
         </button>
         <Image src="/brand/mark-white.png" alt="" width={44} height={32} className="h-7 w-auto md:h-8" priority />
-        <div className="min-w-0 flex-1 leading-tight">
+        <div className="shrink-0 leading-tight md:min-w-0 md:flex-1 md:shrink">
           <p className="font-heading text-base font-semibold text-white">ProBuild</p>
           <p className="hidden text-[0.65rem] tracking-[0.18em] text-sidebar-muted uppercase md:block">Prodisenyo Builders</p>
         </div>
-        {current ? <span className="truncate text-sm text-sidebar-muted md:hidden">{current.label}</span> : null}
+        {/* Phones: the page name takes the space between the logo and the bell, cut with … when long. */}
+        {current ? <span className="min-w-0 flex-1 truncate text-right text-sm text-sidebar-muted md:hidden">{current.label}</span> : null}
         <NotificationBell userId={userId} />
       </div>
 

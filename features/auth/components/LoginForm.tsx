@@ -6,6 +6,7 @@ import { signInAction, type SignInState } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/app/FormField";
+import { PasswordInput } from "@/components/app/PasswordInput";
 import { Notice } from "@/components/app/PageHeader";
 
 export function LoginForm({ next, initialError }: { next?: string; initialError: string | null }) {
@@ -29,7 +30,7 @@ export function LoginForm({ next, initialError }: { next?: string; initialError:
             className="h-10" autoFocus required />
         </FormField>
         <FormField label="Password" htmlFor="password">
-          <Input id="password" name="password" type="password" autoComplete="current-password" className="h-10" required />
+          <PasswordInput id="password" name="password" autoComplete="current-password" className="h-10" required />
         </FormField>
         {state.error ? <Notice tone="danger">{state.error}</Notice> : null}
         <Button type="submit" loading={pending} size="lg" className="w-full">

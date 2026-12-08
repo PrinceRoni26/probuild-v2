@@ -22,11 +22,13 @@ export const seesPayments = (viewer: PurchaseViewer) => ["ceo", "purchaser", "ac
  * status chips, an "owed for delivered goods" warning, the two cards, and the documents.
  */
 export function OrderProgress({
-  order, request, viewer,
+  order, request, viewer, compact = false,
 }: {
   order: OrderWithDeliveries;
   request: RequestWithOrders;
   viewer: PurchaseViewer;
+  /** Purchaser's side panel (D-104): no explanation paragraph. */
+  compact?: boolean;
 }) {
   const [uploading, setUploading] = useState(false);
   if (!["approved", "issued", "settled"].includes(order.status)) return null;
@@ -60,7 +62,7 @@ export function OrderProgress({
           <OrderDeliveryCard order={order} unit={request.unit} neededBy={request.needed_by} today={today} />
           {money ? <OrderPaymentCard order={order} canVoid={actions.includes("voidPayment")} /> : null}
         </div>
-      ) : (
+      ) : compact ? null : (
         <p className="text-sm text-muted-foreground">
           {money
             ? "Price approved. Upload the PO (an agreement, not a payment), or the receipt if you paid in cash with no PO. Deliveries can be recorded after that."

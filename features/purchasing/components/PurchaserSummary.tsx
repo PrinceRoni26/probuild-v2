@@ -5,7 +5,7 @@ import { StatBand } from "@/components/app/StatBand";
 import type { PipelineStat } from "@/features/purchasing/utils/purchaserBoard";
 
 /**
- * Desktop: the five purchasing steps. Amber outline = steps that are the purchaser's move.
+ * Desktop: the five purchasing steps, in order, without step numbers (owner, D-103). Amber outline = steps that are the purchaser's move.
  * Each box is a filter: click to show only those requests, click again to show all (D-052).
  */
 export function PipelineCards({ stats, selected, onSelect }: {
@@ -24,22 +24,16 @@ export function PipelineCards({ stats, selected, onSelect }: {
               className={cn("flex w-full flex-col rounded-xl border bg-card p-4 text-left shadow-xs transition-colors hover:bg-muted/40",
                 "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                 active && "border-primary/40", pressed && "border-primary/50 bg-brand-soft")}>
-            <div className="flex items-center gap-2">
-              <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
-                stat.count > 0 ? "bg-brand-soft text-primary" : "bg-muted text-muted-foreground")}>{stat.step}</span>
-              <span className="min-w-0 flex-1 truncate text-sm leading-snug font-semibold" title={stat.label}>
-                <span className="sr-only">Step {stat.step}: </span>{stat.label}
-                {active ? <span className="sr-only"> (your move)</span> : null}
-              </span>
-            </div>
-            {/* Same three lines in every card (title, count, amount), so all five cards are the same height. */}
-            <p className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-3xl leading-none font-semibold text-primary tabular-nums">{stat.count}</span>
-              <span className="text-sm text-muted-foreground">{stat.count === 1 ? stat.noun : `${stat.noun}s`}</span>
+            <span className="truncate text-sm leading-snug font-semibold" title={stat.label}>
+              {stat.label}
+              {active ? <span className="sr-only"> (your move)</span> : null}
+            </span>
+            {/* Title, count, amount: the same three lines in every card, so all five are the same height (D-104: no extra words). */}
+            <p className="mt-3 text-3xl leading-none font-semibold text-primary tabular-nums">
+              {stat.count}<span className="sr-only"> {stat.count === 1 ? stat.noun : `${stat.noun}s`}</span>
             </p>
-            <p className={cn("mt-1 h-5 truncate text-sm tabular-nums", stat.count > 0 && stat.detail ? "font-medium" : "text-muted-foreground")}
-              title={stat.detail || undefined}>
-              {stat.count === 0 ? "None right now" : stat.detail || "No amount yet"}
+            <p className="mt-1 h-5 truncate text-sm text-muted-foreground tabular-nums" title={stat.detail || undefined}>
+              {stat.count === 0 ? "None right now" : stat.detail}
             </p>
             </button>
           </li>

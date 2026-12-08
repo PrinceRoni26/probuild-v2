@@ -118,7 +118,7 @@ export function PurchaseRequestDialog({
               </FormField>
             ) : null}
             {line ? (
-              <dl className="grid grid-cols-3 gap-3 rounded-lg bg-muted px-4 py-3 text-sm">
+              <dl className="grid grid-cols-2 gap-3 rounded-lg sm:grid-cols-3 bg-muted px-4 py-3 text-sm">
                 <div><dt className="text-muted-foreground">Planned</dt><dd className="font-semibold">{formatQuantity(line.planned)} {line.unit}</dd></div>
                 <div><dt className="text-muted-foreground">Already requested</dt><dd className="font-semibold">{formatQuantity(line.requested - own)} {line.unit}</dd></div>
                 <div><dt className="text-muted-foreground">Estimate unit cost</dt><dd className="font-semibold">{line.unitCost === null ? "—" : formatPeso(toCents(line.unitCost))}</dd></div>

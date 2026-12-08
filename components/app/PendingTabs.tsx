@@ -89,7 +89,13 @@ const MAX_REMEMBERED = 12;
  * - A tab never opened shows `fallback` only if loading takes longer than 250 ms.
  * `currentHref` must match the TabLink href of the tab being shown.
  */
-export function TabPanel({ currentHref, fallback, children }: { currentHref: string; fallback: ReactNode; children: ReactNode }) {
+export function TabPanel({ currentHref, fallback, fallbacks, children }: {
+  currentHref: string;
+  fallback: ReactNode;
+  /** A skeleton per tab href, when tabs look different (falls back to `fallback`). */
+  fallbacks?: Record<string, ReactNode>;
+  children: ReactNode;
+}) {
   const tabs = useContext(PendingTabsContext);
   const pendingHref = tabs?.pendingHref ?? null;
   const [remembered, setRemembered] = useState<ReadonlyMap<string, ReactNode>>(() => new Map([[currentHref, children]]));
@@ -120,7 +126,7 @@ export function TabPanel({ currentHref, fallback, children }: { currentHref: str
       shown = earlier;
       busy = true;
     } else if (slowHref === pendingHref) {
-      shown = fallback;
+      shown = fallbacks?.[pendingHref] ?? fallback;
       busy = true;
     }
   }

@@ -75,7 +75,7 @@ export function SearchField({ value, onChange, placeholder, label = "Search", cl
   value: string; onChange: (value: string) => void; placeholder?: string; label?: string; className?: string;
 }) {
   return (
-    <label className={cn("relative min-w-0 flex-1 sm:max-w-xs", className)}>
+    <label className={cn("relative min-w-0 flex-1 max-sm:basis-full sm:max-w-xs", className)}>
       <span className="sr-only">{label}</span>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder ?? "Search"}

@@ -50,7 +50,7 @@ export function PlanBar({ title, plan, thisCents, footer }: {
         <span className="bg-primary" style={{ width: `${approved}%` }} />
         <span className="bg-chart-2" style={{ width: `${mine}%` }} />
       </div>
-      <dl className="grid grid-cols-3 gap-2 text-xs">
+      <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
         <div><dt className="text-muted-foreground">Approved so far</dt><dd className="text-sm font-semibold tabular-nums">{formatPeso(plan.approvedCents)}</dd></div>
         <div><dt className="text-muted-foreground">This expense</dt><dd className="text-sm font-semibold tabular-nums">{formatPeso(thisCents)}</dd></div>
         <div>

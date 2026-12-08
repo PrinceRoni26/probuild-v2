@@ -13,8 +13,12 @@ import { KindTag } from "@/features/accounting/components/KindTag";
 import { useAccountingDialogs } from "@/features/accounting/components/AccountingDialogs";
 import { ArrowRight } from "lucide-react";
 import { Pagination, usePagination } from "@/components/app/Pagination";
+import { SectionPanel, SectionTabs, useSectionTabs } from "@/components/app/SectionTabs";
 
 type Data = ReturnType<typeof thingsToDo>;
+
+/** D-097: one tab per list instead of four stacked panels. */
+const SECTIONS = ["returned", "payments", "labor", "waiting"] as const;
 
 function Panel({ title, count, aside, children }: { title: string; count: number; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -43,6 +47,10 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
   const paymentsDuePages = usePagination(data.paymentsDue, { pageSize: 5 });
   const laborPages = usePagination(data.labor, { pageSize: 5 });
   const waitingPages = usePagination(data.waiting, { pageSize: 5 });
+  const laborCount = data.labor.filter((entry) => entry.gap.kind !== "returned").length;
+  // Open on the first list that needs something; with nothing to do, on Returned.
+  const first = data.returned.length ? "returned" : data.paymentsDue.length ? "payments" : laborCount ? "labor" : "returned";
+  const tabs = useSectionTabs(SECTIONS, first);
   return (
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -54,9 +62,15 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
         <Stat label="Approved this month" value={formatPeso(tiles.approvedMonthCents)} hint={`${monthLabel(today.slice(0, 7)).split(" ")[0]}, all projects`} />
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid gap-4">
-          <Panel title="Returned by the CEO" count={data.returned.length}>
+      <SectionTabs label="Things to do" tabs={tabs} items={[
+        { key: "returned", label: "Returned by CEO", short: "Returned", count: data.returned.length, attention: true },
+        { key: "payments", label: "Supplier payments", short: "Payments", count: data.paymentsDue.length, attention: true },
+        { key: "labor", label: "Labor to enter", short: "Labor", count: laborCount, attention: true },
+        { key: "waiting", label: "Waiting for CEO", short: "Waiting", count: data.waiting.length },
+      ]} />
+
+      <SectionPanel tabs={tabs}>
+          {tabs.section === "returned" ? <Panel title="Returned by the CEO" count={data.returned.length}>
             {data.returned.length === 0 ? <Empty>Nothing returned. Good.</Empty> : (
               <><ul className="divide-y">
                 {returnedPages.pageItems.map((expense) => (
@@ -74,9 +88,9 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
               </ul>
               <div className="px-3"><Pagination {...returnedPages} label="items" /></div></>
             )}
-          </Panel>
+          </Panel> : null}
 
-          <Panel title="Supplier payments due" count={data.paymentsDue.length}
+          {tabs.section === "payments" ? <Panel title="Supplier payments due" count={data.paymentsDue.length}
             aside={<Link href="/accounting/unpaid-pos" className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm font-medium text-primary transition-colors hover:bg-muted">All unpaid POs <ArrowRight className="size-4" aria-hidden /></Link>}>
             {data.paymentsDue.length === 0 ? <Empty>No supplier payment is overdue or due in the next 7 days.</Empty> : (
               <><ul className="divide-y">
@@ -97,9 +111,9 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
               </ul>
               <div className="px-3"><Pagination {...paymentsDuePages} label="items" /></div></>
             )}
-          </Panel>
+          </Panel> : null}
 
-          <Panel title="Labor not entered yet" count={data.labor.filter((entry) => entry.gap.kind !== "returned").length}>
+          {tabs.section === "labor" ? <Panel title="Labor not entered yet" count={laborCount}>
             {data.labor.length === 0 ? <Empty>Labor is up to date on every active project.</Empty> : (
               <><ul className="divide-y">
                 {laborPages.pageItems.map(({ project, gap }) => (
@@ -124,10 +138,9 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
               </ul>
               <div className="px-3"><Pagination {...laborPages} label="items" /></div></>
             )}
-          </Panel>
-        </div>
+          </Panel> : null}
 
-        <Panel title="Waiting for the CEO" count={0} aside={<span className="text-sm text-muted-foreground">{data.waiting.length}</span>}>
+        {tabs.section === "waiting" ? <Panel title="Waiting for the CEO" count={0} aside={<span className="text-sm text-muted-foreground">{data.waiting.length}</span>}>
           {data.waiting.length === 0 ? <Empty>Nothing waiting.</Empty> : (
             <><ul className="divide-y">
               {waitingPages.pageItems.map((expense) => (
@@ -145,8 +158,8 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
             </ul>
               <div className="px-3"><Pagination {...waitingPages} label="items" /></div></>
           )}
-        </Panel>
-      </div>
+        </Panel> : null}
+      </SectionPanel>
     </div>
   );
 }

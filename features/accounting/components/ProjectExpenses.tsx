@@ -68,7 +68,7 @@ export function ProjectExpenses({ project, expenses, today }: { project: Expense
   ], sortExpenses(shown));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
       {!project.hasEstimate ? <Notice tone="warning">Expenses are tied to the approved estimate. This project has none yet.</Notice> : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (

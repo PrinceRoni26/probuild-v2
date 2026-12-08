@@ -45,7 +45,9 @@ export default function CeoGmeaProjectsTable({ projects, totalProjects = project
     : 0;
 
   return (
-    <div className="overflow-x-auto border-t border-slate-200">
+    <>
+    <CeoGmeaProjectCards projects={projects} totalProjects={totalProjects} totals={totals} totalProgress={totalProgress} />
+    <div className="hidden overflow-x-auto border-t border-slate-200 lg:block" style={{ contain: "inline-size" }}>
       <div className="min-w-[1120px]">
         <div className="grid grid-cols-[1.1fr_1.2fr_.9fr_.9fr_.9fr_.9fr_1.2fr_.8fr_.65fr] gap-4 border-b border-slate-200 px-4 py-3 text-[11px] font-semibold text-slate-500">
           {COLUMNS.map(({ label, field }) => (
@@ -85,6 +87,60 @@ export default function CeoGmeaProjectsTable({ projects, totalProjects = project
             <span /><span />
           </div>
         ) : <p className="py-14 text-center text-sm text-slate-500">No projects found.</p>}
+      </div>
+    </div>
+    </>
+  );
+}
+
+/** Phones and tablets: one card per project instead of the nine-column table. */
+function CeoGmeaProjectCards({ projects, totalProjects, totals, totalProgress }: {
+  projects: GmeaProject[]; totalProjects: GmeaProject[];
+  totals: { contract: number; expenses: number; collected: number; outstanding: number }; totalProgress: number;
+}) {
+  if (!projects.length) return <p className="border-t border-slate-200 py-14 text-center text-sm text-slate-500 lg:hidden">No projects found.</p>;
+  return (
+    <div className="border-t border-slate-200 lg:hidden">
+      <ul className="divide-y divide-slate-100">
+        {projects.map((project) => {
+          const summary = projectSummary(project);
+          const collection = contractCollectionSummary(project);
+          const progress = summary.contract > 0 ? Math.min(100, Math.round((collection.received / summary.contract) * 100)) : 0;
+          const status = getCollectionStatus(project);
+          return (
+            <li key={project.id} className="grid gap-3 px-4 py-4 text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-2">
+                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: projectColor(project) }} />
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words text-slate-950">{project.title}</p>
+                    <p className="text-xs break-words text-slate-500">{[project.client || "Client not set", project.location].filter(Boolean).join(" · ")}</p>
+                  </div>
+                </div>
+                <GmeaProjectStatusBadge status={project.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+                {([["Contract", summary.contract], ["Expenses", summary.expenses], ["Collected", collection.received], ["Outstanding", collection.outstanding]] as const).map(([label, value]) => (
+                  <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="font-semibold break-words text-slate-900 tabular-nums">{formatMoney(value)}</dd></div>
+                ))}
+              </dl>
+              <div>
+                <p className="flex justify-between gap-2 text-xs"><span className={`font-semibold ${statusStyles[status]}`}>{status}</span><span className="font-semibold text-slate-700 tabular-nums">{progress}%</span></p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${progress}%` }} /></div>
+              </div>
+              <Link href={`/gmea-projects/${project.id}`} className="flex min-h-11 items-center justify-center rounded-lg border border-slate-200 font-semibold text-blue-700 hover:bg-slate-50">View details</Link>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="grid gap-2 border-t border-slate-200 bg-slate-50/35 px-4 py-4 text-sm">
+        <strong className="text-slate-900">Total ({totalProjects.length} projects)</strong>
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+          {([["Contract", totals.contract], ["Expenses", totals.expenses], ["Collected", totals.collected], ["Outstanding", totals.outstanding]] as const).map(([label, value]) => (
+            <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="font-semibold break-words tabular-nums">{formatMoney(value)}</dd></div>
+          ))}
+        </dl>
+        <p className="text-xs text-slate-500">Collected {totalProgress}% of contract</p>
       </div>
     </div>
   );

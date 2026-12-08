@@ -50,7 +50,7 @@ export function CompanyOverhead({ expenses, role }: { expenses: ExpenseWithAlloc
   const kinds = [...new Set(expenses.map((expense) => expense.category))].map((value) => ({ value, label: CATEGORY_LABELS[value] }));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Approved" value={formatPeso(by("approved"))}
           hint={by("submitted") > 0 ? `+ ${formatPeso(by("submitted"))} with CEO` : "Nothing waiting"} />

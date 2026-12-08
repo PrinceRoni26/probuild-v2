@@ -52,7 +52,7 @@ export function PaymentFields({
           <span className="bg-primary" style={{ width: `${(money.paidCents / Math.max(money.totalCents, 1)) * 100}%` }} />
           <span className="bg-chart-2" style={{ width: `${(Math.min(thisCents, money.unpaidCents) / Math.max(money.totalCents, 1)) * 100}%` }} />
         </div>
-        <dl className="grid grid-cols-3 gap-2 text-sm">
+        <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
           <div><dt className="text-xs text-muted-foreground">Paid before</dt><dd className="font-semibold tabular-nums">{formatPeso(money.paidCents)}</dd></div>
           <div><dt className="text-xs text-muted-foreground">This payment</dt><dd className="font-semibold tabular-nums">{formatPeso(thisCents)}</dd></div>
           <div>

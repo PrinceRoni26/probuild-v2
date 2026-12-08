@@ -10,9 +10,8 @@ export default async function CeoDashboardPage() {
   const [{ decisions, stats, health }, decided] = await Promise.all([getCeoDashboard(), getRecentDecisions(session.userId)]);
 
   return (
-    // Desktop: the dashboard is exactly one screen tall (screen minus the frame's top and bottom
-    // padding). The decision box takes what is left, and its list and detail panel scroll inside (D-088).
-    <div className="grid gap-6 xl:h-[calc(100dvh-4rem)] xl:min-h-[640px] xl:grid-rows-[auto_auto_minmax(0,1fr)]">
+    // One scrollbar for the whole page (D-107, replaces the one-screen-tall layout of D-088).
+    <div className="grid gap-6">
       <PageHeader title="Dashboard" description="Decide what is waiting for you. Project health is under Projects." />
       <CeoStats stats={stats} health={health} />
       <DecisionQueue items={decisions} decided={decided} />

@@ -83,7 +83,7 @@ export function CatalogManager({ items }: { items: CatalogItemRow[] }) {
                   </Button>
                 </div>
                 {open ? (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
                     <table className="w-full min-w-[560px] text-sm">
                       <thead className="text-xs text-muted-foreground">
                         <tr className="border-b">

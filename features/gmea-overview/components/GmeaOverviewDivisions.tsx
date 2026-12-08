@@ -56,7 +56,7 @@ export default function GmeaOverviewDivisions({
                   className="shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-foreground"
                 />
               </div>
-              <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
+              <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 border-t border-slate-100 pt-4">
                 <Metric
                   label="Revenue"
                   value={formatOverviewMoney(division.revenue)}

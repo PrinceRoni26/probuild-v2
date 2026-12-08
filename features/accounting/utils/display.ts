@@ -38,6 +38,17 @@ export function expenseWhen(expense: ExpenseWithAllocations) {
   return [expense.payee, shortDate(expense.expense_date), expense.reference_no].filter(Boolean).join(" · ");
 }
 
+/** "What" column on its own (D-099): the description; labor shows its crew size instead of the week. */
+export function expenseWhatOnly(expense: ExpenseWithAllocations) {
+  if (expense.category === "labor") return expense.worker_count ? `Labor · ${expense.worker_count} workers` : "Labor";
+  return expense.description ?? CATEGORY_LABELS[expense.category];
+}
+
+/** "When" / "Period" column (D-099): the period when there is one (labor weeks, monthly bills), else the date. */
+export function expenseWhenOnly(expense: ExpenseWithAllocations) {
+  return shortPeriod(expense) ?? shortDate(expense.expense_date);
+}
+
 /** Status sub-line: "Sent 12/01", "CEO 11/21", the return reason, or the void reason. */
 export function statusNote(expense: ExpenseWithAllocations) {
   if (expense.status === "submitted") return `Sent ${shortDate(manilaDate(expense.submitted_at))}`;

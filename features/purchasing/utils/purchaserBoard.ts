@@ -252,10 +252,10 @@ export function pipelineStats(items: BoardItem[]): PipelineStat[] {
   const money = (list: OrderWithDeliveries[]) => (list.length ? total(list) : "");
   return [
     { key: "needs_order", step: 1, label: "Needs an order", count: needsOrder.length, noun: "request", yourMove: true,
-      detail: estimated > 0 ? `≈ ${formatPeso(estimated)}` : "" },
-    { key: "returned", step: 2, label: "Price returned", count: returned.length, noun: "order", detail: money(returned), yourMove: true },
-    { key: "upload", step: 3, label: "Upload PO or receipt", count: upload.length, noun: "order", detail: money(upload), yourMove: true },
-    { key: "with_ceo", step: 4, label: "Price with CEO", count: withCeo.length, noun: "order", detail: money(withCeo), yourMove: false },
+      detail: estimated > 0 ? `Estimated ${formatPeso(estimated)}` : "" },
+    { key: "returned", step: 2, label: "Price returned", count: returned.length, noun: "order", detail: money(returned) && `${money(returned)} total`, yourMove: true },
+    { key: "upload", step: 3, label: "Upload PO or receipt", count: upload.length, noun: "order", detail: money(upload) && `${money(upload)} total`, yourMove: true },
+    { key: "with_ceo", step: 4, label: "Price with CEO", count: withCeo.length, noun: "order", detail: money(withCeo) && `${money(withCeo)} total`, yourMove: false },
     { key: "arriving", step: 5, label: "PO issued, open", count: issued.length, noun: "order",
       detail: issued.length ? `${formatPeso(sumCents(issued.map((order) => orderMoney(order).unpaidCents)))} unpaid` : "", yourMove: false },
   ];

@@ -82,12 +82,10 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
   const sheetItem = items.find((item) => item.key === sheetKey) ?? null;
 
   return (
-    // Desktop: the list and the detail panel each scroll inside their own box; the box height
-    // fits the screen, so the page itself does not grow (D-088). Phones keep normal page scroll.
-    <div className={cn("grid items-start gap-4",
-      rows.length > 0 && "xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)] xl:items-stretch",
-      selected && "xl:grid-cols-[minmax(0,1fr)_400px]")}>
-      <section className="flex min-h-0 flex-col gap-3 xl:overflow-hidden xl:rounded-xl xl:border xl:bg-card xl:shadow-xs" aria-labelledby="waiting-heading">
+    // No inner scrollbars (D-107): the list (paged) and the detail panel grow with their content and the
+    // page scrolls. The detail panel stays in view while the page scrolls (sticky).
+    <div className={cn("grid items-start gap-4", selected && "xl:grid-cols-[minmax(0,1fr)_400px]")}>
+      <section className="flex flex-col gap-3 xl:overflow-hidden xl:rounded-xl xl:border xl:bg-card xl:shadow-xs" aria-labelledby="waiting-heading">
         <div className="grid gap-3 xl:px-4 xl:pt-4">
           <h2 id="waiting-heading" className="text-lg font-semibold text-brand-deep">Waiting for your decision</h2>
           <div role="group" aria-label="Show" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1">
@@ -109,7 +107,7 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
           <div className="xl:px-4 xl:pb-4">{needle ? <EmptyState title="Nothing matches your search." /> : <EmptyState title="Nothing is waiting for you.">New requests, prices and estimates show up here.</EmptyState>}</div>
         ) : (
           <>
-            <ul className="hidden min-h-0 flex-1 divide-y overflow-y-auto border-y xl:block">
+            <ul className="hidden divide-y border-y xl:block">
               {pages.pageItems.map((row) => {
                 if (row.type === "decided") return <DecidedRow key={row.item.key} item={row.item} />;
                 const item = row.item;
@@ -148,7 +146,7 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
       </section>
 
       {selected ? (
-        <div className="hidden min-h-0 overflow-y-auto rounded-xl xl:block">
+        <div className="hidden rounded-xl xl:sticky xl:top-6 xl:block">
           <DecisionDetail key={selected.key} item={selected} />
         </div>
       ) : null}

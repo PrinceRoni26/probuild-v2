@@ -14,7 +14,7 @@ import { getEstimatorHome } from "@/features/projects/server/getEstimatorHome";
 import { getCeoDashboard } from "@/features/dashboard/server/getCeoDashboard";
 import { ProjectHealth } from "@/features/dashboard/components/ProjectHealth";
 import { PendingTabsProvider, TabLink, TabPanel } from "@/components/app/PendingTabs";
-import { TabContentSkeleton } from "@/components/app/PageSkeletons";
+import { HealthSkeleton, ProjectListSkeleton } from "@/components/app/PageSkeletons";
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ archived?: string; view?: string; tab?: string }> }) {
   const { profile, userId } = await requireRole("ceo", ...ENGINEER_ROLES, "accounting");
@@ -30,7 +30,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       <>
         <PageHeader
           title="My estimates"
-          description="Returned estimates first, then drafts to finish and projects to start."
+          description="Your estimates, and under Your move what needs you next."
           actions={
             <>
               <span className="text-sm text-muted-foreground">{formatDate(manilaToday())}</span>
@@ -49,7 +49,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       <>
         <PageHeader
           title="My projects"
-          description="Site work first: deliveries to record, requests to fix, updates to post."
+          description="Your projects, and under Your move the deliveries, fixes and updates that need you."
           actions={
             <>
               <span className="text-sm text-muted-foreground">{formatDate(manilaToday())}</span>
@@ -100,7 +100,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           ))}
         </nav>
       ) : null}
-      <TabPanel currentHref={showHealth ? "/projects?tab=health" : "/projects"} fallback={<TabContentSkeleton variant="table" />}>
+      <TabPanel currentHref={showHealth ? "/projects?tab=health" : "/projects"} fallback={<ProjectListSkeleton />}
+        fallbacks={{ "/projects?tab=health": <HealthSkeleton /> }}>
         {showHealth && dashboard ? <ProjectHealth rows={dashboard.health} /> : (
           <>
             <ProjectsList projects={projects} people={people} />

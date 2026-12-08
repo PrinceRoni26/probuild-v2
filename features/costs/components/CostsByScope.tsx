@@ -39,7 +39,8 @@ export function CostsByScope({ rows, totals }: { rows: ScopeRow[]; totals: { pla
         <p className="text-sm text-muted-foreground">Select a scope to see its lines</p>
       </div>
       {rows.length > 10 ? <div className="px-4 pb-3"><SearchField value={query} onChange={setQuery} placeholder="Scope" label="Search scopes" /></div> : null}
-      <div className="overflow-x-auto">
+      {/* contain: inline-size keeps the wide table from stretching the whole tab on phones; it scrolls here instead. */}
+      <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
         <table className="w-full min-w-[46rem] text-sm">
           <thead className="border-y bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase">
             <tr>

@@ -97,7 +97,7 @@ export function GmeaRentalEquipmentProfitability({
           Billed equipment revenue less equipment-related expenses.
         </p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
         <table className="min-w-[680px] w-full text-left text-sm">
           <thead className="border-y border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">
             <tr>

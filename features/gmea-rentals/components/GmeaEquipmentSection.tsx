@@ -200,7 +200,7 @@ export default function GmeaEquipmentSection({
               </article>
             ))}
           </div>
-          <div className="hidden overflow-x-auto sm:block">
+          <div className="hidden overflow-x-auto sm:block" style={{ contain: "inline-size" }}>
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 <tr>

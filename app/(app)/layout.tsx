@@ -12,7 +12,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const badges = await getNavBadges(session);
   const { profile } = session;
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
+    <div className="app-shell flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">
         Skip to content
       </a>
@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       />
       <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
         <ViewerRoleProvider role={profile.role}>
-          <div className="mx-auto grid max-w-7xl gap-6">{children}</div>
+          <div className="mx-auto grid gap-6" style={{ gridTemplateColumns: "minmax(0,1fr)", maxWidth: "80rem" }}>{children}</div>
         </ViewerRoleProvider>
       </main>
     </div>

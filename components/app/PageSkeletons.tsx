@@ -155,3 +155,60 @@ export function WorkHomeSkeleton({ cards = 6, moves = 3 }: { cards?: number; mov
     </div>
   );
 }
+
+/** CEO Projects → Health tab (ProjectHealth): one card with title, filters and a 6-column table (phones: a list). */
+export function HealthSkeleton({ rows = 10 }: { rows?: number }) {
+  return (
+    <PageSkeleton label="Loading project health">
+      <div className="rounded-xl border bg-card">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-3 w-72 max-w-full" />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
+          <Skeleton className="h-10 w-full sm:w-80" />
+          <Skeleton className="h-10 w-44" />
+          <Skeleton className="h-10 w-44" />
+        </div>
+        <div className="hidden border-y bg-muted/50 px-4 py-3 lg:grid lg:grid-cols-[minmax(0,1.4fr)_7rem_28%_7rem_5rem_minmax(0,1fr)] lg:gap-4">
+          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-3 w-16" />)}
+        </div>
+        <div className="divide-y max-lg:border-t">
+          {Array.from({ length: rows }, (_, i) => (
+            <div key={i} className="grid gap-2 px-4 py-3 lg:grid-cols-[minmax(0,1.4fr)_7rem_28%_7rem_5rem_minmax(0,1fr)] lg:items-center lg:gap-4">
+              <div className="grid gap-1.5">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+              <Skeleton className="hidden h-5 w-16 rounded-full lg:block" />
+              <div className="grid gap-1.5">
+                <Skeleton className="h-2 w-full" />
+                <Skeleton className="h-2 w-full" />
+              </div>
+              <Skeleton className="hidden h-4 w-14 lg:block" />
+              <Skeleton className="hidden h-4 w-8 lg:block" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </PageSkeleton>
+  );
+}
+
+/** CEO Projects → All projects tab (ProjectsList): search + three filters, then the table (no count tiles). */
+export function ProjectListSkeleton({ rows = 10, columns = 6 }: { rows?: number; columns?: number }) {
+  return (
+    <PageSkeleton label="Loading projects">
+      <div className="grid gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Skeleton className="h-10 w-full sm:w-80" />
+          <Skeleton className="h-10 w-40" />
+          <Skeleton className="h-10 w-40" />
+          <Skeleton className="h-10 w-40" />
+        </div>
+        <TableSkeleton rows={rows} columns={columns} />
+      </div>
+    </PageSkeleton>
+  );
+}

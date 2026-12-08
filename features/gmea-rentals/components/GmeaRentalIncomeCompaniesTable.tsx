@@ -6,7 +6,7 @@ import tableStyles from "@/features/gmea-rentals/components/rentalIncomeTables.m
 export default function GmeaRentalIncomeCompaniesTable({ companies, onOpenCompany }: {
   companies: RentalIncomeCompany[]; onOpenCompany: (key: string) => void;
 }) {
-  return <div className="overflow-x-auto">
+  return <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
     <table className={`${styles.table} ${tableStyles.incomeTable}`}>
       <caption className="sr-only">Rental income by company and client for the selected month</caption>
       <thead><tr>{["Company Name", "Location", "Total"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>

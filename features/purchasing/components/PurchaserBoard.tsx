@@ -17,7 +17,6 @@ import type { PurchaseViewer } from "@/features/purchasing/utils/purchaseStatus"
 import { PurchaserBoardTable } from "@/features/purchasing/components/PurchaserBoardTable";
 import { PurchaserBoardCard } from "@/features/purchasing/components/PurchaserBoardCard";
 import { PurchaseRequestDetail } from "@/features/purchasing/components/PurchaseRequestDetail";
-import { QuantityLegend } from "@/features/purchasing/components/QuantityBar";
 import { Pagination, usePagination } from "@/components/app/Pagination";
 
 type Filter = BoardTab | "all";
@@ -147,7 +146,6 @@ export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; s
             <div className="xl:px-3"><Pagination {...pages} label="requests" /></div>
           </div>
         )}
-        <div className="hidden px-4 pb-4 xl:block"><QuantityLegend /></div>
       </div>
 
       {wide !== false ? (

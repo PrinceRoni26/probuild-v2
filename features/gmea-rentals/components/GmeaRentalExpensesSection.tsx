@@ -140,7 +140,7 @@ export default function GmeaRentalExpensesSection({
           ))}
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <div className="overflow-x-auto rounded-xl border border-slate-200" style={{ contain: "inline-size" }}>
         <table className="w-full min-w-[1050px] text-left text-sm">
           <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
             <tr>

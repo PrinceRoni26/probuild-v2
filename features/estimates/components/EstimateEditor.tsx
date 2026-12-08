@@ -147,7 +147,8 @@ export function EstimateEditor({
         <Textarea id="estimate-notes" value={editor.notes} maxLength={2000} onChange={(e) => editor.setNotes(e.target.value)} />
       </FormField>
 
-      <div className="sticky bottom-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur">
+      {/* Sticky from tablet up; on phones it sits at the end instead of covering a quarter of the screen. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur sm:sticky sm:bottom-2">
         {/* Total with CP + OCM (+ VAT), less the discount, like the quotation's grand total (D-078). */}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
           <div>

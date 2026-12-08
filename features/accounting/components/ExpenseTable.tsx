@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Paperclip } from "lucide-react";
 import { voidExpenseAction } from "@/actions/accounting";
 import { Button } from "@/components/ui/button";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
@@ -10,7 +11,7 @@ import { Pagination, usePagination } from "@/components/app/Pagination";
 import { formatPesoValue } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { allocationText, sortExpenses, type LineLookup } from "@/features/accounting/utils/expenses";
-import { expenseWhat, expenseWhen, shortPeriod, statusNote } from "@/features/accounting/utils/display";
+import { expenseWhatOnly, expenseWhenOnly, statusNote } from "@/features/accounting/utils/display";
 import type { ExpenseStatus, ExpenseWithAllocations } from "@/types/app";
 import { KindTag } from "@/features/accounting/components/KindTag";
 import { openExpenseProof } from "@/features/accounting/components/ExpensesList";
@@ -23,7 +24,12 @@ export const TABLE_STATUS: Record<ExpenseStatus, { label: string; tone: BadgeTon
   voided: { label: "Voided", tone: "muted" },
 };
 
-const COLS = "lg:grid-cols-[8rem_minmax(0,1.3fr)_minmax(0,1fr)_8rem_11rem_9rem]";
+/** Always a table (owner, D-096). On narrow screens it scrolls sideways; the last column fits "Fix and resubmit" + "Cancel" on one line. */
+// Inline style, not a generated Tailwind class: the columns must never fall back to one stacked column (D-096).
+const COLS = { gridTemplateColumns: "6rem minmax(0,1.3fr) 6.5rem minmax(0,1fr) 7rem 8.5rem 12rem" } as const;
+
+/** File name without its extension, e.g. "Official receipt BC-2026-1187". */
+const proofLabel = (fileName: string) => fileName.replace(/\.[a-z0-9]+$/i, "");
 
 /**
  * Expenses as a table (images 8 and 9). Returned rows are highlighted (Accounting must act);
@@ -46,10 +52,12 @@ export function ExpenseTable({ expenses, variant, lookup, role = "accounting" }:
 
   return (
     <>
-      <div role="table" aria-label="Expenses" className="divide-y">
-        <div role="row" className={cn("hidden px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase lg:grid lg:gap-4", COLS)}>
+      <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
+      <div role="table" aria-label="Expenses" style={{ minWidth: "58rem" }} className="divide-y">
+        <div role="row" style={COLS} className="grid gap-3 px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           <span role="columnheader">{variant === "project" ? "Kind" : "Type"}</span>
-          <span role="columnheader">{variant === "project" ? "What · when" : "What · period"}</span>
+          <span role="columnheader">What</span>
+          <span role="columnheader">{variant === "project" ? "When" : "Period"}</span>
           <span role="columnheader">{third}</span>
           <span role="columnheader" className="text-right">Amount</span>
           <span role="columnheader">Status</span>
@@ -60,47 +68,48 @@ export function ExpenseTable({ expenses, variant, lookup, role = "accounting" }:
           const returned = expense.status === "returned";
           const open = role === "accounting" && (returned || expense.status === "submitted");
           const ceoVoid = role === "ceo" && expense.status === "approved";
-          const when = variant === "project" ? expenseWhen(expense) : shortPeriod(expense) ?? expenseWhen(expense);
+          // Under "What": who was paid and the receipt no. (Operating expenses already has a Paid to column).
+          const sub = (variant === "project" ? [expense.payee, expense.reference_no] : [expense.reference_no]).filter(Boolean).join(" · ");
           return (
             <div role="row" key={expense.id} id={`expense-${expense.expense_no}`}
-              className={cn("grid gap-2 px-4 py-3 lg:items-center lg:gap-4", COLS, returned && "bg-attention/10")}>
+              style={COLS} className={cn("grid items-center gap-3 px-4 py-3", returned && "bg-attention/10")}>
               <div role="cell"><KindTag category={expense.category} /></div>
               <div role="cell" className="min-w-0">
-                <p className={cn("font-medium", voided && "text-muted-foreground line-through")}>{expenseWhat(expense)}</p>
-                <p className="text-sm text-muted-foreground">{when}</p>
+                <p className={cn("font-medium", voided && "text-muted-foreground line-through")}>{expenseWhatOnly(expense)}</p>
+                {sub ? <p className="text-sm text-muted-foreground">{sub}</p> : null}
               </div>
+              <p role="cell" className="text-sm tabular-nums">{expenseWhenOnly(expense)}</p>
               <p role="cell" className="text-sm text-muted-foreground">
                 {variant === "project" && lookup ? allocationText(expense, lookup) : expense.payee ?? "—"}
               </p>
-              <p role="cell" className={cn("font-semibold tabular-nums lg:text-right", voided && "text-muted-foreground line-through")}>
+              <p role="cell" className={cn("text-right font-semibold tabular-nums", voided && "text-muted-foreground line-through")}>
                 {formatPesoValue(expense.amount)}
               </p>
               <div role="cell" className="grid justify-items-start gap-0.5">
                 <StatusBadge {...TABLE_STATUS[expense.status]} />
                 <span className={cn("text-xs", returned ? "text-danger" : "text-muted-foreground")}>{statusNote(expense)}</span>
               </div>
-              <div role="cell" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                {returned && role === "accounting" ? (
-                  <button type="button" onClick={() => openExpense({ expense })}
-                    className="text-sm font-semibold text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                    Fix and resubmit
-                  </button>
-                ) : null}
-                <button type="button" onClick={() => openExpenseProof(expense.id)}
-                  className="text-sm text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                  {returned && role === "accounting" ? "Proof" : expense.proof_file_name.replace(/\.[a-z0-9]+$/i, "")}
+              {/* Proof on top (one line, cut with …, full name on hover), buttons on one line under it. */}
+              <div role="cell" className="grid min-w-0 justify-items-start gap-2">
+                <button type="button" onClick={() => openExpenseProof(expense.id)} title={expense.proof_file_name}
+                  aria-label={`Open proof: ${proofLabel(expense.proof_file_name)}`}
+                  className="flex max-w-full min-w-0 items-center gap-1.5 rounded-sm text-left text-sm text-primary hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <Paperclip aria-hidden className="size-3.5 shrink-0" />
+                  <span className="truncate">{proofLabel(expense.proof_file_name)}</span>
                 </button>
-                {open ? (
-                  <span className="flex gap-1">
-                    {!returned ? <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => openExpense({ expense })}>Edit</Button> : null}
-                    <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setCancelling(expense)}>Cancel</Button>
-                  </span>
+                {open || ceoVoid ? (
+                  <div className="flex shrink-0 gap-1.5">
+                    {returned && open ? <Button size="sm" className="h-8" onClick={() => openExpense({ expense })}>Fix and resubmit</Button> : null}
+                    {!returned && open ? <Button size="sm" variant="outline" className="h-8" onClick={() => openExpense({ expense })}>Edit</Button> : null}
+                    {open ? <Button size="sm" variant="ghost" className="h-8 text-muted-foreground" onClick={() => setCancelling(expense)}>Cancel</Button> : null}
+                    {ceoVoid ? <Button size="sm" variant="outline" className="h-8" onClick={() => setCancelling(expense)}>Void</Button> : null}
+                  </div>
                 ) : null}
-                {ceoVoid ? <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setCancelling(expense)}>Void</Button> : null}
               </div>
             </div>
           );
         })}
+      </div>
       </div>
       <Pagination {...pages} label="expenses" />
       <ReasonDialog open={cancelling !== null} onOpenChange={(next) => !next && setCancelling(null)} requireReason destructive pending={pending}

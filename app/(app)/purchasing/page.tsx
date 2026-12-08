@@ -32,7 +32,7 @@ export default async function PurchasingPage() {
 
   return (
     <>
-      <PageHeader title="Purchasing" description="Every approved request, once. Each one shows the one thing that happens next." />
+      <PageHeader title="Purchasing" />
       <MobileSummary {...boardSummary(items)} />
       <PurchaserBoard items={items} stats={pipelineStats(items)} userId={session.userId} />
     </>

@@ -52,11 +52,11 @@ export function BoqSection({
     <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-brand-soft px-4 py-2.5 text-secondary-foreground transition-colors hover:bg-[color-mix(in_oklch,var(--brand-soft),var(--foreground)_4%)]">
         <button type="button" onClick={onToggle} aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           <ChevronRight className={cn("size-4 shrink-0 transition-transform", open && "rotate-90")} aria-hidden />
           <span className="rounded bg-background px-1.5 text-sm tabular-nums">{item.itemNo}</span>
           <span className="min-w-0">{item.scope}</span>
-          <span className="text-sm font-normal opacity-80">· {item.quantity} {item.unit}</span>
+          <span className="text-sm font-normal whitespace-nowrap opacity-80">· {item.quantity} {item.unit}</span>
           {item.lines.length === 0 ? <span className="font-normal"><StatusBadge label="No materials yet" tone="warning" /></span> : null}
         </button>
         <p className="text-right text-sm">
@@ -74,7 +74,7 @@ export function BoqSection({
       </header>
 
       {open ? (
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
         <table className="w-full min-w-[760px] text-sm">
           <thead className="text-xs text-muted-foreground">
             <tr className="border-b">

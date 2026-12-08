@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { StatusBadge } from "@/components/app/StatusBadge";
+import { SectionPanel, SectionTabs, useSectionTabs } from "@/components/app/SectionTabs";
 import { EmptyState } from "@/components/app/PageHeader";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
@@ -31,7 +32,7 @@ function ProjectCard({ card }: { card: SiteCard | EstimateCard }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate font-semibold">{card.name}</h3>
-          <p className="truncate text-sm text-muted-foreground">{card.location} · You: {card.role}</p>
+          <p className="truncate text-sm text-muted-foreground">{card.location} · Assigned to you</p>
         </div>
         <StatusBadge {...PROJECT_STATUS[card.status]} />
       </div>
@@ -41,10 +42,14 @@ function ProjectCard({ card }: { card: SiteCard | EstimateCard }) {
             <Bar label="Progress" value={card.progress} className="bg-chart-2" />
             <Bar label="Spent" value={card.spent} className={card.spent !== null && card.progress !== null && card.spent - card.progress >= 5 ? "bg-danger" : "bg-primary"} />
           </div>
+          {/* Short one-line labels, values on a shared bottom line, so the three columns stay level. */}
           <dl className="grid grid-cols-3 gap-2 text-sm">
-            <div><dt className="text-muted-foreground">Open purchases</dt><dd className="font-semibold tabular-nums">{card.openPurchases}</dd></div>
-            <div><dt className="text-muted-foreground">To record</dt><dd className="font-semibold tabular-nums">{card.toRecord}</dd></div>
-            <div><dt className="text-muted-foreground">Ends</dt><dd className="font-semibold tabular-nums">{card.ends}</dd></div>
+            {([["Purchases", card.openPurchases, "Open purchase requests"], ["To record", card.toRecord, "Deliveries to record"], ["Ends", card.ends, "End date"]] as const).map(([label, value, full]) => (
+              <div key={label} className="flex flex-col justify-between gap-0.5" title={full}>
+                <dt className="truncate text-muted-foreground">{label}</dt>
+                <dd className="font-semibold whitespace-nowrap tabular-nums">{value}</dd>
+              </div>
+            ))}
           </dl>
         </>
       ) : (
@@ -93,7 +98,12 @@ function WaitingList({ items }: { items: WaitingItem[] }) {
   );
 }
 
+/** D-094: the home is split into tabs so the project cards are one tap away instead of below two long lists. */
+const SECTIONS = ["projects", "move", "waiting"] as const;
+
 export function EngineerHome({ data }: { data: ReturnType<typeof buildEngineerHome> }) {
+  const tabs = useSectionTabs(SECTIONS, "projects");
+  const { section } = tabs;
   const cards = useListView(data.cards, {
     search: (card) => `${card.name} ${card.location}`,
     filters: {
@@ -113,22 +123,30 @@ export function EngineerHome({ data }: { data: ReturnType<typeof buildEngineerHo
         <Stat label="Waiting on others" value={data.waiting.length} hint="CEO or purchaser" />
         <Stat label="My projects" value={data.cards.length} hint="Assigned to you" />
       </div>
-      <YourMoveList moves={data.moves} />
-      <WaitingList items={data.waiting} />
-      <section aria-labelledby="assigned-heading" className="grid gap-3">
-        <h2 id="assigned-heading" className="text-lg font-semibold text-brand-deep">Assigned to you</h2>
-        {data.cards.length === 0 ? <EmptyState title="No projects assigned to you yet.">The CEO assigns estimate and site engineers.</EmptyState> : (
-          <>
-            <ListToolbar view={cards} placeholder="Project or location" />
-            {cards.visible.length === 0 ? <NoMatches view={cards} /> : (
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {cards.pages.pageItems.map((card) => <ProjectCard key={card.id} card={card} />)}
-              </div>
+      <SectionTabs label="My work" tabs={tabs} items={[
+        { key: "projects", label: "My projects", short: "Projects", count: data.cards.length },
+        { key: "move", label: "Your move", count: data.moves.length, attention: true },
+        { key: "waiting", label: "Waiting on others", short: "Waiting", count: data.waiting.length },
+      ]} />
+      <SectionPanel tabs={tabs}>
+        {section === "move" ? <YourMoveList moves={data.moves} /> : null}
+        {section === "waiting" ? <WaitingList items={data.waiting} /> : null}
+        {section === "projects" ? (
+          <section aria-label="Assigned to you" className="grid gap-3">
+            {data.cards.length === 0 ? <EmptyState title="No projects assigned to you yet.">The CEO assigns estimate and site engineers.</EmptyState> : (
+              <>
+                <ListToolbar view={cards} placeholder="Project or location" />
+                {cards.visible.length === 0 ? <NoMatches view={cards} /> : (
+                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {cards.pages.pageItems.map((card) => <ProjectCard key={card.id} card={card} />)}
+                  </div>
+                )}
+                <ListPagination view={cards} label="projects" />
+              </>
             )}
-            <ListPagination view={cards} label="projects" />
-          </>
-        )}
-      </section>
+          </section>
+        ) : null}
+      </SectionPanel>
     </div>
   );
 }

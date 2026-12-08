@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ListPagination, ListToolbar, NoMatches, useListView } from "@/components/app/ListControls";
+import { SectionPanel, SectionTabs, useSectionTabs } from "@/components/app/SectionTabs";
 import { STAGE, type EstimatorCard, type EstimatorHomeData, type EstimatorStage } from "@/features/projects/utils/estimatorHome";
 
 const GROUP_TITLE: Partial<Record<EstimatorStage, string>> = {
@@ -24,8 +25,12 @@ const ctaClass = (stage: EstimatorStage) =>
     ? "border-primary/40 bg-brand-soft font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
     : "";
 
-/** Estimator home (D-071): counts, "Your move" grouped by what to do, then one card per estimate. */
+/** Same tabs as the site engineer home (D-094, D-105): estimates first, Your move one tap away. */
+const SECTIONS = ["estimates", "move"] as const;
+
+/** Estimator home (D-071): counts, then tabs: the estimate cards, or "Your move" grouped by what to do. */
 export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
+  const tabs = useSectionTabs(SECTIONS, "estimates");
   const moveCount = data.moves.reduce((sum, group) => sum + group.cards.length, 0);
   // Your move: one list (grouped headings kept), 8 per page, searchable (D-089).
   const moves = useListView(data.moves.flatMap((group) => group.cards.map((card) => ({ stage: group.stage, card }))), {
@@ -48,12 +53,18 @@ export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
         <Stat label="Approved" value={data.counts.approved} hint="Contract price set" />
       </div>
 
-      <section aria-labelledby="move-heading" className="rounded-xl border bg-card shadow-xs">
+      <SectionTabs label="My work" tabs={tabs} items={[
+        { key: "estimates", label: "Your estimates", short: "Estimates", count: data.cards.length },
+        { key: "move", label: "Your move", count: moveCount, attention: true },
+      ]} />
+
+      <SectionPanel tabs={tabs}>
+      {tabs.section === "move" ? <section aria-labelledby="move-heading" className="rounded-xl border bg-card shadow-xs">
         <h2 id="move-heading" className="flex items-center gap-2 border-b px-4 py-3 text-lg font-semibold text-brand-deep">
           Your move <span className="text-sm font-normal text-muted-foreground tabular-nums">{moveCount}</span>
         </h2>
         {moveCount === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nothing needs you right now. Estimates with the CEO are listed below.</p>
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nothing needs you right now. Estimates with the CEO are under Your estimates.</p>
         ) : (
           <>
             {moveCount > 5 ? <ListToolbar view={moves} placeholder="Project or client" className="border-b px-4 py-3" /> : null}
@@ -70,10 +81,9 @@ export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
             <div className="px-3"><ListPagination view={moves} label="estimates" /></div>
           </>
         )}
-      </section>
+      </section> : null}
 
-      <section aria-labelledby="estimates-heading" className="grid gap-3">
-        <h2 id="estimates-heading" className="text-lg font-semibold text-brand-deep">Your estimates</h2>
+      {tabs.section === "estimates" ? <section aria-label="Your estimates" className="grid gap-3">
         {data.cards.length === 0 ? (
           <EmptyState title="No projects assigned to you yet.">The CEO assigns you when a project is created.</EmptyState>
         ) : (
@@ -87,7 +97,8 @@ export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
             <ListPagination view={cards} label="estimates" />
           </>
         )}
-      </section>
+      </section> : null}
+      </SectionPanel>
     </div>
   );
 }

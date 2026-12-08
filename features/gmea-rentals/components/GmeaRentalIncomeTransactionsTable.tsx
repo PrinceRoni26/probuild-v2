@@ -12,7 +12,7 @@ import tableStyles from "@/features/gmea-rentals/components/rentalIncomeTables.m
 export default function GmeaRentalIncomeTransactionsTable({ transactions }: { transactions: RentalIncomeTransaction[] }) {
   const [selected, setSelected] = useState<RentalIncomeRecord | null>(null);
   const rentals = [...new Map(transactions.map(transaction => [transaction.rental.id, transaction.rental])).values()];
-  return <><div className="overflow-x-auto">
+  return <><div className="overflow-x-auto" style={{ contain: "inline-size" }}>
     <table className={`${styles.table} ${tableStyles.incomeTable}`}>
       <caption className="sr-only">Rental income payments. Total Amount is the confirmed rental charge. Total is collected in the selected month. Select a company name for payment history.</caption>
       <thead><tr>{["Payment Date", "Company Name", "Location", "Amount", "Total Amount", "Total", "Mode of Payment"].map(label =>
