@@ -68,7 +68,7 @@ export function LineEditDialog({
               <datalist id="line-locations">{places.map((place) => <option key={place} value={place} />)}</datalist>
             </FormField>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <FormField label="Quantity" htmlFor="line-qty">
               <Input id="line-qty" required data-kind="quantity" inputMode="decimal" className="text-right" value={form.quantity}
                 onChange={(e) => set("quantity", e.target.value)} />

@@ -145,7 +145,7 @@ export function MaterialPicker({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       {/* One size for both steps, whether it opens on "Where?" or straight on the search (D-069). */}
-      <DialogContent className="flex h-[min(85dvh,640px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl sm:p-0">
+      <DialogContent className="flex h-[min(85dvh,640px)] flex-col gap-0 overflow-hidden p-0 max-sm:h-[92dvh] sm:max-w-2xl sm:p-0">
         <DialogHeader className="shrink-0 gap-1 border-b px-5 pt-4 pb-3 pr-14">
           <DialogTitle>Add material</DialogTitle>
           {step === "where" ? (

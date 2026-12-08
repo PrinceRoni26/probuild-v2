@@ -44,7 +44,7 @@ export function WorkbookPreviewDialog({ fileId, onClose }: { fileId: string; onC
                 </button>
               ))}
             </div>
-            <div className="max-h-[65vh] overflow-auto rounded-md border">
+            <div className="max-h-[65vh] overflow-auto rounded-md border" style={{ contain: "inline-size" }}>
               <table className="text-xs">
                 <tbody>
                   {sheet?.rows.map((row, r) => (

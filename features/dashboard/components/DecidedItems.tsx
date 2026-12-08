@@ -47,7 +47,7 @@ export function DecidedRow({ item }: { item: DecidedItem }) {
 /** Phone/tablet card, same shape as a waiting card. */
 export function DecidedCard({ item }: { item: DecidedItem }) {
   return (
-    <article className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs">
+    <article className="grid min-w-0 gap-2 rounded-xl border bg-card p-4 shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <KindPill kind={item.kind} />
         <span className="text-sm text-muted-foreground">{when(item)}</span>

@@ -11,7 +11,7 @@ export default async function CeoDashboardPage() {
 
   return (
     // One scrollbar for the whole page (D-107, replaces the one-screen-tall layout of D-088).
-    <div className="grid gap-6">
+    <div className="grid gap-6" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
       <PageHeader title="Dashboard" description="Decide what is waiting for you. Project health is under Projects." />
       <CeoStats stats={stats} health={health} />
       <DecisionQueue items={decisions} decided={decided} />

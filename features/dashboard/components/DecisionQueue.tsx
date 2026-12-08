@@ -29,14 +29,14 @@ const amount = (item: DecisionItem) => (item.amountCents === null ? "—" : `${i
 
 function DecisionCard({ item, onDetails }: { item: DecisionItem; onDetails: () => void }) {
   return (
-    <article className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs">
+    <article className="grid min-w-0 gap-2 rounded-xl border bg-card p-4 shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <KindPill kind={item.kind} label={item.kindLabel} />
         <span className="text-sm text-muted-foreground">{item.ageText}</span>
       </div>
       <div>
-        <h3 className="text-lg leading-snug font-semibold">{item.title}</h3>
-        <p className="text-sm text-muted-foreground">{item.meta}</p>
+        <h3 className="text-lg leading-snug font-semibold break-words">{item.title}</h3>
+        <p className="text-sm break-words text-muted-foreground">{item.meta}</p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-heading text-xl font-semibold text-brand-deep tabular-nums">{amount(item)}</span>
@@ -85,10 +85,10 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
     // No inner scrollbars (D-107): the list (paged) and the detail panel grow with their content and the
     // page scrolls. The detail panel stays in view while the page scrolls (sticky).
     <div className={cn("grid items-start gap-4", selected && "xl:grid-cols-[minmax(0,1fr)_400px]")}>
-      <section className="flex flex-col gap-3 xl:overflow-hidden xl:rounded-xl xl:border xl:bg-card xl:shadow-xs" aria-labelledby="waiting-heading">
+      <section className="flex min-w-0 flex-col gap-3 xl:overflow-hidden xl:rounded-xl xl:border xl:bg-card xl:shadow-xs" aria-labelledby="waiting-heading">
         <div className="grid gap-3 xl:px-4 xl:pt-4">
           <h2 id="waiting-heading" className="text-lg font-semibold text-brand-deep">Waiting for your decision</h2>
-          <div role="group" aria-label="Show" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1">
+          <div role="group" aria-label="Show" className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1 sm:flex-nowrap sm:overflow-x-auto">
             {TABS.map((entry) => (
               <button key={entry.key} type="button" aria-pressed={entry.key === tab} onClick={() => setTab(entry.key)}
                 className={cn(
@@ -135,7 +135,7 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
                 );
               })}
             </ul>
-            <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:hidden">
               {pages.pageItems.map((row) => row.type === "waiting"
                 ? <DecisionCard key={row.item.key} item={row.item} onDetails={() => setSheetKey(row.item.key)} />
                 : <DecidedCard key={row.item.key} item={row.item} />)}
@@ -146,7 +146,7 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
       </section>
 
       {selected ? (
-        <div className="hidden rounded-xl xl:sticky xl:top-6 xl:block">
+        <div className="hidden min-w-0 rounded-xl xl:sticky xl:top-6 xl:block">
           <DecisionDetail key={selected.key} item={selected} />
         </div>
       ) : null}

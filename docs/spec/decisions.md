@@ -1250,6 +1250,31 @@ Asked by the owner.
     Labor / Waiting; Estimates / Your move) so every tab fits.
   - Estimate editor: the total bar is sticky from tablet up only; on phones it sits at the end instead of covering
     a quarter of the screen. BOQ group titles wrap with the quantity instead of squeezing.
+  - CEO dashboard on phones and tablets: the three summary tiles wrap their text instead of spilling out
+    ("Uy spending ahead"); the five filter tabs wrap onto two lines on phones instead of hiding past the edge;
+    decision cards are one column from 768 to 1023px (sidebar visible) and two columns otherwise below 1280px;
+    long titles wrap; the page and queue columns can't be stretched wider than the screen.
+
+### D-109 — Phone menu slides in from the left
+
+- Owner, 2026-12-08: on phones the menu button opens the sidebar as a drawer from the left (85% of the screen, up to
+  18rem), sliding in over a dimmed backdrop (250 ms; none with reduced motion), instead of expanding under the top
+  bar. It has its own close button; a tap on the backdrop, Escape or choosing a page closes it, and the page behind
+  does not scroll while it is open. The rules live in the sidebar's own style tag (D-106).
+
+### D-110 — Dialogs on phones
+
+- 2026-12-08: all 39 dialogs checked in code (owner asked; no browser). The shared dialog is already a full-width
+  bottom sheet on phones that scrolls inside. Fixes:
+  - Every dialog's column is `minmax(0, 1fr)`, so wide content scrolls inside instead of widening the sheet.
+  - Add material (estimate): 92% of the screen tall on phones; the entry fields go two per row (name full width),
+    so the results keep room above the keyboard.
+  - Workbook preview: the spreadsheet scrolls inside its box.
+  - Edit material line: quantity / unit / unit cost two per row on phones.
+  - Date and time fields drop the iPhone default look that refuses to shrink below a fixed width.
+- Checked and already fine: purchase request (site engineer's "Request material"), delivery, order and upload
+  dialogs, pricing and quotation, the CEO's approve/return sheet, overtime, users, catalog, projects, and the GMEA
+  forms.
 
 ## Pending proposals (Claude → owner)
 

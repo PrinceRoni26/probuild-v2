@@ -54,10 +54,11 @@ export const PickerEntryBar = forwardRef<HTMLInputElement, {
         <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={onCancel}>Cancel</button>
       </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-        <div className="grid gap-3 sm:grid-cols-4">
+        {/* Phones: two fields per row, so the results list keeps room above the keyboard (D-110). */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {isNew ? (
             <>
-              <label className="grid gap-1 text-xs font-medium sm:col-span-2">Name
+              <label className="col-span-2 grid gap-1 text-xs font-medium">Name
                 <Input autoFocus value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} />
               </label>
               <label className="grid gap-1 text-xs font-medium">Type
