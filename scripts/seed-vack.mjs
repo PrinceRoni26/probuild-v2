@@ -5,7 +5,8 @@
 // Creates "VACK- 4 STOREY COMMERCIAL BUILDING" (CEO), then Julito Ochia (engineer2, estimator)
 // saves the estimate: 9 BOQ items, 56 lines with locations, 10% + 10% indirect costs, the
 // ₱18,404.16 discount, exclusions and terms. Lines are linked to the cost catalog items loaded by
-// migration 20261207000005. Skips if the project already exists. Data: demo-data/vack-phase2.json.
+// migration 20261207000005 (re-added from demo-data/vack-catalog.json if missing). Skips if the project already
+// exists. Data: demo-data/vack-phase2.json.
 // Same env as seed:demo (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, DEMO_SEED_PASSWORD).
 
 import { readFile } from "node:fs/promises";
@@ -46,6 +47,22 @@ const { data: me } = await estimator.auth.getUser();
 // Catalog ids by name + unit (lowercase), so each line links to its catalog item.
 const { data: catalog, error: catalogError } = await estimator.from("cost_catalog_items").select("id, name, unit");
 if (catalogError) throw new Error(`catalog: ${catalogError.message}`);
+// Put back any VACK catalog item that is missing (e.g. after `npm run clear:all`), as the estimator.
+const vackCatalog = JSON.parse(await readFile(new URL("./demo-data/vack-catalog.json", import.meta.url), "utf8")).items;
+const have = new Set(catalog.map((item) => `${item.name.toLowerCase()}|${item.unit.toLowerCase()}`));
+let added = 0;
+for (const item of vackCatalog) {
+  const key = `${item.name.toLowerCase()}|${item.unit.toLowerCase()}`;
+  if (have.has(key)) continue;
+  const id = await rpc(estimator, "save_catalog_item", {
+    p_id: null, p_version: null, p_name: item.name, p_category: item.category, p_unit: item.unit, p_unit_cost: item.unit_cost,
+    p_is_active: true, p_work_type: item.work_type, p_owner_supplied: item.owner_supplied,
+  });
+  catalog.push({ id, name: item.name, unit: item.unit });
+  have.add(key);
+  added += 1;
+}
+if (added) console.log(`Added ${added} VACK items back to the cost catalog.`);
 const catalogId = new Map(catalog.map((item) => [`${item.name.toLowerCase()}|${item.unit.toLowerCase()}`, item.id]));
 const missing = new Set();
 

@@ -1,0 +1,285 @@
+{
+ "source": "supabase/migrations/20261207000005_catalog_vack_quotation.sql",
+ "items": [
+  {
+   "name": "60x60 non-slip matte tiles",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "pcs",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "60x60 matte tiles",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "pcs",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "Portland cement",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "bag",
+   "unit_cost": 300,
+   "owner_supplied": false
+  },
+  {
+   "name": "Fine sand",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "cu.m",
+   "unit_cost": 1300,
+   "owner_supplied": false
+  },
+  {
+   "name": "Tile adhesive",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "bag",
+   "unit_cost": 480,
+   "owner_supplied": false
+  },
+  {
+   "name": "Tile grout",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "bag",
+   "unit_cost": 150,
+   "owner_supplied": false
+  },
+  {
+   "name": "Tiling consumables",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "lot",
+   "unit_cost": 10000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Waterproofing and tiling works",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "sqm",
+   "unit_cost": 1500,
+   "owner_supplied": false
+  },
+  {
+   "name": "PVC panel 2900mm x 250mm x 8mm, wood color",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "length",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "PVC panel 2900mm x 250mm x 8mm, flat white",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "length",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "Double metal furring",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "length",
+   "unit_cost": 180,
+   "owner_supplied": false
+  },
+  {
+   "name": "Carrying channel",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "length",
+   "unit_cost": 150,
+   "owner_supplied": false
+  },
+  {
+   "name": "Wall angle",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "length",
+   "unit_cost": 100,
+   "owner_supplied": false
+  },
+  {
+   "name": "Blind rivets 1/8 x 1/2",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "box",
+   "unit_cost": 380,
+   "owner_supplied": false
+  },
+  {
+   "name": "U-clip",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "pcs",
+   "unit_cost": 10,
+   "owner_supplied": false
+  },
+  {
+   "name": "Ceiling hardware and accessories",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "lot",
+   "unit_cost": 10000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Faux concrete finish",
+   "category": "materials",
+   "work_type": "Finishing works",
+   "unit": "sqm",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Textured stucco finish",
+   "category": "materials",
+   "work_type": "Finishing works",
+   "unit": "sqm",
+   "unit_cost": 300,
+   "owner_supplied": false
+  },
+  {
+   "name": "Faux concrete finish, light matte gray tiles",
+   "category": "materials",
+   "work_type": "Finishing works",
+   "unit": "sqm",
+   "unit_cost": 110,
+   "owner_supplied": false
+  },
+  {
+   "name": "Powerflex (firewalls)",
+   "category": "materials",
+   "work_type": "Waterproofing",
+   "unit": "sqm",
+   "unit_cost": 700,
+   "owner_supplied": false
+  },
+  {
+   "name": "Powerflex (roof decks)",
+   "category": "materials",
+   "work_type": "Waterproofing",
+   "unit": "sqm",
+   "unit_cost": 700,
+   "owner_supplied": false
+  },
+  {
+   "name": "Powerflex and Flex O Seal (hallway near balcony)",
+   "category": "materials",
+   "work_type": "Waterproofing",
+   "unit": "sqm",
+   "unit_cost": 500,
+   "owner_supplied": false
+  },
+  {
+   "name": "Powerflex and Flex O Seal (comfort rooms)",
+   "category": "materials",
+   "work_type": "Waterproofing",
+   "unit": "sqm",
+   "unit_cost": 700,
+   "owner_supplied": false
+  },
+  {
+   "name": "Primer and final color for firewalls",
+   "category": "materials",
+   "work_type": "Waterproofing",
+   "unit": "sqm",
+   "unit_cost": 500,
+   "owner_supplied": false
+  },
+  {
+   "name": "G.I. pipe with fixed and swivel clamp",
+   "category": "materials",
+   "work_type": "Scaffolding",
+   "unit": "lot",
+   "unit_cost": 0,
+   "owner_supplied": false
+  },
+  {
+   "name": "Duralon solid sheet 4.50mm x 4' x 100' (plain clear)",
+   "category": "materials",
+   "work_type": "Canopy",
+   "unit": "lot",
+   "unit_cost": 0,
+   "owner_supplied": false
+  },
+  {
+   "name": "Air ceiling ventilation",
+   "category": "materials",
+   "work_type": "Ventilation",
+   "unit": "pcs",
+   "unit_cost": 4000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Site engineer",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 2000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Foreman",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 1000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Skilled worker",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Laborer",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 600,
+   "owner_supplied": false
+  },
+  {
+   "name": "Tile setter",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Roof installer",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Installer",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Truck",
+   "category": "equipment",
+   "work_type": "Equipment",
+   "unit": "eqp''t day",
+   "unit_cost": 600,
+   "owner_supplied": false
+  }
+ ]
+}
