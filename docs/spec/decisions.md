@@ -1493,6 +1493,9 @@ Asked by the owner.
 - clear-data now also clears overtime requests, which it missed before. (Site requests were dropped in
   20261124000003; site requests now live in purchase_requests with photos in purchase_request_photos.)
   Kept as before: accounts and profiles, push subscriptions, the cost catalog and all GMEA data.
+- Owner wants a delete that keeps only the accounts: `npm run clear:all` (clear-data.mjs --all) also deletes the
+  cost catalog and every GMEA record. Kept: accounts, profiles, push subscriptions, account audit rows, and the GMEA
+  dropdown option lists (gmea_expense_options, gmea_rental_expense_categories) that the GMEA forms need.
 
 ## Pending proposals (Claude → owner)
 

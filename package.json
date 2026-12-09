@@ -17,6 +17,7 @@
     "db:types": "supabase gen types typescript --remote --schema public > types/database.ts",
     "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.mjs --reset && node --env-file=.env.local scripts/seed-bulk.mjs --reset",
     "clear:demo": "node --env-file=.env.local scripts/clear-data.mjs",
+    "clear:all": "node --env-file=.env.local scripts/clear-data.mjs --all",
     "gmea:import": "node scripts/gmea-import.mjs"
   },
   "dependencies": {

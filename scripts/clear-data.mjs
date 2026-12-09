@@ -2,6 +2,7 @@
 //
 //   npm run clear:demo              asks you to type the Supabase project ref to confirm
 //   npm run clear:demo -- --yes     no prompt (for scripts)
+//   npm run clear:all               also deletes the cost catalog and all GMEA data: only accounts remain
 //
 // Deletes: projects, estimates (items, BOQ, files), purchase requests/orders/POs/
 // deliveries/payments, overtime requests, progress updates, project documents,
@@ -9,7 +10,9 @@
 // the project storage buckets. This includes records made by hand, not just seeded ones.
 //
 // Keeps: user accounts and profiles, push subscriptions, the cost catalog (and its
-// audit rows), and all GMEA tables.
+// audit rows), and all GMEA tables. With --all (npm run clear:all) the cost catalog and every GMEA
+// record go too; only accounts, profiles, push subscriptions and the GMEA dropdown option lists
+// (expense options, rental expense categories, which the GMEA forms need) are kept.
 //
 // This is admin tooling for a demo database only. It hard-deletes financial records,
 // which the app itself never does. Run `npm run seed:demo` afterwards to load demo data.
@@ -48,14 +51,26 @@ const TABLES = [
   "estimates",
   "projects",
 ];
+const ALL = process.argv.includes("--all");
+// --all: GMEA records (children before parents) and the cost catalog. Key column when it is not "id".
+const EXTRA_TABLES = [
+  "gmea_collection_receipts", "gmea_expense_notifications", "gmea_expenses", "gmea_collections", "gmea_partners",
+  "gmea_rental_expense_notifications", "gmea_rental_expenses", "gmea_rental_items", "gmea_rental_payments",
+  "gmea_rental_worker_assignments", "gmea_rentals", "gmea_rental_workers", "gmea_rental_equipment",
+  "gmea_rental_customer_income", "gmea_rental_historical_income", "gmea_rental_history_import_ledger",
+  "gmea_rental_income_imports", "gmea_operation_expenses", "gmea_projects", "cost_catalog_items",
+];
+const KEY = { gmea_rental_income_imports: "source_hash" };
+if (ALL) TABLES.push(...EXTRA_TABLES);
 const AUDIT_ENTITY_TYPES = [
   "project", "estimate", "estimate_file", "purchase_request", "purchase_order", "purchase_delivery",
   "purchase_payment", "progress_update", "project_document", "expense", "site_request", "overtime_request",
+  ...(ALL ? ["cost_catalog_item"] : []),
 ];
 const BUCKETS = ["project-documents", "purchase-receipts", "estimate-files", "expense-proofs", "site-request-photos"];
 
 async function count(table) {
-  const { count: total, error } = await admin.from(table).select("*", { count: "exact", head: true });
+  const { count: total, error } = await admin.from(table).select(KEY[table] ?? "id", { count: "exact", head: true });
   if (error) throw new Error(`count ${table}: ${error.message}`);
   return total ?? 0;
 }
@@ -88,7 +103,8 @@ async function confirm(summary) {
   console.log(`\nSupabase project: ${projectRef}`);
   console.log("This permanently deletes ALL business data (not only seeded demo data):");
   for (const [name, total] of summary) console.log(`  ${name.padEnd(24)} ${total}`);
-  console.log("Accounts, the cost catalog and GMEA data are kept. This cannot be undone.\n");
+  console.log(ALL ? "Only accounts are kept (and the GMEA dropdown option lists). This cannot be undone.\n"
+    : "Accounts, the cost catalog and GMEA data are kept. This cannot be undone.\n");
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const answer = await rl.question(`Type the project ref (${projectRef}) to continue: `);
   rl.close();
@@ -111,7 +127,7 @@ if (!(await confirm(summary))) {
 // Projects point at their approved estimate; unlink so estimates can go first.
 await must(admin.from("projects").update({ approved_estimate_id: null }).not("approved_estimate_id", "is", null), "unlink approved estimates");
 for (const table of TABLES) {
-  await must(admin.from(table).delete().not("id", "is", null), table);
+  await must(admin.from(table).delete().not(KEY[table] ?? "id", "is", null), table);
   console.log(`cleared ${table}`);
 }
 await must(admin.from("audit_logs").delete().or(`project_id.not.is.null,entity_type.in.(${AUDIT_ENTITY_TYPES.join(",")})`), "audit_logs");
