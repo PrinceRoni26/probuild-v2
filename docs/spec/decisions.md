@@ -1292,6 +1292,17 @@ Asked by the owner.
 - Not code: the server (Vercel function region) should run in the same region as the Supabase project. A
   mismatch (Vercel's default is Washington, D.C., `iad1`) adds roughly 0.2–0.3 s to every trip.
 
+### D-112 — Material plan scopes collapse; page bars respond at once
+
+- Owner, 2026-12-09: in a project's **Material plan** (Purchases tab, where the site engineer requests materials)
+  each scope (Concrete works, Masonry…) is a header that opens and closes, showing how many materials it has and an
+  amber count of those that need the site engineer. All start closed, so a phone shows one short list of scopes; a
+  search, the "Needs you"/"Left to request" filter or the scope picker opens every matching scope (any can still be
+  closed by hand). 10 scopes a page, 10 materials a page inside an open scope.
+- Page bars everywhere (the app's `PageBar` and GMEA's `TablePagination`, via `usePageChange`): the tapped page
+  lights up at once, the new rows render in the background so the screen stays responsive, and when the list's top
+  is above the screen (you tapped at the bottom) the page scrolls back to it.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

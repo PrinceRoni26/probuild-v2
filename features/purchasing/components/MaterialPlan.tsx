@@ -1,38 +1,15 @@
 "use client";
 
-import { Fragment, useState } from "react";
-import { StatusBadge } from "@/components/app/StatusBadge";
-import { formatQuantity } from "@/lib/money";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { PlanLine, PlannedLineOption } from "@/features/purchasing/utils/materialPlan";
 import { MaterialLineAction } from "@/features/purchasing/components/MaterialLineAction";
+import { MaterialPlanGroup } from "@/features/purchasing/components/MaterialPlanGroup";
 import type { PersonOption } from "@/types/app";
 import { FilterSelect, SearchField } from "@/components/app/ListControls";
 import { Pagination, usePagination } from "@/components/app/Pagination";
 
 type Filter = "all" | "needs" | "left";
-
-function PlanBar({ line }: { line: PlanLine }) {
-  const total = Math.max(line.planned ?? 0, line.requested, line.received, 0.01);
-  return (
-    <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-border">
-      <span className="bg-primary" style={{ width: `${(line.received / total) * 100}%` }} />
-      <span className="bg-chart-2" style={{ width: `${(Math.max(0, line.requested - line.received) / total) * 100}%` }} />
-    </div>
-  );
-}
-
-function Quantities({ line }: { line: PlanLine }) {
-  return (
-    <p className="text-xs text-muted-foreground">
-      <strong className="text-foreground tabular-nums">{formatQuantity(line.received)}</strong> · {formatQuantity(line.requested)} ·{" "}
-      {line.planned === null ? "—" : formatQuantity(line.planned)} {line.unit}
-      {line.planned === null ? " · not on the estimate" : line.aboveBy > 0
-        ? <strong className="text-danger"> · {formatQuantity(line.aboveBy)} above plan</strong>
-        : line.left && line.left > 0 ? ` · ${formatQuantity(line.left)} left to request` : " · all requested"}
-    </p>
-  );
-}
 
 /** Every material on the approved estimate, how much has arrived, and the one thing to do next. */
 export function MaterialPlan({
@@ -52,9 +29,21 @@ export function MaterialPlan({
   const needle = query.trim().toLowerCase();
   const visible = lines.filter((line) => (filter === "all" || (filter === "needs" ? line.needsYou : (line.left ?? 0) > 0)) &&
     (!groupFilter || line.group === groupFilter) && (!needle || `${line.name} ${line.refs}`.toLowerCase().includes(needle)));
-  // 10 lines per page, grouped headings kept on each page (D-089).
-  const pages = usePagination(visible, { resetKey: `${filter}|${groupFilter}|${needle}` });
-  const groups = [...new Set(pages.pageItems.map((line) => line.group))];
+  // Scopes open and close (D-112): collapsed to begin with, so a phone shows one short list of scopes; a search or
+  // filter opens every scope that matches. 10 scopes a page, and 10 materials a page inside an open scope (D-089).
+  const narrowed = Boolean(needle) || Boolean(groupFilter) || filter !== "all";
+  // What the user opened or closed by hand; a new search or filter starts over.
+  const [manual, setManual] = useState<Record<string, boolean>>({});
+  const filterKey = `${filter}|${groupFilter}|${needle}`;
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (lastFilterKey !== filterKey) {
+    setLastFilterKey(filterKey);
+    setManual({});
+  }
+  const isOpen = (group: string) => manual[group] ?? narrowed;
+  const toggle = (group: string) => setManual((current) => ({ ...current, [group]: !(current[group] ?? narrowed) }));
+  const groupList = [...new Set(visible.map((line) => line.group))].map((name) => ({ name, lines: visible.filter((line) => line.group === name) }));
+  const pages = usePagination(groupList, { resetKey: `${filter}|${groupFilter}|${needle}` });
   const groupOptions = [...new Set(lines.map((line) => line.group))].map((value) => ({ value, label: value }));
   const action = (line: PlanLine) => (
     <MaterialLineAction line={line} projectId={projectId} projectName={projectName} plannedLines={plannedLines} purchasers={purchasers} canAct={canAct} />
@@ -89,60 +78,16 @@ export function MaterialPlan({
       </div>
       {visible.length === 0 ? <p className="border-t px-4 py-8 text-center text-sm text-muted-foreground">Nothing here.</p> : (
         <>
-          <table className="hidden w-full text-sm lg:table">
-            <thead className="border-y bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase">
-              <tr>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Material</th>
-                <th scope="col" className="w-[32%] px-3 py-2.5 font-semibold">Received · requested · planned</th>
-                <th scope="col" className="px-3 py-2.5 font-semibold">Where it is</th>
-                <th scope="col" className="px-3 py-2.5 font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((group) => (
-                <Fragment key={group}>
-                  <tr className="bg-brand-soft"><th scope="colgroup" colSpan={4} className="px-4 py-2 text-left text-sm font-semibold text-secondary-foreground">{group}</th></tr>
-                  {pages.pageItems.filter((line) => line.group === group).map((line) => (
-                    <tr key={line.key} className="border-t">
-                      <td className="px-4 py-3">
-                        <p className="flex flex-wrap items-center gap-2 font-semibold">
-                          {line.name}
-                          {line.aboveBy > 0 ? <StatusBadge label={`Above estimate +${formatQuantity(line.aboveBy)}`} tone="danger" /> : null}
-                          {line.planned === null ? <StatusBadge label="Unplanned" tone="warning" /> : null}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{line.refs}</p>
-                      </td>
-                      <td className="px-3 py-3"><div className="grid gap-1.5"><PlanBar line={line} /><Quantities line={line} /></div></td>
-                      <td className="px-3 py-3"><StatusBadge {...line.status} /></td>
-                      <td className="px-3 py-3">{action(line)}</td>
-                    </tr>
-                  ))}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-
-          <div className="border-t lg:hidden">
-            {groups.map((group) => (
-              <div key={group}>
-                <h3 className="bg-brand-soft px-4 py-2 text-sm font-semibold text-secondary-foreground">{group}</h3>
-                <ul className="divide-y">
-                  {pages.pageItems.filter((line) => line.group === group).map((line) => (
-                    <li key={line.key} className="grid gap-2 px-4 py-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="font-semibold">{line.name}</p>
-                          <p className="text-xs text-muted-foreground">{line.refs}</p>
-                        </div>
-                        <StatusBadge {...line.status} />
-                      </div>
-                      <PlanBar line={line} />
-                      <Quantities line={line} />
-                      {line.action.kind !== "none" && line.action.kind !== "waiting" && canAct ? <div>{action(line)}</div> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <div className="hidden border-y bg-muted/50 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase lg:grid lg:grid-cols-[minmax(0,1fr)_32%_11rem_12rem]">
+            <span className="px-4 py-2.5">Material</span>
+            <span className="px-3 py-2.5">Received · requested · planned</span>
+            <span className="px-3 py-2.5">Where it is</span>
+            <span className="px-3 py-2.5">Action</span>
+          </div>
+          <div className="max-lg:border-t">
+            {pages.pageItems.map((group) => (
+              <MaterialPlanGroup key={group.name} name={group.name} lines={group.lines} canAct={canAct} action={action}
+                open={isOpen(group.name)} onToggle={() => toggle(group.name)} />
             ))}
           </div>
         </>
@@ -154,7 +99,7 @@ export function MaterialPlan({
         <li className="flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-border" />Not requested yet</li>
         <li>Labor and subcontract lines are tracked on Costs, not here.</li>
       </ul>
-      <div className="px-3"><Pagination {...pages} label="materials" /></div>
+      <div className="px-3"><Pagination {...pages} label="scopes" /></div>
     </section>
   );
 }

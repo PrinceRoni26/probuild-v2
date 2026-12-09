@@ -1,6 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePageChange } from "@/components/app/usePageChange";
 
 /** Page numbers to show: first, last, and the pages around the current one, with gaps ("…"). */
 export function pageNumbers(page: number, pageCount: number): (number | "gap")[] {
@@ -23,6 +26,8 @@ export function PageBar({ page, pageCount, from, to, total, label = "rows", setP
   hrefFor?: (page: number) => string;
   renderLink?: (href: string, className: string, children: ReactNode, ariaLabel: string, current: boolean) => ReactNode;
 }) {
+  const { navRef, isPending, shown, go } = usePageChange(page, setPage);
+
   if (pageCount <= 1) return null;
   const item = (target: number, children: ReactNode, ariaLabel: string, { current = false, disabled = false } = {}) => {
     const className = cn(cell, current ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted", disabled && "pointer-events-none opacity-40");
@@ -32,20 +37,20 @@ export function PageBar({ page, pageCount, from, to, total, label = "rows", setP
     }
     return (
       <button type="button" className={className} aria-label={ariaLabel} aria-current={current ? "page" : undefined}
-        disabled={disabled} onClick={() => setPage?.(target)}>
+        disabled={disabled} onClick={() => go(target)}>
         {children}
       </button>
     );
   };
   return (
-    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 text-sm text-muted-foreground">
+    <nav ref={navRef} aria-label="Pages" aria-busy={isPending || undefined} className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 text-sm text-muted-foreground">
       <span className="tabular-nums">Showing {from}–{to} of {total} {label}</span>
       <div className="flex flex-wrap items-center gap-1">
-        {item(page - 1, <ChevronLeft className="size-4" aria-hidden />, "Previous page", { disabled: page <= 1 })}
-        {pageNumbers(page, pageCount).map((n, index) => n === "gap"
+        {item(shown - 1, <ChevronLeft className="size-4" aria-hidden />, "Previous page", { disabled: shown <= 1 })}
+        {pageNumbers(shown, pageCount).map((n, index) => n === "gap"
           ? <span key={`gap-${index}`} className="px-1" aria-hidden>…</span>
-          : <span key={n}>{item(n, n, `Page ${n}`, { current: n === page })}</span>)}
-        {item(page + 1, <ChevronRight className="size-4" aria-hidden />, "Next page", { disabled: page >= pageCount })}
+          : <span key={n}>{item(n, n, `Page ${n}`, { current: n === shown })}</span>)}
+        {item(shown + 1, <ChevronRight className="size-4" aria-hidden />, "Next page", { disabled: shown >= pageCount })}
       </div>
     </nav>
   );
