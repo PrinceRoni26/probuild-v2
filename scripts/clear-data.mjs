@@ -4,8 +4,8 @@
 //   npm run clear:demo -- --yes     no prompt (for scripts)
 //
 // Deletes: projects, estimates (items, BOQ, files), purchase requests/orders/POs/
-// deliveries/payments, progress updates, project documents, expenses (project and
-// overhead), notifications, the public site feed, their audit rows, and every file in
+// deliveries/payments, site requests, overtime requests, progress updates, project documents,
+// expenses (project and overhead), notifications, the public site feed, their audit rows, and every file in
 // the project storage buckets. This includes records made by hand, not just seeded ones.
 //
 // Keeps: user accounts and profiles, push subscriptions, the cost catalog (and its
@@ -39,8 +39,12 @@ const TABLES = [
   "purchase_order_pos",
   "purchase_deliveries",
   "purchase_orders",
+  "site_request_photos",
+  "site_request_lines",
+  "site_requests",
   "purchase_request_photos",
   "purchase_requests",
+  "overtime_requests",
   "progress_updates",
   "project_documents",
   "estimate_files",
@@ -49,7 +53,7 @@ const TABLES = [
 ];
 const AUDIT_ENTITY_TYPES = [
   "project", "estimate", "estimate_file", "purchase_request", "purchase_order", "purchase_delivery",
-  "purchase_payment", "progress_update", "project_document", "expense", "site_request",
+  "purchase_payment", "progress_update", "project_document", "expense", "site_request", "overtime_request",
 ];
 const BUCKETS = ["project-documents", "purchase-receipts", "estimate-files", "expense-proofs", "site-request-photos"];
 
@@ -125,5 +129,5 @@ for (const bucket of BUCKETS) {
   if (paths.length) console.log(`removed ${paths.length} files from ${bucket}`);
 }
 
-console.log("Done. Run `npm run seed:demo` to load the demo data again.");
+console.log("Done. Run `npm run seed:fresh` (or `npm run seed:demo`) to load the demo data again.");
 process.exit(0);

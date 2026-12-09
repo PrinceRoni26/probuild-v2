@@ -1484,6 +1484,15 @@ Asked by the owner.
   description "Portfolio demo project.").
 - Project health's note now reads "Spent = orders and approved expenses as a share of the cost budget" (D-120).
 
+### D-127 — One command for a fresh demo (`npm run seed:fresh`)
+
+- Owner, 2026-12-09: wants one up-to-date demo seed that replaces all data except the accounts.
+- `npm run seed:fresh` (scripts/seed-fresh.mjs) runs, stopping at the first error: clear-data (asks for the
+  Supabase project ref unless `-- --yes`) → seed-demo → seed-progress-demo → seed-portfolio-demo → seed-vack →
+  seed-overtime-demo (new; 9 overtime requests: approved, returned, waiting). The 24 bulk projects are left out.
+- clear-data now also clears site requests (lines, photos) and overtime requests, which it missed before.
+  Kept as before: accounts and profiles, push subscriptions, the cost catalog and all GMEA data.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

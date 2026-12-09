@@ -11,6 +11,8 @@
     "seed:progress": "node --env-file=.env.local scripts/seed-progress-demo.mjs",
     "seed:portfolio": "node --env-file=.env.local scripts/seed-portfolio-demo.mjs",
     "seed:vack": "node --env-file=.env.local scripts/seed-vack.mjs",
+    "seed:overtime": "node --env-file=.env.local scripts/seed-overtime-demo.mjs",
+    "seed:fresh": "node scripts/seed-fresh.mjs",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --remote --schema public > types/database.ts",
     "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.mjs --reset && node --env-file=.env.local scripts/seed-bulk.mjs --reset",
