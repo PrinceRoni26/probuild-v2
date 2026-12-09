@@ -70,11 +70,12 @@ export function ProjectExpenses({ project, expenses, today }: { project: Expense
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
       {!project.hasEstimate ? <Notice tone="warning">Expenses are tied to the approved estimate. This project has none yet.</Notice> : null}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Two per row on phones too (D-114). */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.kind} className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{CARD_TITLE[card.kind]}</p>
-            <p className="text-xl font-semibold tabular-nums">{formatPeso(card.approvedCents)}</p>
+          <div key={card.kind} className="grid min-w-0 gap-2 rounded-xl border bg-card p-3 shadow-xs sm:p-4">
+            <p className="text-xs font-medium tracking-wide break-words text-muted-foreground uppercase">{CARD_TITLE[card.kind]}</p>
+            <p className="text-base font-semibold break-words tabular-nums sm:text-xl">{formatPeso(card.approvedCents)}</p>
             <KindBar plannedCents={card.plannedCents} approvedCents={card.approvedCents} waitingCents={card.waitingCents} />
             <p className="text-xs text-muted-foreground">
               {card.plannedCents > 0 ? `of ${formatPeso(card.plannedCents)} planned` : "No planned lines in the estimate"}

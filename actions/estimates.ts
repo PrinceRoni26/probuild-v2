@@ -1,23 +1,16 @@
 "use server";
 
-import { ENGINEER_ROLES, ESTIMATOR_ROLES } from "@/lib/auth/routeAccess";
-import { randomUUID } from "crypto";
+import { ESTIMATOR_ROLES } from "@/lib/auth/routeAccess";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { createDownloadUrl, removePrivateFile, safeFileName, uploadPrivateFile } from "@/lib/supabase/storage";
-import { runAction, throwIfRpcError, UserError } from "@/lib/actionResult";
+import { runAction, throwIfRpcError } from "@/lib/actionResult";
 import {
   decision, id, optionalText, pesoAmount, quantity, requiredText, sqlNull, version,
 } from "@/lib/validation";
-import { buildPreview, detectTotal, loadWorkbook } from "@/features/estimates/server/workbook";
 
 const COST_CATEGORIES = [
   "materials", "labor", "equipment", "permits", "services", "utilities", "transportation", "miscellaneous", "subcontract",
 ] as const;
-
-const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const QUOTE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", XLSX_TYPE]);
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const lineSchema = z
   .object({
@@ -160,89 +153,4 @@ export async function reviewEstimateAction(input: z.input<typeof reviewSchema>) 
   });
 }
 
-// Files ---------------------------------------------------------------------------------
-
-/** Attaches a subcontractor quote. The Excel estimate upload was removed (D-056). */
-export async function uploadEstimateFileAction(formData: FormData) {
-  return runAction([...ESTIMATOR_ROLES], async () => {
-    const value = z
-      .object({ estimateId: id, kind: z.enum(["subcontract_quote"]) })
-      .parse({ estimateId: formData.get("estimateId"), kind: formData.get("kind") });
-    const file = formData.get("file");
-    if (!(file instanceof File) || file.size === 0) throw new UserError("Choose a file to upload.");
-    if (file.size > MAX_FILE_BYTES) throw new UserError("Files must be 10 MB or smaller.");
-    const isXlsx = file.type === XLSX_TYPE || file.name.toLowerCase().endsWith(".xlsx");
-    if (!QUOTE_TYPES.has(file.type) && !isXlsx) {
-      throw new UserError("Upload the quote as PDF, PNG, JPEG, or Excel .xlsx.");
-    }
-
-    let detected: { amount: number; label: string } | null = null;
-    if (isXlsx) {
-      try {
-        detected = detectTotal(await loadWorkbook(Buffer.from(await file.arrayBuffer())));
-      } catch {
-        throw new UserError("This file could not be opened as an Excel workbook.");
-      }
-    }
-
-    const supabase = await createClient();
-    const { data: estimate } = await supabase.from("estimates").select("id, project_id").eq("id", value.estimateId).maybeSingle();
-    if (!estimate) throw new UserError("Estimate not found. Save the draft first.");
-
-    const path = `${estimate.project_id}/${estimate.id}/${randomUUID()}-${safeFileName(file.name)}`;
-    const mime = isXlsx ? XLSX_TYPE : file.type;
-    await uploadPrivateFile("estimate-files", path, new File([await file.arrayBuffer()], file.name, { type: mime }));
-    const { error } = await supabase.rpc("record_estimate_file", {
-      p_estimate_id: estimate.id,
-      p_kind: value.kind,
-      p_file_name: file.name.slice(0, 255),
-      p_storage_path: path,
-      p_mime_type: mime,
-      p_file_size: file.size,
-      p_detected_total: sqlNull(detected?.amount),
-      p_total_label: detected?.label ?? "",
-    });
-    if (error) await removePrivateFile("estimate-files", path);
-    throwIfRpcError(error);
-    return { detectedTotal: detected?.amount ?? null };
-  });
-}
-
-export async function removeEstimateFileAction(fileId: string) {
-  return runAction([...ESTIMATOR_ROLES], async () => {
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("remove_estimate_file", { p_id: id.parse(fileId) });
-    throwIfRpcError(error);
-    return null;
-  });
-}
-
-async function readableFile(fileId: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("estimate_files")
-    .select("storage_path, file_name, mime_type, removed_at")
-    .eq("id", id.parse(fileId))
-    .maybeSingle();
-  if (!data || data.removed_at) throw new UserError("File not found.");
-  return data;
-}
-
-export async function getEstimateFileUrlAction(fileId: string) {
-  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
-    const file = await readableFile(fileId);
-    return createDownloadUrl("estimate-files", file.storage_path, file.file_name);
-  });
-}
-
-/** Sheet preview for viewing the workbook in the browser. */
-export async function previewEstimateWorkbookAction(fileId: string) {
-  return runAction(["ceo", ...ENGINEER_ROLES], async () => {
-    const file = await readableFile(fileId);
-    if (file.mime_type !== XLSX_TYPE) throw new UserError("Only Excel files can be previewed.");
-    const url = await createDownloadUrl("estimate-files", file.storage_path, file.file_name);
-    const response = await fetch(url);
-    if (!response.ok) throw new UserError("Unable to open the file.");
-    return { fileName: file.file_name, sheets: buildPreview(await loadWorkbook(Buffer.from(await response.arrayBuffer()))) };
-  });
-}
+// Estimate files (Excel workbook, subcontractor quotes) were removed entirely (D-056, D-113).

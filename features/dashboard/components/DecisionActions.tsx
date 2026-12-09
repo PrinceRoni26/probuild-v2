@@ -91,8 +91,9 @@ export function DecisionActions({ item, layout }: { item: DecisionItem; layout: 
   if (layout === "card") {
     return (
       <>
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" className="h-11 border-danger/60 text-danger hover:bg-danger-soft hover:text-danger" onClick={() => setReturning(true)}>Return</Button>
+        {/* Phones: Approve only; Return is in "See details", with its reason box (D-114). */}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button variant="outline" className="h-11 border-danger/60 text-danger hover:bg-danger-soft hover:text-danger max-sm:hidden" onClick={() => setReturning(true)}>Return</Button>
           <Button className="h-11" onClick={() => setSheet(true)}>Approve</Button>
         </div>
         <ApproveSheet item={item} open={sheet} onOpenChange={setSheet} />

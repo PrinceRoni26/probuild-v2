@@ -18,6 +18,7 @@ import { PurchaserBoardTable } from "@/features/purchasing/components/PurchaserB
 import { PurchaserBoardCard } from "@/features/purchasing/components/PurchaserBoardCard";
 import { PurchaseRequestDetail } from "@/features/purchasing/components/PurchaseRequestDetail";
 import { Pagination, usePagination } from "@/components/app/Pagination";
+import { usePhonePageSize } from "@/components/app/useIsPhone";
 
 type Filter = BoardTab | "all";
 
@@ -59,7 +60,9 @@ export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; s
       (!projectName || item.projectName === projectName) &&
       (!needle || item.searchText.includes(needle)),
   ), [items, stepFilter, tab, projectName, needle]);
-  const pages = usePagination(visible, { resetKey: [tab, stepFilter, projectName, needle].join("|") });
+  // 10 a page; 5 on phones, where each card is taller (D-114).
+  const pageSize = usePhonePageSize();
+  const pages = usePagination(visible, { pageSize, resetKey: [tab, stepFilter, projectName, needle, pageSize].join("|") });
   // Render only the layout that fits the screen; null (server render) keeps both, hidden by CSS.
   const selected = visible.find((item) => item.request.id === selectedId) ?? visible[0] ?? null;
   const wide = useIsWide();

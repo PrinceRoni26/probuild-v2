@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Session } from "@/lib/auth/session";
 import type {
-  BoqItemWithLines, EstimateFileRow, EstimateItemRow, EstimateRow, ExpenseWithAllocations, PersonOption, ProgressUpdateRow,
+  BoqItemWithLines, EstimateItemRow, EstimateRow, ExpenseWithAllocations, PersonOption, ProgressUpdateRow,
   ProjectDocumentRow, ProjectRow, RequestWithOrders,
 } from "@/types/app";
 import { getExpenses } from "@/features/accounting/server/getExpenses";
@@ -13,7 +13,6 @@ export type EstimateWithItems = EstimateRow & {
   boq: BoqItemWithLines[];
   /** All detailed lines, flattened (BOQ order, then line order). */
   items: EstimateItemRow[];
-  files: EstimateFileRow[];
 };
 
 export type Viewer = {
@@ -38,7 +37,6 @@ export type ProjectWorkspace = {
 
 type EstimateQueryRow = EstimateRow & {
   boq: (BoqItemWithLines & { lines: EstimateItemRow[] })[] | null;
-  files: EstimateFileRow[] | null;
 };
 
 function normalizeEstimate(row: EstimateQueryRow): EstimateWithItems {
@@ -49,7 +47,6 @@ function normalizeEstimate(row: EstimateQueryRow): EstimateWithItems {
     ...row,
     boq,
     items: boq.flatMap((item) => item.lines),
-    files: (row.files ?? []).filter((file) => !file.removed_at).sort((a, b) => (a.created_at < b.created_at ? 1 : -1)),
   };
 }
 
@@ -62,7 +59,7 @@ export async function getProjectWorkspace(projectId: string, session: Session): 
     supabase.from("projects").select("*").eq("id", projectId).maybeSingle(),
     supabase
       .from("estimates")
-      .select("*, boq:estimate_boq_items(*, lines:estimate_items(*)), files:estimate_files(*)")
+      .select("*, boq:estimate_boq_items(*, lines:estimate_items(*))")
       .eq("project_id", projectId)
       .in("status", ["draft", "submitted", "returned", "approved"])
       .order("created_at", { ascending: false }),

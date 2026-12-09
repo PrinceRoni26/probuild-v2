@@ -20,8 +20,10 @@ export function PurchaserBoardCard({ item, canAct, onOpen }: { item: BoardItem; 
         </div>
         <StatusBadge label={item.stageLabel} tone={STAGE_META[item.stage].tone} />
       </div>
-      <QuantityBar segments={item.segments} />
-      <p className="flex items-baseline justify-between gap-2 text-sm">
+      {/* Phones show a compact card (D-114): the bar and quantities are under "See details"; a late request still says so. */}
+      {item.due?.late ? <p className="text-sm font-semibold text-danger sm:hidden">{item.due.text}</p> : null}
+      <div className="max-sm:hidden"><QuantityBar segments={item.segments} /></div>
+      <p className="flex items-baseline justify-between gap-2 text-sm max-sm:hidden">
         <span>
           <strong className="tabular-nums">{formatQuantity(item.quantities.received)}</strong> of {formatQuantity(item.quantities.approved)} {request.unit} received
         </span>

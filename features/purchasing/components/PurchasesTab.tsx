@@ -1,4 +1,5 @@
 import { canRunSite } from "@/lib/auth/routeAccess";
+import { StatStrip } from "@/components/app/StatStrip";
 import { SupplierTermsProvider } from "@/features/purchasing/components/SupplierTerms";
 import { lastTermsBySupplier } from "@/features/purchasing/utils/purchaseStatus";
 import { EmptyState, Notice, Stat } from "@/components/app/PageHeader";
@@ -29,7 +30,13 @@ export function PurchasesTab({ workspace }: { workspace: ProjectWorkspace }) {
       {project.status === "on_hold" ? (
         <Notice tone="warning">This project is on hold. You can still record deliveries; new requests and CEO approvals resume when it is active again.</Notice>
       ) : null}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <StatStrip items={[
+        { label: "Needs you", value: stats.needsYou, accent: isSite && stats.needsYou > 0 },
+        { label: "Not requested", value: stats.notRequested },
+        { label: "In progress", value: stats.inProgress },
+        { label: "Received", value: `${stats.fullyReceived}/${stats.purchasable}` },
+      ]} />
+      <div className="hidden grid-cols-2 gap-3 sm:grid xl:grid-cols-4">
         <Stat label="Needs you" value={stats.needsYou} emphasis={isSite && stats.needsYou > 0}
           hint={<span className={stats.needsYou ? "text-warning" : ""}>{stats.needsText}</span>} />
         <Stat label="Not requested yet" value={`${stats.notRequested} ${stats.notRequested === 1 ? "line" : "lines"}`}

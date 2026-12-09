@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/PageHeader";
 import { Pagination, usePagination } from "@/components/app/Pagination";
 import { SearchField } from "@/components/app/ListControls";
+import { usePhonePageSize } from "@/components/app/useIsPhone";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -36,16 +37,17 @@ function DecisionCard({ item, onDetails }: { item: DecisionItem; onDetails: () =
       </div>
       <div>
         <h3 className="text-lg leading-snug font-semibold break-words">{item.title}</h3>
-        <p className="text-sm break-words text-muted-foreground">{item.meta}</p>
+        {/* Phones show a compact card (D-114): title, amount, one button; the rest is under "See details". */}
+        <p className="text-sm break-words text-muted-foreground max-sm:hidden">{item.meta}</p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-heading text-xl font-semibold text-brand-deep tabular-nums">{amount(item)}</span>
         <div className="flex flex-wrap gap-1.5">
           {item.priority ? <StatusBadge label={item.priority.label} tone={item.priority.tone} /> : null}
-          <StatusBadge label={item.flag.label} tone={item.flag.tone} />
+          <span className="max-sm:hidden"><StatusBadge label={item.flag.label} tone={item.flag.tone} /></span>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">{item.summary}</p>
+      <p className="text-sm text-muted-foreground max-sm:hidden">{item.summary}</p>
       <DecisionActions item={item} layout="card" />
       <Button variant="link" className="h-auto justify-self-start px-0" onClick={onDetails}>
         See details<span className="sr-only"> for {item.title}</span>
@@ -76,7 +78,9 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
     ...visible.map((item): Row => ({ type: "waiting", item })),
     ...decidedVisible.map((item): Row => ({ type: "decided", item })),
   ];
-  const pages = usePagination(rows, { pageSize: 10, resetKey: `${tab}|${needle}` });
+  // 10 a page; 5 on phones, where each card is taller (D-114).
+  const pageSize = usePhonePageSize();
+  const pages = usePagination(rows, { pageSize, resetKey: `${tab}|${needle}|${pageSize}` });
   const pageWaiting = pages.pageItems.flatMap((row) => (row.type === "waiting" ? [row.item] : []));
   const selected = visible.find((item) => item.key === selectedKey) ?? pageWaiting[0] ?? null;
   const sheetItem = items.find((item) => item.key === sheetKey) ?? null;

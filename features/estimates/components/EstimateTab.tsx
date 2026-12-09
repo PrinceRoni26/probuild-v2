@@ -10,7 +10,6 @@ import { EstimateLinesTable } from "@/features/estimates/components/EstimateLine
 import { QuotationSummary } from "@/features/estimates/components/QuotationSummary";
 import { estimateMoney } from "@/features/estimates/utils/quotation";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
-import { EstimateFilesPanel } from "@/features/estimates/components/EstimateFilesPanel";
 import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
 import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
 import type { EstimateWithItems, ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
@@ -52,7 +51,6 @@ function ReadOnlyEstimate({ estimate, workspace, title }: { estimate: EstimateWi
     <section className="grid gap-3">
       <EstimateHeading estimate={estimate} workspace={workspace} title={title} />
       <QuotationSummary money={money} vatLabel={vatLabel(workspace)} />
-      {estimate.files.length ? <EstimateFilesPanel estimateId={estimate.id} files={estimate.files} canEdit={false} systemTotalCents={toCents(estimate.total)} /> : null}
       <EstimateLinesTable boq={estimate.boq} money={money} />
     </section>
   );
@@ -104,7 +102,6 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
         <QuotationSummary money={money} vatLabel={vatLabel(workspace)} ceilingCents={viewer.role === "ceo" ? ceilingCents : undefined} />
-        {openEstimate.files.length ? <EstimateFilesPanel estimateId={openEstimate.id} files={openEstimate.files} canEdit={false} systemTotalCents={toCents(openEstimate.total)} /> : null}
         <EstimateLinesTable boq={openEstimate.boq} money={money} />
       </section>,
     );

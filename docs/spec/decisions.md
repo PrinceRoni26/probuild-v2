@@ -1303,6 +1303,28 @@ Asked by the owner.
   lights up at once, the new rows render in the background so the screen stays responsive, and when the list's top
   is above the screen (you tapped at the bottom) the page scrolls back to it.
 
+### D-113 — No estimate attachments at all
+
+- Owner, 2026-12-09: no Excel workbook or attached files on estimates, not even ones uploaded before D-056/D-057.
+  The read-only "attached files" panel, the workbook preview and total check, and the upload, remove, download and
+  preview actions are removed; estimates no longer load their file list. Rows already in `estimate_files` and their
+  stored objects are kept (nothing financial is hard-deleted) but are not shown anywhere. Replaces the "stays
+  viewable" parts of D-056 and D-057.
+
+### D-114 — Shorter pages on phones
+
+- Owner, 2026-12-09 (from the long-scroll review):
+  - Project Expenses category cards and every GMEA summary card set (`WorkspaceSummaryCards`) show two per row on
+    phones; GMEA cards drop their hint line on phones.
+  - The CEO dashboard and Purchasing show 5 cards a page on phones (10 elsewhere), via `usePhonePageSize`.
+  - Compact cards on phones. Dashboard: type, age, title, amount (and Urgent/High), one **Approve** button and
+    "See details" (project line, flags, summary and **Return** with its reason are in the details sheet). Purchasing:
+    project, item, status, the one next-step button and "See details"; the bar and quantities are in the details,
+    and a late request still says so on the card.
+  - Read-only estimates (CEO review, submitted/approved view) start with every BOQ item folded, with its line count;
+    tap a row or "Open all"; a search opens the matching items. The editor already started folded.
+  - Project page count cards become one compact strip on phones.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

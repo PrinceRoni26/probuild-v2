@@ -1,4 +1,5 @@
 import { Notice, Stat } from "@/components/app/PageHeader";
+import { StatStrip } from "@/components/app/StatStrip";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
 import { personName } from "@/features/projects/utils/people";
@@ -38,7 +39,13 @@ export function ProjectOverview({ workspace }: { workspace: ProjectWorkspace }) 
   return (
     <div className="grid gap-5">
       {nextStep ? <Notice>{nextStep}</Notice> : null}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatStrip columns={2} items={[
+        { label: "Budget ceiling", value: formatPesoValue(project.budget_ceiling) },
+        { label: "Approved estimate", value: approvedEstimate ? formatPesoValue(approvedEstimate.total) : "—" },
+        { label: "Actual spent", value: formatPeso(costs.actualCents) },
+        { label: "Progress", value: latest ? `${Number(latest.overall_percent)}%` : "—" },
+      ]} />
+      <div className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
         <Stat label="Budget ceiling" value={formatPesoValue(project.budget_ceiling)} />
         <Stat label="Approved estimate" value={approvedEstimate ? formatPesoValue(approvedEstimate.total) : "—"} />
         <Stat label="Actual spent (received)" value={formatPeso(costs.actualCents)} />
