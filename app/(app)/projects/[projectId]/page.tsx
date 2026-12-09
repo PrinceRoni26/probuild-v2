@@ -50,8 +50,9 @@ export default async function ProjectPage({
           updates={workspace.progress}
           canEdit={(viewer.isSiteEngineer || viewer.isEstimateEngineer) && ["active", "on_hold"].includes(project.status)}
           names={names}
-          series={progressSeries(workspace.progress, workspace.purchases, baselineCents)}
-          spentPct={currentSpentPct(workspace.purchases, baselineCents)}
+          series={progressSeries(workspace.progress, workspace.purchases, workspace.expenses, baselineCents)}
+          spentPct={currentSpentPct(workspace.purchases, workspace.expenses, baselineCents)}
+          withExpenses={viewer.role === "ceo"}
         />
       ) : null}
       {tab === "documents" ? (

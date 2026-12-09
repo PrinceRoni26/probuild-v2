@@ -6,16 +6,20 @@ import type { OrderWithDeliveries } from "@/types/app";
 
 /** Delivery side of an order (recorded by the site engineer). */
 export function OrderDeliveryCard({
-  order, unit, neededBy, today,
+  order, unit, neededBy, today, dense = false,
 }: {
   order: OrderWithDeliveries;
   unit: string;
   neededBy: string;
   today: string;
+  dense?: boolean;
 }) {
   const d = deliverySummary(order, neededBy, today);
   return (
-    <section aria-label="Delivery" className="grid content-start gap-3 rounded-xl border bg-card p-4">
+    <section aria-label="Delivery" className={dense ? "grid content-start gap-1.5" : "grid content-start gap-3 rounded-xl border bg-card p-4"}>
+      {dense ? (
+        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Delivery · <span className="normal-case tracking-normal text-foreground tabular-nums">{formatQuantity(d.delivered)} of {formatQuantity(d.ordered)} {unit}</span></h4>
+      ) : (<>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="font-semibold text-brand-deep">Delivery</h4>
         <span className="text-xs text-muted-foreground">Recorded by the site engineer</span>
@@ -27,10 +31,11 @@ export function OrderDeliveryCard({
       <div aria-hidden className="h-2 overflow-hidden rounded-full bg-border">
         <span className="block h-full bg-primary" style={{ width: `${d.pct}%` }} />
       </div>
+      </>)}
       {order.deliveries.length ? (
-        <ul className="divide-y text-sm">
+        <ul className={dense ? "grid gap-1 text-sm" : "divide-y text-sm"}>
           {order.deliveries.map((delivery) => (
-            <li key={delivery.id} className="flex justify-between gap-3 py-2">
+            <li key={delivery.id} className={dense ? "flex justify-between gap-3" : "flex justify-between gap-3 py-2"}>
               <span className="tabular-nums">
                 {formatDate(delivery.delivery_date)} · {formatQuantity(delivery.quantity)} {unit}
                 {delivery.notes ? <span className="block text-xs text-muted-foreground">{delivery.notes}</span> : null}

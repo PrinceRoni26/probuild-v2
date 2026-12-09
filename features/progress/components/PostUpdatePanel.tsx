@@ -59,7 +59,7 @@ export function PostUpdatePanel({
           </div>
           {last ? (
             <p className={cn("text-xs", delta !== null && delta < 0 ? "text-danger" : "text-muted-foreground")}>
-              Last: {last.percent}% on {formatDate(last.date).slice(0, 5)} · this is {delta !== null && delta >= 0 ? "+" : ""}{delta} pts
+              Last: {last.percent}% on {formatDate(last.date).slice(0, 5)} · {delta === null ? "" : delta >= 0 ? `this update adds ${delta}%` : `this is ${-delta}% lower than the last update`}
             </p>
           ) : null}
         </div>

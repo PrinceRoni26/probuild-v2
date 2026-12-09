@@ -18,7 +18,7 @@ export default function RentalRecordsTable({ rentals, canEdit = false, hasRental
       <tbody>{rentals.map((rental) => {
         const amounts = buildRentalAmounts(rental);
         return <tr key={rental.id}>
-          <th scope="row" className="font-normal"><Link className={styles.recordLink} href={`/gmea-rentals/${rental.id}`}>{rental.rental_number}</Link><p className="mt-1 text-xs text-slate-500">{rental.items.length} equipment units</p></th>
+          <th scope="row" className="font-normal"><Link data-row-link className={styles.recordLink} href={`/gmea-rentals/${rental.id}`}>{rental.rental_number}</Link><p className="mt-1 text-xs text-slate-500">{rental.items.length} equipment units</p></th>
           <td><p>{rental.client}</p><p className="mt-1 text-xs text-slate-500">{rental.location}</p></td>
           <td className="whitespace-nowrap text-xs text-slate-600">{formatRentalDate(rental.start_date)}<span className="mt-1 block">to {formatRentalDate(rental.end_date)}</span></td>
           <td className="whitespace-nowrap tabular-nums">{formatRentalMoney(amounts.amount)}</td>

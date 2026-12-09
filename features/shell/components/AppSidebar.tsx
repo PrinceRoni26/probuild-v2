@@ -15,6 +15,7 @@ import { NAV_GROUPS, type NavGroup, type NavIcon } from "@/lib/auth/routeAccess"
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { SHELL_LAYOUT_CSS } from "@/features/shell/components/shellLayout";
+import { RowLinkClicks } from "@/features/shell/components/RowLinkClicks";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -79,6 +80,7 @@ export function AppSidebar({
     <aside className="app-sidebar sticky top-0 z-40 flex w-full shrink-0 flex-col bg-sidebar text-sidebar-foreground md:h-screen md:w-60">
       {/* React hoists this into <head> once (D-106). */}
       <style href="app-shell-layout" precedence="high">{SHELL_LAYOUT_CSS}</style>
+      <RowLinkClicks />
       <div className="flex items-center gap-3 px-4 py-3 md:px-5 md:py-6">
         <button
           type="button"

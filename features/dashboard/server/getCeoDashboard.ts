@@ -15,6 +15,7 @@ import { previousLabor } from "@/features/accounting/utils/laborPeriods";
 import { getWorkDone } from "@/features/accounting/server/getAccounting";
 import { laborDecision } from "@/features/dashboard/utils/laborDecision";
 import { requestCostBuckets } from "@/features/costs/utils/costSummary";
+import { spendByWeek } from "@/features/dashboard/utils/spendByWeek";
 import type { BoqItemWithLines, EstimateItemRow, RequestWithOrders } from "@/types/app";
 
 const LIVE: string[] = ["planning", "active", "on_hold"];
@@ -118,7 +119,8 @@ export async function getCeoDashboard() {
   const late = lateDeliveries(requests, today);
   const oldest = decisions.map((d) => d.waitingSince).sort()[0];
   const stats = dashboardStats(projects, requests, late, { count: decisions.length, oldestAge: oldest ? ageText(oldest, now) : null });
-  const health = healthRows(projects, baselines, requests, late, new Set(estimates.map((estimate) => estimate.project_id)));
+  const health = healthRows(projects, baselines, requests, late, new Set(estimates.map((estimate) => estimate.project_id)), approvedExpenses);
+  const weeks = spendByWeek(requests, approvedExpenses, today);
 
-  return { decisions, stats, health };
+  return { decisions, stats, health, weeks };
 }

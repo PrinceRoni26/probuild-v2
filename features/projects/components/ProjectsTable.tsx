@@ -60,7 +60,7 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
           {projects.map((project) => (
             <TableRow key={project.id}>
               <TableCell>
-                <Link href={`/projects/${project.id}`} className="font-medium text-foreground hover:text-primary hover:underline">
+                <Link data-row-link href={`/projects/${project.id}`} className="font-medium text-foreground hover:text-primary hover:underline">
                   {project.name}
                 </Link>
                 <p className="text-xs text-muted-foreground">{project.location}</p>

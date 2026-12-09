@@ -30,6 +30,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-chart-done: var(--chart-done);
+  --color-chart-spent: var(--chart-spent);
+  --color-chart-materials: var(--chart-materials);
+  --color-chart-labor: var(--chart-labor);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -155,6 +159,12 @@
   --chart-3: #f59e0b;
   --chart-4: #0d3b40;
   --chart-5: #94a3b8;
+  /* Work done vs money spent (D-119): validated pair, CVD-safe on white */
+  --chart-done: #0b8f85;
+  --chart-spent: #c2410c;
+  /* Money spent per week (D-124): orders vs labor and other expenses, validated pair */
+  --chart-materials: #0b8f85;
+  --chart-labor: #6d5bd0;
 
   /* Deep-teal sidebar with the white logo */
   --sidebar: #0d3b40;
@@ -389,4 +399,3 @@
 .gmea-page [class*="rounded-[22px]"] {
   border-radius: 0.75rem;
 }
-

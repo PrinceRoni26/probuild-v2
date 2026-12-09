@@ -34,7 +34,7 @@ export function QuotationSummary({
 
 function Tile({ label, value, note, strong, tone }: { label: string; value: number; note: string; strong?: boolean; tone?: "success" | "danger" }) {
   return (
-    <div className={cn("rounded-xl border bg-card px-4 py-3 shadow-xs", strong && "border-primary/40 bg-brand-soft")}>
+    <div className={cn("rounded-xl border bg-card px-4 py-3 shadow-xs", strong && "border-primary/40")}>
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className={cn("text-xl font-semibold tabular-nums", tone === "success" && "text-success", tone === "danger" && "text-danger")}>{formatPeso(value)}</dd>
       <dd className="text-xs text-muted-foreground">{note}</dd>

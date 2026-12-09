@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { voidProgressUpdateAction } from "@/actions/progress";
 import { Button } from "@/components/ui/button";
 import { ReasonDialog } from "@/components/app/ReasonDialog";
@@ -8,7 +9,7 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 import { useRunAction } from "@/components/app/useRunAction";
 import { formatDate, manilaToday } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { pointsChange, type SeriesPoint } from "@/features/progress/utils/progressSeries";
+import { pointsChange, spendStatus, type SeriesPoint } from "@/features/progress/utils/progressSeries";
 import { ProgressChart } from "@/features/progress/components/ProgressChart";
 import { PostUpdatePanel } from "@/features/progress/components/PostUpdatePanel";
 import { ProgressUpdateDialog } from "@/features/progress/components/ProgressUpdateDialog";
@@ -20,7 +21,7 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
 
 /** Progress tab: chart of work done vs spent, the update history, and the post-an-update panel. */
 export function ProgressList({
-  projectId, updates, canEdit, names, series, spentPct,
+  projectId, updates, canEdit, names, series, spentPct, withExpenses,
 }: {
   projectId: string;
   updates: ProgressUpdateRow[];
@@ -28,6 +29,8 @@ export function ProgressList({
   names: Record<string, string>;
   series: SeriesPoint[];
   spentPct: number | null;
+  /** True when the viewer may see Accounting's expenses (CEO), so labor and other costs are in "Spent". */
+  withExpenses: boolean;
 }) {
   const [editing, setEditing] = useState<ProgressUpdateRow | null>(null);
   const [voiding, setVoiding] = useState<ProgressUpdateRow | null>(null);
@@ -35,6 +38,8 @@ export function ProgressList({
   const latest = updates.find((update) => !update.voided_at);
   const latestPct = latest ? Number(latest.overall_percent) : null;
   const ahead = spentPct !== null && latestPct !== null && spentPct - latestPct >= 5;
+  const status = spendStatus(latestPct, spentPct);
+  const StatusIcon = status?.tone === "warn" ? AlertTriangle : status?.tone === "info" ? Info : CheckCircle2;
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = updates.filter((update) => !needle || `${update.summary} ${update.remarks ?? ""} ${formatDate(update.progress_date)}`.toLowerCase().includes(needle));
@@ -47,14 +52,25 @@ export function ProgressList({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="chart-heading" className="text-lg font-semibold text-brand-deep">Work done vs money spent</h2>
-              <p className="text-sm text-muted-foreground">Spent = delivered cost as a share of the approved estimate.</p>
+              <p className="text-sm text-muted-foreground">
+                {withExpenses
+                  ? "Spent = orders with a PO or payment, plus approved labor and other expenses, as a share of the cost budget. Same as Cost tracking."
+                  : "Spent = orders with a PO or payment, as a share of the cost budget. Labor and other expenses are not shown to engineers."}
+              </p>
             </div>
             <dl className="flex gap-5">
               <div><dt className="text-xs text-muted-foreground">Work done</dt><dd className="font-heading text-2xl font-semibold text-primary tabular-nums">{latestPct ?? "—"}%</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Spent</dt><dd className={cn("font-heading text-2xl font-semibold tabular-nums", ahead ? "text-danger" : "text-brand-deep")}>{spentPct ?? "—"}%</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Spent</dt><dd className={cn("font-heading text-2xl font-semibold tabular-nums", ahead ? "text-danger" : "text-brand-deep")}>{spentPct === null ? "—" : Math.round(spentPct)}%</dd></div>
             </dl>
           </div>
-          <div className="mt-3"><ProgressChart points={series} /></div>
+          {status ? (
+            <p className={cn("mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm",
+              status.tone === "warn" ? "bg-warning-soft text-warning" : status.tone === "info" ? "bg-info-soft text-info" : "bg-success-soft text-success")}>
+              <StatusIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <span>{status.text}</span>
+            </p>
+          ) : null}
+          <div className="mt-3"><ProgressChart points={series} spentLabel={withExpenses ? "Spent (orders and approved expenses)" : "Spent (orders with a PO or payment)"} /></div>
         </section>
 
         <section aria-labelledby="updates-heading" className="rounded-xl border bg-card shadow-xs">
@@ -74,7 +90,7 @@ export function ProgressList({
                       <p className={cn("font-heading text-xl font-semibold tabular-nums", update.voided_at ? "text-muted-foreground line-through" : "text-brand-deep")}>
                         {Number(update.overall_percent)}%
                       </p>
-                      {change !== null ? <p className="text-xs font-medium text-primary tabular-nums">{change >= 0 ? "+" : ""}{change} pts</p> : null}
+                      {change !== null ? <p className="text-xs font-medium text-primary tabular-nums">{change >= 0 ? "+" : ""}{change}% since last</p> : null}
                     </div>
                     <div className="grid gap-0.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">

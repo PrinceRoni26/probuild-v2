@@ -1,5 +1,5 @@
 /**
- * App shell layout (D-106, D-109, D-117): the sidebar beside the page at 15rem wide, and on phones the menu as a drawer that
+ * App shell layout (D-106, D-109, D-117) and whole-row links (D-123): the sidebar beside the page at 15rem wide, and on phones the menu as a drawer that
  * slides in from the left over a dimmed backdrop. Rendered as a <style> tag by AppSidebar, not built into the app's
  * style sheet, so it is in every page's HTML and never drops out while the dev server rebuilds styles.
  * 48rem = Tailwind's md breakpoint.
@@ -53,5 +53,19 @@ export const SHELL_LAYOUT_CSS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .app-drawer, .app-drawer[data-open="true"], .app-drawer-backdrop { transition: none; }
+}
+/* D-123 / D-126: a table row or card that holds a [data-row-link] opens that link from anywhere on it.
+   The click is handled by RowLinkClicks; CSS only shows that the row is clickable. */
+:is(tr, [role="row"], [data-row-card]):has(a[data-row-link]) {
+  cursor: pointer;
+}
+:is(tr, [role="row"]):has(a[data-row-link]):hover {
+  background-color: color-mix(in oklab, var(--muted) 70%, transparent);
+}
+[data-row-card]:has(a[data-row-link]):hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+}
+[data-row-card]:has(a[data-row-link]):is(li):hover {
+  background-color: color-mix(in oklab, var(--muted) 50%, transparent);
 }
 `;

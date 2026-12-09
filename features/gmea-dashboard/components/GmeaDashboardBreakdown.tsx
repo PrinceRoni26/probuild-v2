@@ -13,7 +13,7 @@ export default function GmeaDashboardBreakdown({ summary }: { summary: ReturnTyp
     <h2 className="px-5 py-4 text-lg font-semibold">Income and expenses by area</h2>
     <div className="overflow-x-auto"><table className={styles.table}>
       <thead><tr>{["Area", "Collected income", "Expenses", "Net after expenses"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-      <tbody>{rows.map(row => <tr key={row.name}><th scope="row"><Link className={styles.recordLink} href={row.href}>{row.name}</Link></th>
+      <tbody>{rows.map(row => <tr key={row.name}><th scope="row"><Link data-row-link className={styles.recordLink} href={row.href}>{row.name}</Link></th>
         {[row.income, row.expenses, row.income - row.expenses].map((value, index) => <td key={index} className="whitespace-nowrap tabular-nums">{formatRentalMoney(value)}</td>)}</tr>)}</tbody>
       <tfoot><tr><th scope="row">Overall</th>{[summary.collected, summary.expenses, summary.net].map((value, index) => <td key={index} className="whitespace-nowrap font-semibold tabular-nums">{formatRentalMoney(value)}</td>)}</tr></tfoot>
     </table></div>

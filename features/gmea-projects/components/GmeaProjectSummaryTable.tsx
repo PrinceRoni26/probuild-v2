@@ -25,7 +25,7 @@ export default function GmeaProjectSummaryTable({ projects, totalProjects = proj
         <tbody>{projects.map(project => {
           const summary = projectSummary(project), collection = contractCollectionSummary(project);
           return <tr key={project.id}>
-            <th scope="row"><Link className={styles.recordLink} href={`/gmea-projects/${project.id}`}>{project.title}</Link><p className="mt-1 text-xs font-normal text-slate-500">{project.name}</p></th>
+            <th scope="row"><Link data-row-link className={styles.recordLink} href={`/gmea-projects/${project.id}`}>{project.title}</Link><p className="mt-1 text-xs font-normal text-slate-500">{project.name}</p></th>
             <td>{project.client || "—"}<p className="mt-1 text-xs text-slate-500">{project.location}</p></td>
             <td>{formatMoney(summary.contract)}</td><td>{formatMoney(summary.expenses)}</td><td>{formatMoney(collection.received)}</td><td>{formatMoney(collection.outstanding)}</td>
             <td><GmeaProjectStatusBadge status={project.status} /></td><td className={layout.actions}>{renderActions(project)}</td>
@@ -38,8 +38,8 @@ export default function GmeaProjectSummaryTable({ projects, totalProjects = proj
     </div>
     <div className={layout.cards}>{projects.map(project => {
       const summary = projectSummary(project), collection = contractCollectionSummary(project);
-      return <article key={project.id} className="min-w-0 border-b border-slate-200 p-5">
-        <div className="flex items-start justify-between gap-3"><Link className={styles.recordLink} href={`/gmea-projects/${project.id}`}>{project.title}</Link><GmeaProjectStatusBadge status={project.status} /></div>
+      return <article key={project.id} data-row-card className="min-w-0 border-b border-slate-200 p-5">
+        <div className="flex items-start justify-between gap-3"><Link data-row-link className={styles.recordLink} href={`/gmea-projects/${project.id}`}>{project.title}</Link><GmeaProjectStatusBadge status={project.status} /></div>
         <p className="mt-1 wrap-break-word text-sm text-slate-700">{project.name}</p><p className="mt-2 wrap-break-word text-xs text-slate-500">{[project.client, project.location].filter(Boolean).join(" · ")}</p>
         <dl className="my-4 grid grid-cols-2 gap-3 text-sm">{[["Contract", summary.contract], ["Expenses", summary.expenses], ["Collected", collection.received], ["Outstanding", collection.outstanding]].map(([label, amount]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 wrap-break-word font-medium tabular-nums">{formatMoney(Number(amount))}</dd></div>)}</dl>
         {renderActions(project)}

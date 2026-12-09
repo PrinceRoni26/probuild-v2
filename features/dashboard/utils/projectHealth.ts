@@ -2,7 +2,7 @@ import { formatPeso, lineTotalCents, toCents, type Cents } from "@/lib/money";
 import { requestCostBuckets } from "@/features/costs/utils/costSummary";
 import { deliveredQuantity, outstandingOnOrder } from "@/features/purchasing/utils/purchaseStatus";
 import type { ProjectBudget } from "@/features/dashboard/utils/decisions";
-import type { OrderWithDeliveries, ProjectStatus, RequestWithOrders } from "@/types/app";
+import type { ExpenseWithAllocations, OrderWithDeliveries, ProjectStatus, RequestWithOrders } from "@/types/app";
 
 export type HealthRow = {
   id: string;
@@ -10,6 +10,9 @@ export type HealthRow = {
   status: ProjectStatus;
   estimateText: string;
   spentPct: number | null;
+  /** Money spent (Cost tracking's "actual") and the cost budget it is measured against. */
+  spentCents: Cents;
+  baselineCents: Cents | null;
   progressPct: number | null;
   openPurchases: number;
   late: number;
@@ -73,13 +76,17 @@ export function healthRows(
   requests: RequestWithOrders[],
   late: LateDelivery[],
   pendingEstimateProjects: Set<string>,
+  /** Approved expenses of these projects: they count as spent, like Cost tracking (D-120). */
+  expenses: ExpenseWithAllocations[] = [],
 ): HealthRow[] {
   return projects
     .filter((project) => ["planning", "active", "on_hold"].includes(project.status))
     .map((project) => {
       const own = requests.filter((request) => request.project_id === project.id);
       const baseline = baselines.get(project.id) ?? null;
-      const actual = own.reduce((sum, request) => sum + requestCostBuckets(request).actualCents, 0);
+      const actual = own.reduce((sum, request) => sum + requestCostBuckets(request).actualCents, 0)
+        + expenses.filter((expense) => expense.project_id === project.id && expense.status === "approved")
+          .reduce((sum, expense) => sum + expense.allocations.reduce((total, allocation) => total + toCents(allocation.amount), 0), 0);
       const spentPct = baseline ? Math.round((actual / baseline) * 100) : null;
       const progressPct = project.latestProgress === null ? null : Math.round(project.latestProgress);
       const lateCount = late.filter((entry) => entry.projectId === project.id).length;
@@ -92,7 +99,7 @@ export function healthRows(
           ? { text: "Approve the estimate to activate", tone: "muted" }
           : { text: "Estimate being prepared", tone: "muted" };
       } else if (project.status === "on_hold") watch = { text: "On hold", tone: "muted" };
-      else if (spendingAhead) watch = { text: `Spending ${gap} pts ahead of work`, tone: "danger" };
+      else if (spendingAhead) watch = { text: `Spending ahead of work by ${gap}%`, tone: "danger" };
       else if (lateCount > 0) watch = { text: `${lateCount} late ${lateCount === 1 ? "delivery" : "deliveries"}`, tone: "danger" };
 
       return {
@@ -101,6 +108,8 @@ export function healthRows(
         status: project.status,
         estimateText: baseline ? `Estimate ${formatPeso(baseline)}` : pendingEstimateProjects.has(project.id) ? "Estimate waiting for you" : "No approved estimate",
         spentPct,
+        spentCents: actual,
+        baselineCents: baseline,
         progressPct,
         openPurchases: own.filter((request) => request.status === "submitted" || request.status === "approved").length,
         late: lateCount,

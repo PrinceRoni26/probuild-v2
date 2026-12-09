@@ -105,7 +105,7 @@ export function EstimatorHome({ data }: { data: EstimatorHomeData }) {
 
 function MoveRow({ card }: { card: EstimatorCard }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap">
+    <li data-row-card className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap">
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{card.name}</p>
         <p className="text-sm text-muted-foreground">
@@ -117,7 +117,7 @@ function MoveRow({ card }: { card: EstimatorCard }) {
           )}
         </p>
       </div>
-      <Link href={card.href} className={cn(buttonVariants({ variant: card.stage === "returned" ? "default" : "outline", className: "h-10 w-full sm:w-auto" }), ctaClass(card.stage))}>
+      <Link data-row-link href={card.href} className={cn(buttonVariants({ variant: card.stage === "returned" ? "default" : "outline", className: "h-10 w-full sm:w-auto" }), ctaClass(card.stage))}>
         {STAGE[card.stage].action}
       </Link>
     </li>
@@ -128,7 +128,7 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
   const stage = STAGE[card.stage];
   const share = card.estimateCents !== null && card.budgetCents > 0 ? Math.round((card.estimateCents / card.budgetCents) * 100) : null;
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
+    <article data-row-card className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate font-semibold">{card.name}</h3>
@@ -177,7 +177,7 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
         </div>
       ) : null}
 
-      <Link href={card.href} className={cn(buttonVariants({ variant: "outline", className: "mt-auto h-11 w-full sm:h-9" }), ctaClass(card.stage))}>{stage.action}</Link>
+      <Link data-row-link href={card.href} className={cn(buttonVariants({ variant: "outline", className: "mt-auto h-11 w-full sm:h-9" }), ctaClass(card.stage))}>{stage.action}</Link>
     </article>
   );
 }

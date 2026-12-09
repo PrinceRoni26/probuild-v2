@@ -28,7 +28,7 @@ function Bar({ label, value, className }: { label: string; value: number | null;
 
 function ProjectCard({ card }: { card: SiteCard | EstimateCard }) {
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
+    <article data-row-card className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate font-semibold">{card.name}</h3>
@@ -72,7 +72,7 @@ function ProjectCard({ card }: { card: SiteCard | EstimateCard }) {
           <p className="text-sm text-muted-foreground">{card.text}</p>
         </>
       )}
-      <Link href={`/projects/${card.id}`} className={buttonVariants({ variant: "outline", className: "mt-auto h-11 w-full sm:h-10" })}>Open project</Link>
+      <Link data-row-link href={`/projects/${card.id}`} className={buttonVariants({ variant: "outline", className: "mt-auto h-11 w-full sm:h-10" })}>Open project</Link>
     </article>
   );
 }

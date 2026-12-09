@@ -50,7 +50,7 @@ export function ProjectHealth({ rows }: { rows: HealthRow[] }) {
     <section aria-labelledby="health-heading" className="rounded-xl border bg-card shadow-xs">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
         <h2 id="health-heading" className="text-lg font-semibold text-brand-deep">Project health</h2>
-        <p className="text-sm text-muted-foreground">Spent = delivered cost as a share of the cost budget</p>
+        <p className="text-sm text-muted-foreground">Spent = orders and approved expenses as a share of the cost budget</p>
       </div>
       <ListToolbar view={view} placeholder="Project name" className="px-4 pb-3" />
       {view.visible.length === 0 ? <div className="px-4 pb-4"><NoMatches view={view} /></div> : null}
@@ -70,7 +70,7 @@ export function ProjectHealth({ rows }: { rows: HealthRow[] }) {
           {view.pages.pageItems.map((row) => (
             <tr key={row.id} className="transition-colors hover:bg-muted/40">
               <td className="px-4 py-3">
-                <Link href={`/projects/${row.id}`} className="font-semibold text-primary underline underline-offset-4">{row.name}</Link>
+                <Link data-row-link href={`/projects/${row.id}`} className="font-semibold text-primary underline underline-offset-4">{row.name}</Link>
                 <p className="text-xs text-muted-foreground">{row.estimateText}</p>
               </td>
               <td className="px-3 py-3"><StatusBadge {...PROJECT_STATUS[row.status]} /></td>
@@ -85,10 +85,10 @@ export function ProjectHealth({ rows }: { rows: HealthRow[] }) {
 
       <ul className="divide-y border-t lg:hidden">
         {view.pages.pageItems.map((row) => (
-          <li key={row.id} className="grid gap-2 px-4 py-3">
+          <li key={row.id} data-row-card className="grid gap-2 px-4 py-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <Link href={`/projects/${row.id}`} className="font-semibold text-primary underline underline-offset-4">{row.name}</Link>
+                <Link data-row-link href={`/projects/${row.id}`} className="font-semibold text-primary underline underline-offset-4">{row.name}</Link>
                 <p className="text-xs text-muted-foreground">{row.estimateText}</p>
               </div>
               <StatusBadge {...PROJECT_STATUS[row.status]} />

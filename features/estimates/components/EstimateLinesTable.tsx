@@ -60,7 +60,7 @@ export function EstimateLinesTable({ boq, money }: { boq: BoqItemWithLines[]; mo
             const unitCents = boqUnitCostCents(totalCents, item.quantity);
             return (
               <Fragment key={item.id}>
-                <TableRow className="cursor-pointer bg-brand-soft font-medium text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--brand-soft),var(--foreground)_5%)]"
+                <TableRow className="cursor-pointer bg-card font-semibold text-foreground hover:bg-muted/40"
                   onClick={() => toggle(item.id)}>
                   <TableCell>
                     <button type="button" aria-expanded={isOpen(item.id)} onClick={(event) => { event.stopPropagation(); toggle(item.id); }}

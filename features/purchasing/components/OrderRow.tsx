@@ -21,11 +21,13 @@ import type { OrderWithDeliveries, RequestWithOrders } from "@/types/app";
 type OpenDialog = null | "returnPrice" | "cancel" | "revise" | "delivery" | "closeShort";
 
 export function OrderRow({
-  order, request, viewer,
+  order, request, viewer, dense = false,
 }: {
   order: OrderWithDeliveries;
   request: RequestWithOrders;
   viewer: PurchaseViewer;
+  /** Inside a Request history row: one white card, one header line, compact delivery/payment/documents. */
+  dense?: boolean;
 }) {
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const { pending, run, isRunning } = useRunAction();
@@ -47,7 +49,20 @@ export function OrderRow({
   }
 
   return (
-    <div className={`grid gap-2 rounded-md border bg-muted/30 p-3 ${order.status === "cancelled" ? "opacity-60" : ""}`}>
+    <div className={`grid gap-2 rounded-md border p-3 ${dense ? "bg-card" : "bg-muted/30"} ${order.status === "cancelled" ? "opacity-60" : ""}`}>
+      {dense ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="min-w-0 text-sm">
+            <span className="font-semibold">Order #{order.order_no}</span>
+            <span className="text-muted-foreground"> · {order.supplier_name} · quote {order.quotation_ref}</span>
+          </p>
+          <p className="flex items-center gap-2 text-sm tabular-nums">
+            <span className="text-muted-foreground">{formatQuantity(order.quantity)} {request.unit} × {formatPesoValue(order.unit_price)} =</span>
+            <span className="font-semibold">{formatPesoValue(order.total_price)}</span>
+            {["approved", "issued", "settled"].includes(order.status) ? null : <StatusBadge label={status.label} tone={status.tone} />}
+          </p>
+        </div>
+      ) : (
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="text-sm">
           <p className="font-medium">
@@ -60,6 +75,7 @@ export function OrderRow({
         </div>
         <StatusBadge label={status.label} tone={status.tone} />
       </div>
+      )}
       {order.status === "price_pending" && order.approval_reasons.length ? (
         <p className="text-xs text-warning">Needs approval: {order.approval_reasons.map((reason) => APPROVAL_REASON_LABELS[reason] ?? reason).join("; ")}.</p>
       ) : null}
@@ -68,7 +84,7 @@ export function OrderRow({
       ) : null}
       {order.return_reason && order.status === "price_returned" ? <p className="text-xs text-danger">Returned: {order.return_reason}</p> : null}
       {order.notes ? <p className="text-xs">{order.notes}</p> : null}
-      {order.status !== "cancelled" ? <OrderProgress order={order} request={request} viewer={viewer} /> : null}
+      {order.status !== "cancelled" ? <OrderProgress order={order} request={request} viewer={viewer} dense={dense} /> : null}
       {order.cancel_reason ? <p className="text-xs text-muted-foreground">Cancelled: {order.cancel_reason}</p> : null}
 
       <div className="flex flex-wrap gap-2">

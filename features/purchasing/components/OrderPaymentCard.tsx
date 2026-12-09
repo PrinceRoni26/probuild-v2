@@ -12,7 +12,7 @@ import { balanceDue, paymentSummary } from "@/features/purchasing/utils/orderPro
 import type { OrderWithDeliveries, PurchasePaymentRow } from "@/types/app";
 
 /** Payment side of an order (purchaser or Accounting). Only shown to roles that may see payments. */
-export function OrderPaymentCard({ order, canVoid }: { order: OrderWithDeliveries; canVoid: boolean }) {
+export function OrderPaymentCard({ order, canVoid, dense = false }: { order: OrderWithDeliveries; canVoid: boolean; dense?: boolean }) {
   const [voiding, setVoiding] = useState<PurchasePaymentRow | null>(null);
   const { pending, run } = useRunAction();
   const p = paymentSummary(order);
@@ -20,7 +20,10 @@ export function OrderPaymentCard({ order, canVoid }: { order: OrderWithDeliverie
   const payments = [...order.payments].sort((a, b) => a.paid_on.localeCompare(b.paid_on));
 
   return (
-    <section aria-label="Payment" className="grid content-start gap-3 rounded-xl border bg-card p-4">
+    <section aria-label="Payment" className={dense ? "grid content-start gap-1.5" : "grid content-start gap-3 rounded-xl border bg-card p-4"}>
+      {dense ? (
+        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Payment · <span className="normal-case tracking-normal text-foreground tabular-nums">{formatPeso(p.paidCents)} of {formatPeso(p.totalCents)}</span></h4>
+      ) : (<>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="font-semibold text-brand-deep">Payment</h4>
         <span className="text-xs text-muted-foreground">Recorded by the purchaser or Accounting</span>
@@ -40,10 +43,11 @@ export function OrderPaymentCard({ order, canVoid }: { order: OrderWithDeliverie
           <p className="text-xs text-muted-foreground">Marker = value of what was delivered ({formatPeso(p.deliveredCents)})</p>
         ) : null}
       </div>
+      </>)}
       {payments.length ? (
-        <ul className="divide-y text-sm">
+        <ul className={dense ? "grid gap-1 text-sm" : "divide-y text-sm"}>
           {payments.map((payment) => (
-            <li key={payment.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+            <li key={payment.id} className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 ${dense ? "" : "py-2"}`}>
               <span className={payment.voided_at ? "text-muted-foreground line-through" : ""}>
                 {formatDate(payment.paid_on)} · {PAYMENT_METHOD_LABELS[payment.method]} · {payment.or_number}
               </span>

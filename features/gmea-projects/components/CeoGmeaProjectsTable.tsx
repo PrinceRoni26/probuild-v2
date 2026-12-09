@@ -65,7 +65,7 @@ export default function CeoGmeaProjectsTable({ projects, totalProjects = project
               : 0;
             const status = getCollectionStatus(project);
             return (
-              <div key={project.id} className="grid grid-cols-[1.1fr_1.2fr_.9fr_.9fr_.9fr_.9fr_1.2fr_.8fr_.65fr] items-center gap-4 px-4 py-3 text-[11px] hover:bg-slate-50/70">
+              <div key={project.id} data-row-card className="grid grid-cols-[1.1fr_1.2fr_.9fr_.9fr_.9fr_.9fr_1.2fr_.8fr_.65fr] items-center gap-4 px-4 py-3 text-[11px] hover:bg-slate-50/70">
                 <div className="flex min-w-0 items-start gap-2"><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: projectColor(project) }} /><div className="min-w-0"><p className="truncate font-semibold text-slate-950">{project.title}</p><p className="mt-0.5 truncate text-[11px] text-slate-500">{project.name}</p><span className="mt-1 inline-flex"><GmeaProjectStatusBadge status={project.status} /></span></div></div>
                 <div className="min-w-0"><p className="truncate font-medium text-slate-800">{project.client || "Client not set"}</p><p className="mt-0.5 truncate text-[11px] text-slate-500">{project.location || "Location not set"}</p></div>
                 <strong className="truncate font-semibold text-slate-900 tabular-nums">{formatMoney(summary.contract)}</strong>
@@ -74,7 +74,7 @@ export default function CeoGmeaProjectsTable({ projects, totalProjects = project
                 <strong className="truncate font-semibold text-slate-900 tabular-nums">{formatMoney(collection.outstanding)}</strong>
                 <div><p className="font-semibold text-slate-700">{progress}%</p><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${progress}%` }} /></div></div>
                 <span className={`truncate font-semibold ${statusStyles[status]}`}>{status}</span>
-                <Link href={`/gmea-projects/${project.id}`} className="font-semibold text-blue-700 hover:text-blue-900">View details</Link>
+                <Link data-row-link href={`/gmea-projects/${project.id}`} className="font-semibold text-blue-700 hover:text-blue-900">View details</Link>
               </div>
             );
           })}
@@ -108,7 +108,7 @@ function CeoGmeaProjectCards({ projects, totalProjects, totals, totalProgress }:
           const progress = summary.contract > 0 ? Math.min(100, Math.round((collection.received / summary.contract) * 100)) : 0;
           const status = getCollectionStatus(project);
           return (
-            <li key={project.id} className="grid gap-3 px-4 py-4 text-sm">
+            <li key={project.id} data-row-card className="grid gap-3 px-4 py-4 text-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-2">
                   <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: projectColor(project) }} />
@@ -128,7 +128,7 @@ function CeoGmeaProjectCards({ projects, totalProjects, totals, totalProgress }:
                 <p className="flex justify-between gap-2 text-xs"><span className={`font-semibold ${statusStyles[status]}`}>{status}</span><span className="font-semibold text-slate-700 tabular-nums">{progress}%</span></p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${progress}%` }} /></div>
               </div>
-              <Link href={`/gmea-projects/${project.id}`} className="flex min-h-11 items-center justify-center rounded-lg border border-slate-200 font-semibold text-blue-700 hover:bg-slate-50">View details</Link>
+              <Link data-row-link href={`/gmea-projects/${project.id}`} className="flex min-h-11 items-center justify-center rounded-lg border border-slate-200 font-semibold text-blue-700 hover:bg-slate-50">View details</Link>
             </li>
           );
         })}

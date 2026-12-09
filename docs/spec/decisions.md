@@ -1365,6 +1365,125 @@ Asked by the owner.
 - Checked at 390px for every role (CEO, estimator, site engineer, purchaser, accounting, GMEA, admin, payroll,
   employee): page width equals screen width and Next moves 1 → 2. Laptop and desktop unchanged.
 
+### D-119 — Work done vs money spent chart redesign; progress demo seed
+
+- Owner, 2026-12-09: did not like the chart (overlapping "10% done / 10.6% spent" labels, one lonely dot).
+- One percent axis (no dual axis), top rounded up to a step of 25 (10 for small values); dates on real time
+  ("Sep 16"), ticks kept ~70px apart. Work done = solid teal line with a soft area; Spent = dashed orange line.
+  Colours are two new tokens, `--chart-done` #0b8f85 and `--chart-spent` #c2410c (validated: lightness, chroma,
+  CVD ΔE 13.7, contrast ≥ 3:1 on white). The gap between the lines is shaded by whichever is ahead; the legend
+  names it "Spent ahead of work".
+- End labels right of the last point ("66% done", "68% spent"), pushed apart so they never overlap; rounded like
+  the header figures. Hover/tap shows a crosshair and a tooltip (date, both values to one decimal, and
+  "Spent N pts ahead" with a warning icon when spent leads by ≥ 5 points). A hidden table carries the numbers for
+  screen readers. With one update the two dots and labels show, plus "The trend line appears after the next
+  progress update". The SVG is drawn at its real width (ResizeObserver), so text stays 11–12px on phones.
+- `npm run seed:progress` (`scripts/seed-progress-demo.mjs`) adds "Garcia Residence": 12 weeks of progress
+  updates and 8 material orders with dated deliveries through the real RPCs, so the chart has a real curve.
+  `-- --reset` rebuilds only that project.
+
+### D-120 — "Spent" on the progress chart is all money spent; Request history as rows
+
+- Owner, 2026-12-09 ("alright do it"): "Spent" counted only delivered materials, so it left out labor and
+  other costs and did not match Cost tracking. Now it uses Cost tracking's "Actual" rule (D-046): an order
+  counts in full from its PO date (or first payment, whichever is earlier; engineers, who can't see POs, get
+  the first delivery or the recorded time instead), and an Accounting expense counts once the CEO approves it,
+  on its period end (or expense date). Share of the cost budget. Engineers don't see expenses (D-045), so their
+  chart counts orders only, and the subtitle and legend say so. Supersedes the "Spent" definition in D-119.
+- A one-line status above the chart: "On track", "Spending is N points ahead of the work" (≥ 5, warning),
+  or "Work is N points ahead of spending. Some costs may not be recorded yet" (≤ −10, info).
+- The progress demo seed now orders materials in batches (a PO three days before each delivery) and enters
+  weekly labor that the CEO approves, so spent runs ~10 points ahead early and is back in step now.
+- Request history (Purchases tab): one compact row per request — number, item, needed-by and suppliers,
+  status, received bar ("60 / 60 bag"), ordered value — with a column header on laptops and two-line rows on
+  phones, 10 a page. Tapping a row opens its full card underneath (orders, deliveries, payments, documents,
+  actions) without repeating the number, item and status (`RequestCard embedded`).
+
+### D-121 — Request history is a real table on laptops
+
+- Owner, 2026-12-09: "make the request history table design organized and clean." Refines D-120.
+- From 640px: a table with a header row — #, Item (with Unplanned / Above estimate / High priority badges),
+  Requested (who and when), Needed by, Supplier (and "N orders"), Received (bar + "150 / 150 sqm", green when
+  complete), Ordered (value, right-aligned), Status, and a chevron. Requested, Needed by and Supplier columns show
+  from 1280px; below that, needed-by and supplier sit under the item name. Clicking a row opens the full card in
+  a row underneath. Below 640px: one short card per request (D-117). 10 a page, search and status filter (D-089).
+
+### D-122 — Request history details without the clutter
+
+- Owner, 2026-12-09 ("look at this mess"): the opened row repeated the needed-by date and quantities, then stacked
+  an order card with a long warning, two big-number cards and a separate documents card.
+- Opened row now: one meta line ("Requested by … · purchaser …"), "Still to order" only when something is left,
+  then each order as one white card: "Order #157 · supplier · quote" on the left, "60 bag × ₱385.00 = ₱23,100.00"
+  on the right; the progress chips; a one-line warning ("₱23,100.00 owed for goods already delivered."); and three
+  plain columns — Delivery (date · qty · condition), Payment (paid of total, payments with Void, balance due or
+  Fully paid) and Documents (PO / receipt links with date and terms). Stacks on phones. Actions are unchanged.
+- `dense` prop on `OrderRow`, `OrderProgress`, `OrderDeliveryCard`, `OrderPaymentCard`, `OrderDocuments`; the
+  project page's other uses and the purchaser's side panel keep the full cards.
+
+### D-123 — Whole rows open their item; plainer progress wording; white estimate summary
+
+- Owner, 2026-12-09: rows should open from anywhere, not only the name, "in other role pages too".
+  A row or card that has a `data-row-link` link opens it from anywhere on it (the link stretches over the row;
+  other buttons and links in the row stay clickable on top). Rules live in `SHELL_LAYOUT_CSS` so they never drop
+  out while the dev server rebuilds styles. Applied to: Projects table and Project health (CEO, engineers), the
+  estimator's and site engineer's project cards, Unpaid POs rows (Accounting), GMEA projects, rentals, overview
+  and dashboard tables, and the CEO's GMEA projects list (table and cards).
+- Progress: no "points". The status line now reads e.g. "Spending is ahead of the work: 52% of the budget is spent,
+  but only 33% of the work is done"; the tooltip says "Spending ahead of the work"; updates show "+5% since last";
+  the post panel says "this update adds 5%". A folded "How to read this chart" explains the dots, the two lines and
+  the shading in plain words. Project health's watch text: "Spending ahead of work by N%"; health now also counts
+  approved expenses as spent (same as Cost tracking, D-120).
+- Estimate tab: the Contract price tile and the BOQ scope rows are white (bold scope rows) instead of light teal;
+  same for the estimator's BOQ section header and total row.
+
+### D-124 — Two charts on the CEO dashboard
+
+- Owner, 2026-12-09: two important charts above "Waiting for your decision".
+- **Budget used vs work done**: one row per active project with an approved estimate — an orange bar for the share
+  of the cost budget spent, a teal tick for work done, "67% spent · 66% done", and a warning line when spending
+  leads by 5% or more. Worst first, 6 shown, then "See all in Project health". Rows open the project's Progress tab.
+- **Money spent per week**: last 12 weeks (Monday to Sunday, Manila dates), live projects, stacked columns for
+  purchase orders (from PO or first payment date) and Accounting's approved expenses (period end). Total and this
+  week in the subtitle; hover or tap a week for its numbers; hidden table for screen readers.
+- Both use Cost tracking's "actual" rule. Tokens `--chart-materials` #0b8f85 and `--chart-labor` #6d5bd0 (validated
+  pair). Side by side from 1024px, stacked on phones.
+
+### D-125 — Clearer dashboard charts (refines D-124)
+
+- Owner, 2026-12-09: the week chart turned black on hover, and the budget chart (bar + tick) was hard to read.
+- **Work done vs budget spent**: one card per active project with the pesos ("₱815,400.00 spent of
+  ₱1,219,500.00 cost budget"), a verdict badge (On track / Slightly ahead by N% / Spending ahead by N% / Costs may be
+  missing / No progress yet), two bars on the same 0–100% scale — teal "work done" and orange "budget spent" — with
+  the value beside each bar, white cuts at 25/50/75%, and one plain sentence of advice. The subtitle says how many
+  projects need a look.
+- **Money spent per week**: the hover highlight is a light grey band (it was drawn with a class the stale dev
+  stylesheet did not have, so it showed black); each week's total sits on top of its column; a dashed line shows the
+  12-week weekly average, also given in the subtitle.
+
+### D-126 — Row clicks by one listener; budget chart as one grouped bar chart
+
+- Owner, 2026-12-09: clicking/hovering CEO project rows (Projects and Health) misbehaved, and the per-project
+  budget cards on the dashboard would not scale to many projects.
+- Rows and cards with an `a[data-row-link]` (D-123) now open through one app-wide click listener
+  (`features/shell/components/RowLinkClicks.tsx`) instead of stretching the link over the row with `::after`.
+  Clicks on buttons, links and fields inside a row keep their own action; selecting text does not navigate;
+  Ctrl/Cmd/Shift-click and middle-click open a new tab. CSS only adds the pointer cursor and the hover tint.
+- **Work done vs budget spent** is one grouped horizontal bar chart: a row per active project (name, compact
+  "₱47k of ₱243k", a teal work-done bar and an orange budget-spent bar on one 0–100% axis with values at the bar
+  ends, and a short status badge). Worst first, one roomy line per project, 5 a page with a compact "1–5 of 16  ‹ 1 / 4 ›"
+  pager, a small Show filter (Spending ahead / On track / No update or costs missing) and an "All in Health" link
+  (the searchable full list is Projects → Health). The weekly chart beside it stretches to the same card height
+  (never under 220px), and its average moved into the legend ("Weekly average (₱887k)"). No subtitle sentence (owner: removed). Rows have side padding and a rounded hover
+  tint; hovering shows a compact two-line card beside the pointer, inside the hovered row (done %, spent %,
+  "₱837k of ₱3.1M"; no advice text), so the rows around it stay readable;
+  clicking a row opens the project's Progress tab.
+- **Money spent per week** drops its subtitle (12-week total, average, this week) at the owner's request; the
+  average stays on the dashed line's label and the totals in the hover tooltip.
+- `npm run seed:portfolio` (scripts/seed-portfolio-demo.mjs) adds 14 small active projects in mixed states so the
+  chart can be checked with many projects; `-- --reset` rebuilds them, `-- --clear` removes them (marked by the
+  description "Portfolio demo project.").
+- Project health's note now reads "Spent = orders and approved expenses as a share of the cost budget" (D-120).
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

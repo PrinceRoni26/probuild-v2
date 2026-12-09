@@ -51,7 +51,7 @@ export function UnpaidProjectPos({ group, onBack, resetKey }: { group: UnpaidGro
           <div role="row" key={row.order.id}
             className="grid gap-2 px-4 py-3 lg:grid-cols-[minmax(0,1.4fr)_7rem_minmax(0,1.3fr)_7rem_11rem_8rem] lg:items-center lg:gap-4">
             <div role="cell" className="min-w-0">
-              <Link href={`/projects/${row.projectId}?tab=purchases`} className="font-medium text-primary underline underline-offset-4">{rowTitle(row)}</Link>
+              <Link data-row-link href={`/projects/${row.projectId}?tab=purchases`} className="font-medium text-primary underline underline-offset-4">{rowTitle(row)}</Link>
               <p className="text-sm text-muted-foreground">{row.order.supplier_name} · {row.termsText}</p>
             </div>
             <p role="cell" className="tabular-nums lg:text-right"><span className="text-muted-foreground lg:hidden">PO amount </span>{formatPeso(row.totalCents)}</p>

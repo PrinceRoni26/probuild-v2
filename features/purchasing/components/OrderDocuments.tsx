@@ -27,7 +27,7 @@ type Row = {
 };
 
 /** Every file on the order, labelled: a PO is an agreement, a receipt is a payment. */
-export function OrderDocuments({ order }: { order: OrderWithDeliveries }) {
+export function OrderDocuments({ order, dense = false }: { order: OrderWithDeliveries; dense?: boolean }) {
   const rows: Row[] = [
     ...order.pos.map((po) => ({
       key: `po-${po.id}`, kind: "po" as const, id: po.id, name: po.file_name,
@@ -48,6 +48,31 @@ export function OrderDocuments({ order }: { order: OrderWithDeliveries }) {
     const result = await getOrderDocumentUrlAction({ kind: row.kind, id: row.id });
     if (!result.ok) toast.error(result.error);
     else window.open(result.data, "_blank", "noopener");
+  }
+
+  if (dense) {
+    return (
+      <section aria-label="Documents" className="grid min-w-0 content-start gap-1.5">
+        <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Documents</h4>
+        <ul className="grid gap-1.5 text-sm">
+          {rows.map((row) => (
+            <li key={row.key} className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2", row.struck && "text-muted-foreground")}>
+              <span className={cn("mt-0.5 rounded px-1.5 text-[11px] font-semibold", row.kind === "po" ? "border bg-secondary text-secondary-foreground" : "bg-brand-soft text-primary")}>
+                {row.kind === "po" ? "PO" : "Receipt"}
+              </span>
+              <span className="min-w-0">
+                <button type="button" onClick={() => open(row)}
+                  className={cn("max-w-full truncate text-left font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", row.struck && "line-through")}>
+                  {row.name}
+                </button>
+                <span className="block truncate text-xs text-muted-foreground">{row.sub}</span>
+                {row.note ? <span className="block text-xs">{row.note}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
   }
 
   return (

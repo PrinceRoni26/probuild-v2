@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Upload } from "lucide-react";
+import { AlertTriangle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
@@ -22,13 +22,15 @@ export const seesPayments = (viewer: PurchaseViewer) => ["ceo", "purchaser", "ac
  * status chips, an "owed for delivered goods" warning, the two cards, and the documents.
  */
 export function OrderProgress({
-  order, request, viewer, compact = false,
+  order, request, viewer, compact = false, dense = false,
 }: {
   order: OrderWithDeliveries;
   request: RequestWithOrders;
   viewer: PurchaseViewer;
   /** Purchaser's side panel (D-104): no explanation paragraph. */
   compact?: boolean;
+  /** Request history (D-122): one-line warning and three plain columns instead of cards. */
+  dense?: boolean;
 }) {
   const [uploading, setUploading] = useState(false);
   if (!["approved", "issued", "settled"].includes(order.status)) return null;
@@ -53,11 +55,19 @@ export function OrderProgress({
         ) : null}
       </div>
 
-      {owed ? (
+      {owed && dense ? (
+        <p className="flex items-start gap-1.5 text-sm font-medium text-warning"><AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />{owed.headline}</p>
+      ) : owed ? (
         <Notice tone="warning"><strong>{owed.headline}</strong> {owed.detail}</Notice>
       ) : null}
 
-      {order.status !== "approved" ? (
+      {dense && order.status !== "approved" ? (
+        <div className={money ? "grid gap-x-6 gap-y-4 border-t pt-3 @2xl:grid-cols-3 [&>*]:min-w-0" : "grid gap-3 border-t pt-3"}>
+          <OrderDeliveryCard order={order} unit={request.unit} neededBy={request.needed_by} today={today} dense />
+          {money ? <OrderPaymentCard order={order} canVoid={actions.includes("voidPayment")} dense /> : null}
+          {money ? <OrderDocuments order={order} dense /> : null}
+        </div>
+      ) : order.status !== "approved" ? (
         <div className={money ? "grid gap-3 @xl:grid-cols-2 [&>*]:min-w-0" : "grid gap-3"}>
           <OrderDeliveryCard order={order} unit={request.unit} neededBy={request.needed_by} today={today} />
           {money ? <OrderPaymentCard order={order} canVoid={actions.includes("voidPayment")} /> : null}
@@ -70,7 +80,7 @@ export function OrderProgress({
         </p>
       )}
 
-      {money ? <OrderDocuments order={order} /> : null}
+      {money && !(dense && order.status !== "approved") ? <OrderDocuments order={order} dense={dense} /> : null}
 
       {uploading ? (
         <UploadDocumentDialog order={order} itemName={request.item_name} unit={request.unit} allowPo={allowPo}

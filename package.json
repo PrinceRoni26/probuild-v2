@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs && node --env-file=.env.local scripts/seed-bulk.mjs",
+    "seed:progress": "node --env-file=.env.local scripts/seed-progress-demo.mjs",
+    "seed:portfolio": "node --env-file=.env.local scripts/seed-portfolio-demo.mjs",
     "seed:vack": "node --env-file=.env.local scripts/seed-vack.mjs",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --remote --schema public > types/database.ts",
