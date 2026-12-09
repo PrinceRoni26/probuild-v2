@@ -1325,6 +1325,35 @@ Asked by the owner.
     tap a row or "Open all"; a search opens the matching items. The editor already started folded.
   - Project page count cards become one compact strip on phones.
 
+### D-115 — Accounting Things to Do on phones
+
+- Owner, 2026-12-09: the four count cards become one compact strip on phones (two per row: returned, PO payments due,
+  waiting for CEO, approved this month). Rows read like the purchaser's cards: title and note, then status and amount
+  on one line, then one full-width 44px button (Fix and resubmit / Record payment / Add labor). Amounts in Waiting
+  never wrap.
+- Tab bars (`SectionTabs`, used by Things to Do and the engineer/estimator homes) fill the width on phones and wrap
+  two per row when there are four, instead of hiding a tab past the edge.
+
+### D-116 — 44px touch targets on phones
+
+- 2026-12-09: below 640px every tappable control is at least 44px: the shared `Button` (all sizes, icon buttons
+  also 44px wide), text inputs, selects (`NativeSelect`, `FilterSelect`), page-bar buttons, `SectionTabs`, and the
+  segmented filter buttons (`min-h-9` controls get `max-sm:min-h-11`). Tablet and desktop keep their compact sizes.
+
+### D-117 — Phone layouts for the remaining roles (laptop and desktop unchanged)
+
+- Owner, 2026-12-09: "do what's best for mobile only in all roles; laptop to desktop stays the same." Below 640px:
+  - Site engineer project cards: name, location, status, one line (progress %, deliveries to record) and
+    **Open project**; the bars and three-figure row show from 640px.
+  - Estimator estimate cards: name, status, contract price, a warning only when above the budget ceiling, and the
+    one action button; steps, ceiling, date and bar show from 640px.
+  - Project and Operating Expenses: one card per expense (kind and status, what, date and where, amount, the CEO's
+    note when returned, one full-width main button, the proof link and Cancel). From 640px the table of D-096/D-099
+    is unchanged.
+  - GMEA wide tables (project expenses and collections, rental expenses, rentals, report details, income tables)
+    stack each row as a card with column names on the left (`PhoneCards` + `.phone-cards` rules in the shell style
+    tag); from 640px they are the same tables.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

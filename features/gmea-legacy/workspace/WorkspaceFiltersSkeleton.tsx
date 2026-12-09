@@ -4,7 +4,7 @@ export default function WorkspaceFiltersSkeleton({ tabs = 3, tabLabels, filters 
   tabs?: number; tabLabels?: readonly string[]; filters?: boolean; filterCount?: number;
 }) {
   return <>
-    {tabs > 0 && <div className="flex flex-wrap gap-2 px-[18px] py-[14px]">{Array.from({ length: tabs }, (_, index) => <div key={index} className="relative inline-flex min-h-9 items-center gap-2 px-3 py-2 text-[13px]">
+    {tabs > 0 && <div className="flex flex-wrap gap-2 px-[18px] py-[14px]">{Array.from({ length: tabs }, (_, index) => <div key={index} className="relative inline-flex min-h-9 max-sm:min-h-11 items-center gap-2 px-3 py-2 text-[13px]">
       <span className="invisible">{tabLabels?.[index] ?? "All records"}</span><span className="invisible text-[11px]">0</span><SkeletonBlock className="absolute inset-0 h-full w-full rounded-[5px]!" />
     </div>)}</div>}
     {filters && <div className="flex flex-wrap items-end gap-3 px-[18px] py-4">

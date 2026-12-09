@@ -52,7 +52,45 @@ export function ExpenseTable({ expenses, variant, lookup, role = "accounting" }:
 
   return (
     <>
-      <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
+      {/* Phones (D-117): one card per expense — what, amount, status, then one main button; the table from 640px up. */}
+      <ul className="divide-y sm:hidden" aria-label="Expenses">
+        {pages.pageItems.map((expense) => {
+          const voided = expense.status === "voided";
+          const returned = expense.status === "returned";
+          const open = role === "accounting" && (returned || expense.status === "submitted");
+          const ceoVoid = role === "ceo" && expense.status === "approved";
+          const where = variant === "project" && lookup ? allocationText(expense, lookup) : expense.payee;
+          return (
+            <li key={expense.id} className={cn("grid gap-2 px-4 py-3", returned && "bg-attention/10")}>
+              <div className="flex items-center justify-between gap-2">
+                <KindTag category={expense.category} />
+                <StatusBadge {...TABLE_STATUS[expense.status]} />
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={cn("font-semibold break-words", voided && "text-muted-foreground line-through")}>{expenseWhatOnly(expense)}</p>
+                  <p className="text-sm break-words text-muted-foreground">{[expenseWhenOnly(expense), where].filter(Boolean).join(" · ")}</p>
+                </div>
+                <p className={cn("shrink-0 font-semibold whitespace-nowrap tabular-nums", voided && "text-muted-foreground line-through")}>{formatPesoValue(expense.amount)}</p>
+              </div>
+              {returned ? <p className="text-sm text-danger">{statusNote(expense)}</p> : null}
+              {returned && open ? <Button className="h-11 w-full" onClick={() => openExpense({ expense })}>Fix and resubmit</Button> : null}
+              {!returned && open ? <Button variant="outline" className="h-11 w-full" onClick={() => openExpense({ expense })}>Edit</Button> : null}
+              {ceoVoid ? <Button variant="outline" className="h-11 w-full" onClick={() => setCancelling(expense)}>Void</Button> : null}
+              <div className="flex items-center justify-between gap-2">
+                <button type="button" onClick={() => openExpenseProof(expense.id)} title={expense.proof_file_name}
+                  aria-label={`Open proof: ${proofLabel(expense.proof_file_name)}`}
+                  className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-sm text-left text-sm text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <Paperclip aria-hidden className="size-3.5 shrink-0" />
+                  <span className="truncate">{proofLabel(expense.proof_file_name)}</span>
+                </button>
+                {open ? <Button variant="ghost" className="shrink-0 text-muted-foreground" onClick={() => setCancelling(expense)}>Cancel</Button> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="overflow-x-auto max-sm:hidden" style={{ contain: "inline-size" }}>
       <div role="table" aria-label="Expenses" style={{ minWidth: "58rem" }} className="divide-y">
         <div role="row" style={COLS} className="grid gap-3 px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           <span role="columnheader">{variant === "project" ? "Kind" : "Type"}</span>

@@ -101,7 +101,7 @@ export function PublicSiteShell({
           </span>
           <span className="flex shrink-0 items-center gap-1">
             <button type="button" onClick={() => setOnboarding(true)}
-              className="min-h-9 rounded-md px-2 font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              className="min-h-9 max-sm:min-h-11 rounded-md px-2 font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               {ready && sender.name ? "Change" : "Add my details"}
             </button>
             {ready && projectId ? <SiteNotifications projectId={projectId} mine={mine} phone={sender.phone} /> : null}

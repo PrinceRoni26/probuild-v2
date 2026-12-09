@@ -1,4 +1,5 @@
 "use client";
+import { PhoneCards } from "@/components/app/PhoneCards";
 
 import { useState } from "react";
 import { Eye, Pencil } from "lucide-react-gmea";
@@ -63,7 +64,7 @@ export default function GmeaCollectionsSection({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200" style={{ contain: "inline-size" }}>
-        <table data-row-hover="none" className="w-full min-w-[900px] text-left text-sm">
+        <PhoneCards><table data-row-hover="none" className="w-full min-w-[900px] text-left text-sm">
           <thead className="bg-slate-50 text-xs font-semibold text-slate-600 [&_th]:py-4">
             <tr>
               <th className="w-12 p-3 text-center">#</th>
@@ -113,7 +114,7 @@ export default function GmeaCollectionsSection({
               </tr>
             </tfoot>
           )}
-        </table>
+        </table></PhoneCards>
       </div>
 
       {open && (

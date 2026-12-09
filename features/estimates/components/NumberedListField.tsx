@@ -49,7 +49,7 @@ export function NumberedListField({
               <span className="w-6 shrink-0 pt-2 text-right text-sm text-muted-foreground tabular-nums">{index + 1}.</span>
               {/* Grows to fit long items (e.g. payment terms) instead of cutting them off. */}
               <textarea aria-label={`${label} ${index + 1}`} value={item} maxLength={300} rows={1} placeholder={index === 0 ? placeholder : undefined}
-                className="field-sizing-content min-h-9 w-full min-w-0 resize-none rounded-md border border-input bg-transparent px-2.5 py-1.5 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="field-sizing-content min-h-9 max-sm:min-h-11 w-full min-w-0 resize-none rounded-md border border-input bg-transparent px-2.5 py-1.5 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 onChange={(e) => save(items.map((entry, i) => (i === index ? e.target.value.replace(/\n/g, " ") : entry)))}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") { e.preventDefault(); insertAfter(index); }

@@ -96,7 +96,7 @@ export function DecisionQueue({ items, decided }: { items: DecisionItem[]; decid
             {TABS.map((entry) => (
               <button key={entry.key} type="button" aria-pressed={entry.key === tab} onClick={() => setTab(entry.key)}
                 className={cn(
-                  "flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "flex min-h-9 max-sm:min-h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   entry.key === tab ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
                 )}>
                 {entry.label}

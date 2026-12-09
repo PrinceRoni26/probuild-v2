@@ -98,7 +98,7 @@ export function FilterSelect({ label, value, onChange, options, allLabel }: {
     <label className="flex min-w-0 items-center gap-2 text-sm">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}
-        className="h-10 min-w-0 max-w-[14rem] rounded-lg border border-input bg-card px-3 text-sm transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+        className="h-10 min-w-0 max-w-[14rem] rounded-lg max-sm:h-11 border border-input bg-card px-3 text-sm transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
         <option value="">{allLabel ?? "All"}</option>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>

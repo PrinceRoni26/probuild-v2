@@ -38,12 +38,17 @@ function ProjectCard({ card }: { card: SiteCard | EstimateCard }) {
       </div>
       {card.kind === "site" ? (
         <>
-          <div className="grid gap-1">
+          {/* Phones: one summary line instead of the bars and figures (D-117). */}
+          <p className="text-sm sm:hidden">
+            <span className="font-semibold tabular-nums">{card.progress === null ? "No progress yet" : `${card.progress}% done`}</span>
+            {card.toRecord ? <span className="font-semibold text-warning"> · {card.toRecord} to record</span> : null}
+          </p>
+          <div className="grid gap-1 max-sm:hidden">
             <Bar label="Progress" value={card.progress} className="bg-chart-2" />
             <Bar label="Spent" value={card.spent} className={card.spent !== null && card.progress !== null && card.spent - card.progress >= 5 ? "bg-danger" : "bg-primary"} />
           </div>
           {/* Short one-line labels, values on a shared bottom line, so the three columns stay level. */}
-          <dl className="grid grid-cols-3 gap-2 text-sm">
+          <dl className="grid grid-cols-3 gap-2 text-sm max-sm:hidden">
             {([["Purchases", card.openPurchases, "Open purchase requests"], ["To record", card.toRecord, "Deliveries to record"], ["Ends", card.ends, "End date"]] as const).map(([label, value, full]) => (
               <div key={label} className="flex flex-col justify-between gap-0.5" title={full}>
                 <dt className="truncate text-muted-foreground">{label}</dt>
@@ -54,7 +59,7 @@ function ProjectCard({ card }: { card: SiteCard | EstimateCard }) {
         </>
       ) : (
         <>
-          <ol className="grid grid-cols-3 gap-2" aria-label="Estimate steps">
+          <ol className="grid grid-cols-3 gap-2 max-sm:hidden" aria-label="Estimate steps">
             {STEPS.map((step, index) => (
               <li key={step} className="grid gap-1">
                 <span aria-hidden className={cn("h-1 rounded-full", index <= card.step ? "bg-primary" : "bg-border")} />

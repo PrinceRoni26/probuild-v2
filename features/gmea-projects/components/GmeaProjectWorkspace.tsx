@@ -113,7 +113,7 @@ export default function GmeaProjectWorkspace({
             aria-current={tab === label ? "page" : undefined}
             onClick={() => setTab(label)}
             className={
-              "flex min-h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring " +
+              "flex min-h-9 max-sm:min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring " +
               (tab === label
                 ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground")

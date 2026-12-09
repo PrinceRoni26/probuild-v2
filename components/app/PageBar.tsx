@@ -14,7 +14,7 @@ export function pageNumbers(page: number, pageCount: number): (number | "gap")[]
   return list.flatMap((n, index) => (index > 0 && n - list[index - 1] > 1 ? ["gap" as const, n] : [n]));
 }
 
-const cell = "inline-flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const cell = "inline-flex h-9 min-w-9 max-sm:h-11 max-sm:min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /**
  * Numbered page bar used by every list (design.md): "Showing 1–25 of 140" and ‹ 1 2 3 … 6 ›.

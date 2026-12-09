@@ -1,4 +1,5 @@
 "use client";
+import { PhoneCards } from "@/components/app/PhoneCards";
 
 import { useState } from "react";
 import type { RentalIncomeRecord } from "@/features/gmea-rentals/incomeTypes";
@@ -13,7 +14,7 @@ export default function GmeaRentalIncomeTransactionsTable({ transactions }: { tr
   const [selected, setSelected] = useState<RentalIncomeRecord | null>(null);
   const rentals = [...new Map(transactions.map(transaction => [transaction.rental.id, transaction.rental])).values()];
   return <><div className="overflow-x-auto" style={{ contain: "inline-size" }}>
-    <table className={`${styles.table} ${tableStyles.incomeTable}`}>
+    <PhoneCards><table className={`${styles.table} ${tableStyles.incomeTable}`}>
       <caption className="sr-only">Rental income payments. Total Amount is the confirmed rental charge. Total is collected in the selected month. Select a company name for payment history.</caption>
       <thead><tr>{["Payment Date", "Company Name", "Location", "Amount", "Total Amount", "Total", "Mode of Payment"].map(label =>
         <th scope="col" key={label}>{label}</th>)}
@@ -41,7 +42,7 @@ export default function GmeaRentalIncomeTransactionsTable({ transactions }: { tr
           <td>{payment.method || "Not recorded"}</td>
         </tr>)}</tbody>;
       })}
-    </table>
+    </table></PhoneCards>
     {!rentals.length && <p role="status" className={styles.empty}>No payments received for this month and these filters.</p>}
   </div>{!!rentals.length && <p className="text-xs text-slate-500">Total Amount is the confirmed rental charge. Total is collected this month. Select a company name for payment history.</p>}
   {selected && <GmeaRentalIncomePaymentHistory rental={selected} onClose={() => setSelected(null)} />}</>;

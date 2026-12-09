@@ -1,4 +1,5 @@
 "use client";
+import { PhoneCards } from "@/components/app/PhoneCards";
 import { useState } from "react";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react-gmea";
 import { useSWRConfig } from "swr";
@@ -91,7 +92,7 @@ export default function GmeaExpensesSection({
         </div>
       </div>
       <div className="overflow-x-auto rounded-xl border border-slate-200" style={{ contain: "inline-size" }}>
-        <table data-row-hover="none" className="w-full min-w-[1120px] text-left text-sm">
+        <PhoneCards><table data-row-hover="none" className="w-full min-w-[1120px] text-left text-sm">
           <thead className="bg-slate-50 text-xs font-semibold text-slate-600 [&_th]:py-4">
             <tr>
               {[
@@ -187,7 +188,7 @@ export default function GmeaExpensesSection({
               </tr>
             )}
           </tbody>
-        </table>
+        </table></PhoneCards>
       </div>
       <Pagination {...pages} label="expenses" />
       {editor?.expense?.workbook_balance ? (

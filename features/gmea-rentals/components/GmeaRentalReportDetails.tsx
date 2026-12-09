@@ -1,3 +1,4 @@
+import { PhoneCards } from "@/components/app/PhoneCards";
 import {
   equipmentProfitability,
   reportSummary,
@@ -98,7 +99,7 @@ export function GmeaRentalEquipmentProfitability({
         </p>
       </div>
       <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
-        <table className="min-w-[680px] w-full text-left text-sm">
+        <PhoneCards><table className="min-w-[680px] w-full text-left text-sm">
           <thead className="border-y border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">
             <tr>
               <th className="px-5 py-3">Equipment</th>
@@ -146,7 +147,7 @@ export function GmeaRentalEquipmentProfitability({
               </tr>
             )}
           </tbody>
-        </table>
+        </table></PhoneCards>
       </div>
     </section>
   );

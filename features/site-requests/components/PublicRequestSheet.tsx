@@ -152,7 +152,7 @@ export function PublicRequestSheet({
 
         <p className="text-sm text-muted-foreground">
           Sending as <strong className="text-foreground">{sender.name || "—"}</strong>{sender.phone ? ` · ${sender.phone}` : ""}{" "}
-          <button type="button" onClick={onChangeSender} className="min-h-9 font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <button type="button" onClick={onChangeSender} className="min-h-9 max-sm:min-h-11 font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             Change
           </button>
         </p>

@@ -1,4 +1,5 @@
 "use client";
+import { PhoneCards } from "@/components/app/PhoneCards";
 import { useMemo, useState } from "react";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react-gmea";
 import { useSWRConfig } from "swr";
@@ -141,7 +142,7 @@ export default function GmeaRentalExpensesSection({
         </div>
       </div>
       <div className="overflow-x-auto rounded-xl border border-slate-200" style={{ contain: "inline-size" }}>
-        <table className="w-full min-w-[1050px] text-left text-sm">
+        <PhoneCards><table className="w-full min-w-[1050px] text-left text-sm">
           <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
             <tr>
               {[
@@ -259,7 +260,7 @@ export default function GmeaRentalExpensesSection({
               </tr>
             )}
           </tbody>
-        </table>
+        </table></PhoneCards>
       </div>
       {editor !== undefined && (
         <GmeaRentalExpenseForm

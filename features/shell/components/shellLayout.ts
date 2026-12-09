@@ -1,5 +1,5 @@
 /**
- * App shell layout (D-106, D-109): the sidebar beside the page at 15rem wide, and on phones the menu as a drawer that
+ * App shell layout (D-106, D-109, D-117): the sidebar beside the page at 15rem wide, and on phones the menu as a drawer that
  * slides in from the left over a dimmed backdrop. Rendered as a <style> tag by AppSidebar, not built into the app's
  * style sheet, so it is in every page's HTML and never drops out while the dev server rebuilds styles.
  * 48rem = Tailwind's md breakpoint.
@@ -27,6 +27,24 @@ export const SHELL_LAYOUT_CSS = `
     opacity: 0; pointer-events: none; transition: opacity 250ms ease-out;
   }
   .app-drawer-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+}
+/* Wide tables as cards on phones (PhoneCards, D-117). */
+@media (max-width: 639.98px) {
+  .phone-cards { overflow-x: visible !important; contain: none !important; }
+  .phone-cards table { min-width: 0 !important; width: 100% !important; table-layout: auto !important; }
+  .phone-cards thead { display: none; }
+  .phone-cards table, .phone-cards tbody, .phone-cards tfoot, .phone-cards tr { display: block; }
+  .phone-cards tbody > tr, .phone-cards tfoot > tr { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .phone-cards tbody > tr > *, .phone-cards tfoot > tr > * {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 0.2rem 0 !important; border: 0 !important; text-align: right; white-space: normal !important; max-width: none !important;
+  }
+  .phone-cards tbody > tr > *:first-child { text-align: left; font-weight: 600; }
+  .phone-cards tbody > tr > *[data-label]:not([data-label=""])::before,
+  .phone-cards tfoot > tr > *[data-label]:not([data-label=""])::before {
+    content: attr(data-label); flex-shrink: 0; text-align: left; font-weight: 400; font-size: 0.8125rem; color: var(--muted-foreground);
+  }
+  .phone-cards tbody > tr > *:empty, .phone-cards tfoot > tr > *:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-drawer, .app-drawer[data-open="true"], .app-drawer-backdrop { transition: none; }

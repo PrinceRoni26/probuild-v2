@@ -54,7 +54,7 @@ export function OvertimePage({ items, projects, viewerId, canFile, isCeo, seesAl
         <div role="group" aria-label="Show" className="flex w-fit gap-1 rounded-lg bg-muted p-1">
           {([["mine", "Mine"], ["everyone", "Everyone"]] as const).map(([key, label]) => (
             <button key={key} type="button" aria-pressed={scope === key} onClick={() => setScope(key)}
-              className={cn("flex min-h-9 items-center rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              className={cn("flex min-h-9 max-sm:min-h-11 items-center rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 scope === key ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}>
               {label}
             </button>

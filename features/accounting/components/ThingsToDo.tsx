@@ -13,6 +13,7 @@ import { KindTag } from "@/features/accounting/components/KindTag";
 import { useAccountingDialogs } from "@/features/accounting/components/AccountingDialogs";
 import { ArrowRight } from "lucide-react";
 import { Pagination, usePagination } from "@/components/app/Pagination";
+import { StatStrip } from "@/components/app/StatStrip";
 import { SectionPanel, SectionTabs, useSectionTabs } from "@/components/app/SectionTabs";
 
 type Data = ReturnType<typeof thingsToDo>;
@@ -53,7 +54,14 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
   const tabs = useSectionTabs(SECTIONS, first);
   return (
     <div className="grid gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Phones: one compact strip instead of four cards (D-115). */}
+      <StatStrip columns={2} items={[
+        { label: "Returned by CEO", value: tiles.returnedCount, accent: tiles.returnedCount > 0 },
+        { label: "PO payments due", value: formatPeso(tiles.dueCents), accent: tiles.dueCents > 0 },
+        { label: "Waiting for CEO", value: tiles.waitingCount },
+        { label: "Approved this month", value: formatPeso(tiles.approvedMonthCents) },
+      ]} />
+      <div className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
         <Stat label="Returned by CEO" value={tiles.returnedCount} emphasis={tiles.returnedCount > 0}
           hint={tiles.returnedCount ? <span className="text-danger">Fix and resubmit</span> : "Nothing returned"} />
         <Stat label="PO payments due in 7 days" value={formatPeso(tiles.dueCents)} emphasis={tiles.dueCents > 0}
@@ -82,7 +90,7 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                       <p className="text-sm text-danger">CEO: “{expense.return_reason}”</p>
                     </div>
                     <span className="font-semibold tabular-nums">{formatPesoValue(expense.amount)}</span>
-                    <Button onClick={() => openExpense({ expense })}>Fix and resubmit</Button>
+                    <Button className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => openExpense({ expense })}>Fix and resubmit</Button>
                   </li>
                 ))}
               </ul>
@@ -103,9 +111,12 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                         {row.owedForDeliveredCents > 0 && row.owedForDeliveredCents === row.unpaidCents ? " · all delivered" : ""}
                       </p>
                     </div>
-                    <StatusBadge label={row.due.label} tone={row.due.tone} />
-                    <span className="font-semibold tabular-nums">{formatPeso(row.unpaidCents)}</span>
-                    <Button onClick={() => openPayment(row)}>Record payment</Button>
+                    {/* Phones: status and amount on one line, then one full-width button (D-115). */}
+                    <div className="flex items-center justify-between gap-2 sm:contents">
+                      <StatusBadge label={row.due.label} tone={row.due.tone} />
+                      <span className="font-semibold tabular-nums">{formatPeso(row.unpaidCents)}</span>
+                    </div>
+                    <Button className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => openPayment(row)}>Record payment</Button>
                   </li>
                 ))}
               </ul>
@@ -117,7 +128,7 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
             {data.labor.length === 0 ? <Empty>Labor is up to date on every active project.</Empty> : (
               <><ul className="divide-y">
                 {laborPages.pageItems.map(({ project, gap }) => (
-                  <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <li key={project.id} className="grid gap-2 px-4 py-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
                     <div className="min-w-0">
                       <p className="font-medium">
                         {project.name}{gap.kind === "none_yet" ? "" : ` · week ${shortDate(gap.from)} – ${shortDate(gap.to)}`}
@@ -129,7 +140,7 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                       </p>
                     </div>
                     {gap.kind === "returned" ? <span className="text-sm text-muted-foreground">See returned</span> : (
-                      <Button variant="outline" onClick={() => openExpense({ projectId: project.id, category: "labor" })}>
+                      <Button variant="outline" className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => openExpense({ projectId: project.id, category: "labor" })}>
                         {gap.kind === "none_yet" ? "Add first labor entry" : "Add labor"}
                       </Button>
                     )}
@@ -147,7 +158,7 @@ export function ThingsToDo({ data, projectNames, today }: { data: Data; projectN
                 <li key={expense.id} className="grid gap-0.5 px-4 py-3">
                   <p className="flex justify-between gap-3 font-medium">
                     <span className="min-w-0">{expense.project_id ? `${where(expense)}` : "Overhead"} · {expenseWhat(expense)}</span>
-                    <span className="tabular-nums">{formatPesoValue(expense.amount)}</span>
+                    <span className="shrink-0 whitespace-nowrap tabular-nums">{formatPesoValue(expense.amount)}</span>
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {[expense.category === "labor" && expense.worker_count ? `${expense.worker_count} workers` : null,

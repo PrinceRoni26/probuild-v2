@@ -31,7 +31,7 @@ export default function GmeaRentalDeleteButton({ kind, id, version, name, detail
     }
   }
   return <>
-    <button type="button" disabled={pending} aria-busy={pending} aria-label={pending ? `Deleting ${kind}: ${name}` : `Delete ${kind}: ${name}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60" onClick={() => { setError(""); setOpen(true); }}>{pending ? <LoaderCircle size={14} className="shrink-0 animate-spin" aria-hidden="true" /> : <Trash2 size={14} aria-hidden="true" />}{pending ? "Deleting…" : "Delete"}</button>
+    <button type="button" disabled={pending} aria-busy={pending} aria-label={pending ? `Deleting ${kind}: ${name}` : `Delete ${kind}: ${name}`} className="inline-flex min-h-9 max-sm:min-h-11 items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60" onClick={() => { setError(""); setOpen(true); }}>{pending ? <LoaderCircle size={14} className="shrink-0 animate-spin" aria-hidden="true" /> : <Trash2 size={14} aria-hidden="true" />}{pending ? "Deleting…" : "Delete"}</button>
     {open && <GmeaRentalsDialog compact title={`Delete ${kind}?`} description={`Remove ${name}.`} pending={pending} error={error} saveLabel="Delete" danger onClose={() => setOpen(false)} onSave={() => void remove()}>
       <p className="text-sm text-slate-600">{kind === "rental" ? "This permanently deletes the rental, its equipment assignments, payment history, and linked expenses. Dashboard totals will be recalculated." : "This permanently deletes the equipment. Equipment linked to rental or expense records must be deactivated instead."}</p>
     </GmeaRentalsDialog>}

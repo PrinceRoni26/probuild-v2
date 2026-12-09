@@ -1,4 +1,5 @@
 "use client";
+import { PhoneCards } from "@/components/app/PhoneCards";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -146,7 +147,7 @@ export default function GmeaRentalWorkspace({
               aria-current={tab === label ? "page" : undefined}
               onClick={() => setTab(label)}
               className={
-                "flex min-h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring " +
+                "flex min-h-9 max-sm:min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring " +
                 (tab === label
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground")
@@ -177,7 +178,7 @@ export default function GmeaRentalWorkspace({
             </div>
             <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
               <div className="overflow-x-auto" style={{ contain: "inline-size" }}>
-                <table className="w-full min-w-[720px] text-left text-sm">
+                <PhoneCards><table className="w-full min-w-[720px] text-left text-sm">
                   <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                       <th className="px-5 py-3.5">Equipment</th>
@@ -211,7 +212,7 @@ export default function GmeaRentalWorkspace({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></PhoneCards>
               </div>
             </div>
             {rental.notes && (

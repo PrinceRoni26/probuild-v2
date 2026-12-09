@@ -92,7 +92,7 @@ export function PurchaserBoard({ items, stats, userId }: { items: BoardItem[]; s
                   aria-pressed={active}
                   onClick={() => setTab(entry.key)}
                   className={cn(
-                    "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium sm:min-h-9 sm:rounded-md sm:border-0 sm:px-3",
+                    "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium sm:min-h-9 max-sm:min-h-11 sm:rounded-md sm:border-0 sm:px-3",
                     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     active ? "border-primary bg-brand-soft text-primary sm:bg-card sm:text-foreground sm:shadow-xs" : "bg-card text-muted-foreground hover:text-foreground sm:bg-transparent",
                   )}
