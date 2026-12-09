@@ -30,6 +30,11 @@ export const SHELL_LAYOUT_CSS = `
 }
 /* Wide tables as cards on phones (PhoneCards, D-117). */
 @media (max-width: 639.98px) {
+  /* D-118: a one-column grid may shrink to the screen; without this, one wide child (a card, a toolbar) stretched
+     the grid, the page grew wider than the phone, and the page bar's Next button ended up off-screen. */
+  main .grid:not([class^="grid-cols-"]):not([class*=" grid-cols-"]):not([style*="grid-template-columns"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .phone-cards { overflow-x: visible !important; contain: none !important; }
   .phone-cards table { min-width: 0 !important; width: 100% !important; table-layout: auto !important; }
   .phone-cards thead { display: none; }

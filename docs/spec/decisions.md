@@ -1354,6 +1354,17 @@ Asked by the owner.
     stack each row as a card with column names on the left (`PhoneCards` + `.phone-cards` rules in the shell style
     tag); from 640px they are the same tables.
 
+### D-118 — No sideways overflow on phones (pagination stays on screen)
+
+- Owner, 2026-12-09: "unresponsive" when tapping a page number, especially for engineers on Projects. Cause: a
+  grid with an implicit single column grew to its widest child (min-content), so the page scrolled sideways and
+  the **Next** button sat off-screen.
+- Below 640px, every `.grid` inside `main` without explicit columns gets `grid-template-columns: minmax(0, 1fr)`
+  (shell style tag), and wide tables sit in `contain: inline-size` scroll wrappers. Page bars highlight the tapped
+  page at once, load in a transition and scroll back to the top of the list.
+- Checked at 390px for every role (CEO, estimator, site engineer, purchaser, accounting, GMEA, admin, payroll,
+  employee): page width equals screen width and Next moves 1 → 2. Laptop and desktop unchanged.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.
