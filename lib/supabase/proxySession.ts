@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
 import { canAccessPath, isOpenPath, isPublicPath, ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
+import { SESSION_HEADER, encodeSessionHeader } from "@/lib/auth/sessionHeader";
 
 function redirectTo(
   request: NextRequest,
@@ -20,8 +21,10 @@ function redirectTo(
 
 /** Refreshes the Supabase session and enforces the central route registry. */
 export async function enforceRouteAccess(request: NextRequest) {
+  // Never trust a session header sent by the browser: only this proxy sets it (D-111).
+  request.headers.delete(SESSION_HEADER);
   // Open pages need no session; skip the profile lookup entirely.
-  if (isOpenPath(request.nextUrl.pathname)) return NextResponse.next({ request });
+  if (isOpenPath(request.nextUrl.pathname)) return NextResponse.next({ request: { headers: request.headers } });
   let response = NextResponse.next({ request });
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,19 +42,27 @@ export async function enforceRouteAccess(request: NextRequest) {
   );
 
   const pathname = request.nextUrl.pathname;
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims verifies the access token's signature locally when the project uses asymmetric signing keys
+  // (no round trip to Supabase Auth); otherwise it asks the Auth server, like getUser did (D-111).
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub ?? null;
 
   let role: AppRole | null = null;
-  if (user) {
+  if (userId) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role, is_active")
-      .eq("id", user.id)
+      .select("id, username, full_name, role, is_active")
+      .eq("id", userId)
       .maybeSingle();
     if (profile?.is_active) {
       role = profile.role;
+      // Hand the verified user to the page so it does not ask Supabase again (lib/auth/session.ts).
+      request.headers.set(SESSION_HEADER, encodeSessionHeader({
+        userId, profile: { id: profile.id, username: profile.username, full_name: profile.full_name, role: profile.role },
+      }));
+      const refreshed = response;
+      response = NextResponse.next({ request: { headers: request.headers } });
+      refreshed.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
     } else {
       await supabase.auth.signOut();
       if (!isPublicPath(pathname)) {

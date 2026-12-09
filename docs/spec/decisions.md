@@ -1276,6 +1276,22 @@ Asked by the owner.
   dialogs, pricing and quotation, the CEO's approve/return sheet, overtime, users, catalog, projects, and the GMEA
   forms.
 
+### D-111 — Faster page loads: fewer trips to Supabase
+
+- 2026-12-09, owner reported 3–5 s page loads when deployed. Most of that time is spent waiting on Supabase one
+  trip after another; each trip costs the distance between the server and the database.
+- Signed-in user checked once per request: the proxy verifies the user (`auth.getClaims()`, local when the project
+  uses asymmetric JWT signing keys) and reads the profile, then passes it to the page in the `x-probuild-session`
+  request header (`lib/auth/sessionHeader.ts`). `getSession()` reads that header instead of repeating the Auth and
+  profile lookups. The proxy deletes any copy the browser sends, on every route including open ones. Pages still
+  guard with `requireRole`, and RLS and RPC checks are unchanged. Trade-off: with asymmetric keys, a session revoked
+  elsewhere stays usable until its access token expires (default 1 hour); deactivating a profile still takes
+  effect on the next request because the proxy reads `is_active` every time.
+- Project list in one query (latest progress embedded), project workspace and site engineer home run their
+  queries side by side instead of in sequence.
+- Not code: the server (Vercel function region) should run in the same region as the Supabase project. A
+  mismatch (Vercel's default is Washington, D.C., `iad1`) adds roughly 0.2–0.3 s to every trip.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

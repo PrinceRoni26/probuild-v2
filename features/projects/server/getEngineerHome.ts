@@ -12,11 +12,12 @@ export async function getEngineerHome(userId: string) {
   const projects = await getProjectList();
   // Requests of live projects only, not every project's history (D-053).
   const liveIds = projects.filter((project) => ["planning", "active", "on_hold"].includes(project.status)).map((project) => project.id);
-  const { requests } = await getPurchaseRequests({ projectIds: liveIds });
   const ids = projects.map((project) => project.id);
   const approvedIds = projects.map((project) => project.approved_estimate_id).filter((id): id is string => Boolean(id));
 
-  const [{ data: approved }, { data: open }, { data: updates }] = await Promise.all([
+  // All at once, not one after another (D-111).
+  const [{ requests }, { data: approved }, { data: open }, { data: updates }] = await Promise.all([
+    getPurchaseRequests({ projectIds: liveIds }),
     approvedIds.length ? supabase.from("estimates").select("project_id, total").in("id", approvedIds) : Promise.resolve({ data: [] }),
     ids.length
       ? supabase.from("estimates").select("project_id, status, total, submitted_at, return_reason")

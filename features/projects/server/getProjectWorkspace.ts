@@ -56,11 +56,10 @@ function normalizeEstimate(row: EstimateQueryRow): EstimateWithItems {
 /** Everything a project page needs, read through RLS as the signed-in user. */
 export async function getProjectWorkspace(projectId: string, session: Session): Promise<ProjectWorkspace | null> {
   const supabase = await createClient();
-  const { data: project } = await supabase.from("projects").select("*").eq("id", projectId).maybeSingle();
-  if (!project) return null;
-
   const seesExpenses = session.profile.role === "ceo" || session.profile.role === "accounting";
-  const [estimates, purchases, progress, documents, people, expenses] = await Promise.all([
+  // The project and everything on it in one go (D-111); RLS returns nothing if the user may not see the project.
+  const [{ data: project }, estimates, purchases, progress, documents, people, expenses] = await Promise.all([
+    supabase.from("projects").select("*").eq("id", projectId).maybeSingle(),
     supabase
       .from("estimates")
       .select("*, boq:estimate_boq_items(*, lines:estimate_items(*)), files:estimate_files(*)")
@@ -83,6 +82,7 @@ export async function getProjectWorkspace(projectId: string, session: Session): 
     getPeople(),
     seesExpenses ? getExpenses({ projectId }) : Promise.resolve([] as ExpenseWithAllocations[]),
   ]);
+  if (!project) return null;
   if (estimates.error) throw new Error(`Failed to load estimates. ${estimates.error.message}`);
   if (purchases.error) throw new Error(`Failed to load purchases. ${purchases.error.message}`);
 

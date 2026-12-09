@@ -4,30 +4,27 @@ import type { PersonOption, ProjectRow } from "@/types/app";
 
 export type ProjectListItem = ProjectRow & { latestProgress: number | null };
 
-/** Projects visible to the signed-in user (RLS decides). */
+/**
+ * Projects visible to the signed-in user (RLS decides), each with its latest progress percent.
+ * One round trip (D-111): the latest non-voided update comes embedded with each project.
+ */
 export async function getProjectList({ includeArchived = false } = {}): Promise<ProjectListItem[]> {
   const supabase = await createClient();
-  let query = supabase.from("projects").select("*").order("created_at", { ascending: false });
+  let query = supabase
+    .from("projects")
+    .select("*, progress_updates(overall_percent)")
+    .is("progress_updates.voided_at", null)
+    .order("created_at", { ascending: false })
+    .order("progress_date", { referencedTable: "progress_updates", ascending: false })
+    .order("created_at", { referencedTable: "progress_updates", ascending: false })
+    .limit(1, { referencedTable: "progress_updates" });
   if (!includeArchived) query = query.neq("status", "archived");
   const { data: projects, error } = await query;
   if (error) throw new Error(`Failed to load projects. ${error.message}`);
-  // Only the listed projects' updates, not every update ever posted (D-053).
-  const ids = (projects ?? []).map((project) => project.id);
-  const { data: progress } = ids.length
-    ? await supabase
-      .from("progress_updates")
-      .select("project_id, overall_percent")
-      .in("project_id", ids)
-      .is("voided_at", null)
-      .order("progress_date", { ascending: false })
-      .order("created_at", { ascending: false })
-    : { data: [] as { project_id: string; overall_percent: number }[] };
-
-  const latest = new Map<string, number>();
-  for (const row of progress ?? []) {
-    if (!latest.has(row.project_id)) latest.set(row.project_id, Number(row.overall_percent));
-  }
-  return (projects ?? []).map((project) => ({ ...project, latestProgress: latest.get(project.id) ?? null }));
+  return (projects ?? []).map(({ progress_updates: latest, ...project }) => ({
+    ...(project as ProjectRow),
+    latestProgress: latest?.[0] ? Number(latest[0].overall_percent) : null,
+  }));
 }
 
 /** Active people for names and pickers. */

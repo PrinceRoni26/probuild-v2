@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { SESSION_HEADER, decodeSessionHeader } from "@/lib/auth/sessionHeader";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_HOME, type AppRole } from "@/lib/auth/routeAccess";
 
@@ -13,8 +15,13 @@ export type SessionProfile = {
 
 export type Session = { userId: string; profile: SessionProfile };
 
-/** Current signed-in, active user (read once per request). */
+/**
+ * Current signed-in, active user (read once per request). Normally the proxy has already verified it and passed it
+ * in a request header (D-111); without that header (a route the proxy skips) it is looked up here.
+ */
 export const getSession = cache(async (): Promise<Session | null> => {
+  const fromProxy = decodeSessionHeader((await headers()).get(SESSION_HEADER));
+  if (fromProxy) return fromProxy;
   const supabase = await createClient();
   const {
     data: { user },
