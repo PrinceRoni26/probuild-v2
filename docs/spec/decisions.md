@@ -1490,7 +1490,8 @@ Asked by the owner.
 - `npm run seed:fresh` (scripts/seed-fresh.mjs) runs, stopping at the first error: clear-data (asks for the
   Supabase project ref unless `-- --yes`) → seed-demo → seed-progress-demo → seed-portfolio-demo → seed-vack →
   seed-overtime-demo (new; 9 overtime requests: approved, returned, waiting). The 24 bulk projects are left out.
-- clear-data now also clears site requests (lines, photos) and overtime requests, which it missed before.
+- clear-data now also clears overtime requests, which it missed before. (Site requests were dropped in
+  20261124000003; site requests now live in purchase_requests with photos in purchase_request_photos.)
   Kept as before: accounts and profiles, push subscriptions, the cost catalog and all GMEA data.
 
 ## Pending proposals (Claude → owner)

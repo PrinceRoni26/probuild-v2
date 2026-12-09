@@ -4,7 +4,7 @@
 //   npm run clear:demo -- --yes     no prompt (for scripts)
 //
 // Deletes: projects, estimates (items, BOQ, files), purchase requests/orders/POs/
-// deliveries/payments, site requests, overtime requests, progress updates, project documents,
+// deliveries/payments, overtime requests, progress updates, project documents,
 // expenses (project and overhead), notifications, the public site feed, their audit rows, and every file in
 // the project storage buckets. This includes records made by hand, not just seeded ones.
 //
@@ -39,9 +39,6 @@ const TABLES = [
   "purchase_order_pos",
   "purchase_deliveries",
   "purchase_orders",
-  "site_request_photos",
-  "site_request_lines",
-  "site_requests",
   "purchase_request_photos",
   "purchase_requests",
   "overtime_requests",
