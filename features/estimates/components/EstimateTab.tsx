@@ -10,9 +10,10 @@ import { QuotationSummary } from "@/features/estimates/components/QuotationSumma
 import { estimateMoney, estimateVat, vatText } from "@/features/estimates/utils/quotation";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
 import { CeoEstimateReview } from "@/features/estimates/components/CeoEstimateReview";
+import { PracticeReturnButton } from "@/features/tutorial/components/PracticeReturnButton";
 import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
 import type { EstimateWithItems, ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
-import type { CatalogItemRow, MaterialFormulaRow } from "@/types/app";
+import type { CatalogItemRow, MaterialNoteRow } from "@/types/app";
 
 function EstimateHeading({ estimate, workspace, title }: { estimate: EstimateWithItems; workspace: ProjectWorkspace; title: string }) {
   return (
@@ -67,7 +68,7 @@ function ReadOnlyEstimate({ estimate, workspace, title }: { estimate: EstimateWi
   );
 }
 
-export function EstimateTab({ workspace, catalog, formulas }: { workspace: ProjectWorkspace; catalog: CatalogItemRow[]; formulas: MaterialFormulaRow[] }) {
+export function EstimateTab({ workspace, catalog, notes }: { workspace: ProjectWorkspace; catalog: CatalogItemRow[]; notes: MaterialNoteRow[] }) {
   const { project, openEstimate, approvedEstimate, viewer } = workspace;
   const canEdit = canEstimate(viewer.role) && viewer.isEstimateEngineer && project.status === "planning";
   const editing = canEdit && (!openEstimate || openEstimate.status !== "submitted");
@@ -89,7 +90,8 @@ export function EstimateTab({ workspace, catalog, formulas }: { workspace: Proje
           estimate={openEstimate}
           seed={openEstimate ? null : approvedEstimate}
           catalog={catalog}
-          formulas={formulas}
+          notes={notes}
+          practice={project.is_practice}
         />
       </section>,
     );
@@ -111,8 +113,11 @@ export function EstimateTab({ workspace, catalog, formulas }: { workspace: Proje
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
+        {canEdit && openEstimate.status === "submitted" && project.is_practice ? (
+          <PracticeReturnButton estimateId={openEstimate.id} version={openEstimate.version} />
+        ) : null}
         {ceoReviews ? (
-          <CeoEstimateReview projectId={project.id} estimate={openEstimate} catalog={catalog} formulas={formulas}
+          <CeoEstimateReview projectId={project.id} estimate={openEstimate} catalog={catalog} notes={notes}
             money={money} vatLabel={vatLabel(openEstimate)} replacesBaseline={Boolean(approvedEstimate)}
             engineers={workspace.people.filter((person) => canRunSite(person.role))}
             defaultSiteEngineerId={project.site_engineer_id}>

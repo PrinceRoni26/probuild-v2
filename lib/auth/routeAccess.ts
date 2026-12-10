@@ -58,7 +58,7 @@ export const ROLE_HOME: Record<AppRole, string> = {
 
 export type NavIcon =
   | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home"
-  | "accounting" | "overhead" | "unpaid" | "expenses" | "overtime";
+  | "accounting" | "overhead" | "unpaid" | "expenses" | "overtime" | "tutorial";
 
 /** Sidebar sections, in display order. Each section is separated by a divider (D-049). */
 export const NAV_GROUPS = [
@@ -108,6 +108,8 @@ export const ROUTES: readonly RouteRule[] = [
   // Overtime requests (D-092): everyone but the admin files; only the CEO approves.
   { prefix: "/overtime", roles: ["ceo", ...OVERTIME_ROLES], nav: { label: "Overtime", icon: "overtime", group: "main" } },
   { prefix: "/home", roles: ["employee"] }, // old placeholder; redirects to /overtime
+  // Estimator tutorial (D-139): guided tour on a practice project. Other roles get theirs later.
+  { prefix: "/tutorial", roles: ESTIMATOR_ROLES, nav: { label: "Tutorial", icon: "tutorial", group: "account" } },
   { prefix: "/settings", roles: ALL_ROLES, nav: { label: "Settings", icon: "settings", group: "account" } },
 ];
 

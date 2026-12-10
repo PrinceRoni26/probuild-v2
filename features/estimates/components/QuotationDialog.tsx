@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { Download, FileDown } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { TourSlot } from "@/features/tutorial/components/TourSlot";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NumberedListField } from "@/features/estimates/components/NumberedListField";
 import type { EstimateEditorApi } from "@/features/estimates/hooks/useEstimateEditor";
@@ -31,6 +32,7 @@ export function QuotationDialog({
           <DialogTitle>Generate quotation PDF</DialogTitle>
           <DialogDescription>Check the exclusions and terms printed on the quotation.</DialogDescription>
         </DialogHeader>
+        <TourSlot id="quote-dialog" className="shrink-0 border-b px-5 py-3" />
 
         <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto overscroll-contain px-5 py-4">
           <NumberedListField label="Exclusions" addLabel="Add exclusion" placeholder="e.g. Glass works (materials and labor)"

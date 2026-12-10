@@ -9,8 +9,8 @@ import { validateFields } from "@/lib/fieldErrors";
 import { formatPeso } from "@/lib/money";
 import { DEFAULT_LOCATIONS } from "@/features/catalog/utils/catalogSearch";
 import { draftLineCents, type DraftLine } from "@/features/estimates/utils/estimateLines";
-import { FormulaPanel } from "@/features/estimates/components/FormulaPanel";
-import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import { MaterialNotepad } from "@/features/estimates/components/MaterialNotepad";
+import type { NoteBook } from "@/features/estimates/hooks/useNoteBook";
 import type { CostCategory } from "@/types/app";
 
 const TYPES: { value: CostCategory; label: string }[] = [
@@ -27,11 +27,11 @@ type LineValues = Pick<DraftLine, "description" | "category" | "unit" | "locatio
  * cost catalog is not changed.
  */
 export function LineEditDialog({
-  line, locations, formulas, onSave, onClose,
+  line, locations, notes, onSave, onClose,
 }: {
   line: DraftLine;
-  /** "Use formula" for a catalog material (D-133). */
-  formulas?: FormulaBook;
+  /** The notepad for a catalog material (D-141). */
+  notes?: NoteBook;
   locations: string[];
   onSave: (values: LineValues) => void;
   onClose: () => void;
@@ -40,7 +40,7 @@ export function LineEditDialog({
     description: line.description, category: line.category, unit: line.unit, location: line.location,
     quantity: line.quantity, unitCost: line.unitCost, notes: line.notes,
   });
-  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [notepadOpen, setNotepadOpen] = useState(false);
   const set = <K extends keyof LineValues>(key: K, value: LineValues[K]) => setForm((current) => ({ ...current, [key]: value }));
   const cents = draftLineCents({ ...line, ...form });
   const places = [...new Set([...locations, ...DEFAULT_LOCATIONS])];
@@ -86,14 +86,12 @@ export function LineEditDialog({
                 onChange={(e) => set("unitCost", e.target.value)} />
             </FormField>
           </div>
-          {formulas && line.catalogItemId ? (
-            formulaOpen ? (
-              <FormulaPanel catalogItemId={line.catalogItemId} itemName={form.description} unit={form.unit} book={formulas}
-                onClose={() => setFormulaOpen(false)}
-                onUse={(quantity) => { set("quantity", quantity); setFormulaOpen(false); }} />
+          {notes && line.catalogItemId ? (
+            notepadOpen ? (
+              <MaterialNotepad catalogItemId={line.catalogItemId} itemName={form.description} book={notes} onClose={() => setNotepadOpen(false)} />
             ) : (
-              <button type="button" className="w-fit text-sm font-medium text-primary underline-offset-2 hover:underline" onClick={() => setFormulaOpen(true)}>
-                {formulas.get(line.catalogItemId) ? "Use formula" : "Add a formula for this material"}
+              <button type="button" className="w-fit text-sm font-medium text-primary underline-offset-2 hover:underline" onClick={() => setNotepadOpen(true)}>
+                {notes.has(line.catalogItemId) ? "Open your notepad" : "Notepad for this material"}
               </button>
             )
           ) : null}

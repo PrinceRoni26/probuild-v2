@@ -46,6 +46,14 @@ export async function removePrivateFile(bucket: StorageBucket, path: string) {
   await storageAdmin().from(bucket).remove([path]);
 }
 
+/** Removes many files of one bucket (e.g. everything of an erased project, D-140). */
+export async function removePrivateFiles(bucket: StorageBucket, paths: string[]) {
+  for (let start = 0; start < paths.length; start += 100) {
+    const { error } = await storageAdmin().from(bucket).remove(paths.slice(start, start + 100));
+    if (error) console.error(`Could not remove files from ${bucket}`, error);
+  }
+}
+
 export async function createDownloadUrl(bucket: StorageBucket, path: string, fileName: string) {
   const { data, error } = await storageAdmin()
     .from(bucket)

@@ -1,13 +1,13 @@
 "use client";
 
 import { forwardRef, useState } from "react";
-import { Calculator, Plus } from "lucide-react";
+import { NotebookPen, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/app/FormField";
 import { formatPeso, lineTotalCents, parsePesoToCents, parseQuantityToHundredths } from "@/lib/money";
-import { FormulaPanel } from "@/features/estimates/components/FormulaPanel";
-import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import { MaterialNotepad } from "@/features/estimates/components/MaterialNotepad";
+import type { NoteBook } from "@/features/estimates/hooks/useNoteBook";
 import type { CatalogItemRow, CostCategory } from "@/types/app";
 
 export type EntryValues = {
@@ -33,13 +33,13 @@ const NEW_ITEM_CATEGORIES: { value: CostCategory; label: string }[] = [
 export const PickerEntryBar = forwardRef<HTMLInputElement, {
   initial: EntryValues;
   busy: boolean;
-  /** The viewer's material formulas (D-133); "Use formula" shows for catalog items. */
-  formulas?: FormulaBook;
+  /** The viewer's material notepads (D-141); "Notepad" shows for catalog items. */
+  notes?: NoteBook;
   onAdd: (values: EntryValues) => void;
   onCancel: () => void;
-}>(function PickerEntryBar({ initial, busy, formulas, onAdd, onCancel }, firstFieldRef) {
+}>(function PickerEntryBar({ initial, busy, notes, onAdd, onCancel }, firstFieldRef) {
   const [form, setForm] = useState(initial);
-  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [notepadOpen, setNotepadOpen] = useState(false);
   const set = <K extends keyof EntryValues>(key: K, value: EntryValues[K]) => setForm((current) => ({ ...current, [key]: value }));
   const isNew = !form.catalogItem;
   const qty = parseQuantityToHundredths(form.quantity);
@@ -96,16 +96,14 @@ export const PickerEntryBar = forwardRef<HTMLInputElement, {
           <Button type="submit" disabled={!ready} loading={busy} className="w-full sm:w-auto"><Plus /> Add to estimate</Button>
         </div>
       </div>
-      {!isNew && formulas ? (
-        formulaOpen ? (
-          <FormulaPanel catalogItemId={form.catalogItem!.id} itemName={form.name} unit={form.unit} book={formulas}
-            onClose={() => setFormulaOpen(false)}
-            onUse={(quantity) => { set("quantity", quantity); setFormulaOpen(false); }} />
+      {!isNew && notes ? (
+        notepadOpen ? (
+          <MaterialNotepad catalogItemId={form.catalogItem!.id} itemName={form.name} book={notes} onClose={() => setNotepadOpen(false)} />
         ) : (
           <button type="button" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline"
-            onClick={() => setFormulaOpen(true)}>
-            <Calculator className="size-4" aria-hidden />
-            {formulas.get(form.catalogItem!.id) ? "Use formula" : "Add a formula for this material"}
+            onClick={() => setNotepadOpen(true)}>
+            <NotebookPen className="size-4" aria-hidden />
+            {notes.has(form.catalogItem!.id) ? "Open your notepad" : "Notepad for this material"}
           </button>
         )
       ) : null}

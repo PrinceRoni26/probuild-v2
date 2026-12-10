@@ -5,6 +5,7 @@ import { ChevronLeft, MapPin, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { saveCatalogItemAction } from "@/actions/catalog";
 import { Button } from "@/components/ui/button";
+import { TourSlot } from "@/features/tutorial/components/TourSlot";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,7 @@ import { formatPeso, toCents } from "@/lib/money";
 import { DEFAULT_LOCATIONS, searchCatalog, WORK_TYPES, workTypeFitsScope } from "@/features/catalog/utils/catalogSearch";
 import { PickerEntryBar, type EntryValues } from "@/features/estimates/components/PickerEntryBar";
 import type { DraftBoqItem, DraftLine } from "@/features/estimates/utils/estimateLines";
-import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import type { NoteBook } from "@/features/estimates/hooks/useNoteBook";
 import type { CatalogItemRow } from "@/types/app";
 
 type TypeFilter = "all" | "materials" | "labor" | "equipment";
@@ -33,10 +34,10 @@ export type PickedLine = Pick<DraftLine, "catalogItemId" | "description" | "cate
  * An item that is not in the catalog can be added as a new item (and saved to the catalog).
  */
 export function MaterialPicker({
-  boq, initialBoqKey, initialLocation, catalog, locations, canSaveToCatalog, usedIds, formulas, onAdd, onClose,
+  boq, initialBoqKey, initialLocation, catalog, locations, canSaveToCatalog, usedIds, notes, onAdd, onClose,
 }: {
-  /** The viewer's own material formulas (D-133). */
-  formulas?: FormulaBook;
+  /** The viewer's own material notepads (D-141). */
+  notes?: NoteBook;
   /** Catalog items already used in this estimate: listed first (D-079). */
   usedIds: string[];
   boq: DraftBoqItem[];
@@ -141,7 +142,7 @@ export function MaterialPicker({
   }
 
   const entryBar = entry ? (
-    <PickerEntryBar key={entry.catalogItem?.id ?? `new-${entry.name}`} ref={qtyRef} initial={entry} busy={busy} formulas={formulas}
+    <PickerEntryBar key={entry.catalogItem?.id ?? `new-${entry.name}`} ref={qtyRef} initial={entry} busy={busy} notes={notes}
       onAdd={add} onCancel={() => { setEntry(null); searchRef.current?.focus(); }} />
   ) : null;
 
@@ -165,6 +166,7 @@ export function MaterialPicker({
             </DialogDescription>
           )}
         </DialogHeader>
+        <TourSlot id="material-picker" className="max-h-56 shrink-0 overflow-y-auto border-b px-5 py-3" />
 
         {step === "where" ? (
           <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-5 py-4">

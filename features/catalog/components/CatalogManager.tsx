@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Calculator, ChevronRight, Pencil, Plus, Search } from "lucide-react";
+import { ChevronRight, NotebookPen, Pencil, Plus, Search } from "lucide-react";
 import type { CatalogItemInput } from "@/actions/catalog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,10 +12,10 @@ import { formatPesoValue } from "@/lib/money";
 import { categoryLabel } from "@/features/estimates/utils/estimateLines";
 import { matchesQuery, workTypesOf } from "@/features/catalog/utils/catalogSearch";
 import { CatalogItemDialog, catalogForm } from "@/features/catalog/components/CatalogItemDialog";
-import { FormulaPanel } from "@/features/estimates/components/FormulaPanel";
-import { useFormulaBook, type FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import { MaterialNotepad } from "@/features/estimates/components/MaterialNotepad";
+import { useNoteBook, type NoteBook } from "@/features/estimates/hooks/useNoteBook";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import type { CatalogItemRow, MaterialFormulaRow } from "@/types/app";
+import type { CatalogItemRow, MaterialNoteRow } from "@/types/app";
 import { FilterSelect } from "@/components/app/ListControls";
 import { Pagination, usePagination } from "@/components/app/Pagination";
 
@@ -23,11 +23,11 @@ import { Pagination, usePagination } from "@/components/app/Pagination";
  * Cost catalog (D-055, D-067): one folding group per work type, like the BOQ items. Groups start
  * folded; searching opens every group that has a match.
  */
-export function CatalogManager({ items, formulas }: { items: CatalogItemRow[]; formulas: MaterialFormulaRow[] }) {
+export function CatalogManager({ items, notes }: { items: CatalogItemRow[]; notes: MaterialNoteRow[] }) {
   const [form, setForm] = useState<CatalogItemInput | null>(null);
-  // Your own material formulas (D-133, D-136): set them up here, use them in "Add material".
-  const book = useFormulaBook(formulas);
-  const [formulaFor, setFormulaFor] = useState<CatalogItemRow | null>(null);
+  // Your own notepad per material (D-141): write the solving here or from "Add material".
+  const book = useNoteBook(notes);
+  const [notepadFor, setNotepadFor] = useState<CatalogItemRow | null>(null);
   const [query, setQuery] = useState("");
   const [openTypes, setOpenTypes] = useState<Set<string>>(() => new Set());
   const [category, setCategory] = useState("");
@@ -100,7 +100,7 @@ export function CatalogManager({ items, formulas }: { items: CatalogItemRow[]; f
                           <th className="w-48" />
                         </tr>
                       </thead>
-                      <GroupRows rows={group.rows} book={book} onEdit={(item) => setForm(catalogForm(item))} onFormula={setFormulaFor} />
+                      <GroupRows rows={group.rows} book={book} onEdit={(item) => setForm(catalogForm(item))} onNotepad={setNotepadFor} />
                     </table>
                   </div>
                 ) : null}
@@ -111,14 +111,14 @@ export function CatalogManager({ items, formulas }: { items: CatalogItemRow[]; f
         </div>
       )}
 
-      {formulaFor ? (
-        <Dialog open onOpenChange={(open) => !open && setFormulaFor(null)}>
-          <DialogContent className="sm:max-w-lg">
+      {notepadFor ? (
+        <Dialog open onOpenChange={(open) => !open && setNotepadFor(null)}>
+          <DialogContent className="sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Formula · {formulaFor.name}</DialogTitle>
-              <DialogDescription>Only you see your formula. Use it in an estimate from Add material or Edit line.</DialogDescription>
+              <DialogTitle>Notepad · {notepadFor.name}</DialogTitle>
+              <DialogDescription>Your own solving for this material. Only you see it; open it again from Add material or Edit line.</DialogDescription>
             </DialogHeader>
-            <FormulaPanel catalogItemId={formulaFor.id} itemName={formulaFor.name} unit={formulaFor.unit} book={book} onClose={() => setFormulaFor(null)} />
+            <MaterialNotepad catalogItemId={notepadFor.id} itemName={notepadFor.name} book={book} onClose={() => setNotepadFor(null)} tall />
           </DialogContent>
         </Dialog>
       ) : null}
@@ -128,11 +128,11 @@ export function CatalogManager({ items, formulas }: { items: CatalogItemRow[]; f
 }
 
 /** One work type's items, 10 a page. */
-function GroupRows({ rows, book, onEdit, onFormula }: {
+function GroupRows({ rows, book, onEdit, onNotepad }: {
   rows: CatalogItemRow[];
-  book: FormulaBook;
+  book: NoteBook;
   onEdit: (item: CatalogItemRow) => void;
-  onFormula: (item: CatalogItemRow) => void;
+  onNotepad: (item: CatalogItemRow) => void;
 }) {
   const pages = usePagination(rows, { resetKey: rows.map((row) => row.id).join(",") });
   return (
@@ -149,10 +149,9 @@ function GroupRows({ rows, book, onEdit, onFormula }: {
             <td className="px-2 py-2 text-muted-foreground">{item.unit}</td>
             <td className="px-2 py-2 text-right tabular-nums">{formatPesoValue(item.unit_cost)}</td>
             <td className="px-2 py-2 text-right whitespace-nowrap">
-              <Button size="sm" variant="ghost" onClick={() => onFormula(item)}
-                aria-label={`${book.get(item.id) ? "Your formula" : "Add a formula"} for ${item.name}`}
-                className={book.get(item.id) ? "text-primary" : undefined}>
-                <Calculator /> {book.get(item.id) ? "Formula" : "Add formula"}
+              <Button size="sm" variant="ghost" onClick={() => onNotepad(item)}
+                aria-label={`Notepad for ${item.name}`} className={book.has(item.id) ? "text-primary" : undefined}>
+                <NotebookPen /> Notepad
               </Button>
               <Button size="sm" variant="ghost" onClick={() => onEdit(item)}><Pencil /> Edit</Button>
             </td>

@@ -14,7 +14,7 @@ import { DocumentsList } from "@/features/documents/components/DocumentsList";
 import { CostsTab } from "@/features/costs/components/CostsTab";
 import { ExpensesTab } from "@/features/accounting/components/ExpensesTab";
 import { getCatalog } from "@/features/catalog/server/getCatalog";
-import { getMyFormulas } from "@/features/estimates/server/getMyFormulas";
+import { getMyNotes } from "@/features/estimates/server/getMyNotes";
 import { toCents } from "@/lib/money";
 import { currentSpentPct, progressSeries } from "@/features/progress/utils/progressSeries";
 
@@ -37,7 +37,7 @@ export default async function ProjectPage({
   // The estimator builds the estimate; the CEO may edit a submitted one before deciding (D-131).
   const needsCatalog = tab === "estimate" && project.status === "planning"
     && (viewer.isEstimateEngineer || (viewer.role === "ceo" && workspace.openEstimate?.status === "submitted"));
-  const [catalog, formulas] = needsCatalog ? await Promise.all([getCatalog({ activeOnly: true }), getMyFormulas()]) : [[], []];
+  const [catalog, notes] = needsCatalog ? await Promise.all([getCatalog({ activeOnly: true }), getMyNotes()]) : [[], []];
   const baselineCents = workspace.approvedEstimate ? toCents(workspace.approvedEstimate.total) : 0;
 
   return (
@@ -45,7 +45,7 @@ export default async function ProjectPage({
       <ProjectHeader workspace={workspace} tab={tab} />
       <TabPanel currentHref={`/projects/${project.id}?tab=${tab}`} fallback={<TabContentSkeleton />}>
       {tab === "overview" ? <ProjectOverview workspace={workspace} /> : null}
-      {tab === "estimate" ? <EstimateTab workspace={workspace} catalog={catalog} formulas={formulas} /> : null}
+      {tab === "estimate" ? <EstimateTab workspace={workspace} catalog={catalog} notes={notes} /> : null}
       {tab === "purchases" ? <PurchasesTab workspace={workspace} /> : null}
       {tab === "progress" ? (
         <ProgressList

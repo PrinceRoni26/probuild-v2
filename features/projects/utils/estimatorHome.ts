@@ -15,6 +15,8 @@ export type EstimatorCard = {
   id: string; name: string; location: string; client: string | null;
   stage: EstimatorStage; estimateCents: Cents | null;
   returnReason: string | null; date: string | null; href: string;
+  /** A tutorial practice project (D-139): shown with a badge, left out of "Your move" and the counts. */
+  practice: boolean;
 };
 
 export const STAGE: Record<EstimatorStage, { label: string; tone: BadgeTone; action: string; step: number }> = {
@@ -54,12 +56,14 @@ export function buildEstimatorHome(input: {
       returnReason: open?.status === "returned" ? open.return_reason : null,
       date: open?.status === "submitted" ? open.submitted_at : open?.updated_at ?? null,
       href: `/projects/${project.id}?tab=estimate`,
+      practice: project.is_practice,
     };
   }).sort((a, b) => CARD_ORDER.indexOf(a.stage) - CARD_ORDER.indexOf(b.stage) || a.name.localeCompare(b.name));
 
-  const moves = MOVE_ORDER.map((stage) => ({ stage, cards: cards.filter((card) => card.stage === stage) }))
+  const real = cards.filter((card) => !card.practice);
+  const moves = MOVE_ORDER.map((stage) => ({ stage, cards: real.filter((card) => card.stage === stage) }))
     .filter((group) => group.cards.length > 0);
-  const count = (...stages: EstimatorStage[]) => cards.filter((card) => stages.includes(card.stage)).length;
+  const count = (...stages: EstimatorStage[]) => real.filter((card) => stages.includes(card.stage)).length;
 
   return {
     cards,

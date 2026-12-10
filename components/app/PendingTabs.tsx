@@ -42,8 +42,10 @@ function isPlainClick(event: MouseEvent) {
 
 /** A tab link. Class names are strings so server components can render it. */
 export function TabLink({
-  href, active, className, activeClassName, inactiveClassName, children,
+  href, active, className, activeClassName, inactiveClassName, children, dataTour,
 }: {
+  /** Target for the tutorial's guided tour (D-139). */
+  dataTour?: string;
   href: string;
   active: boolean;
   className?: string;
@@ -57,6 +59,7 @@ export function TabLink({
   const [intent, setIntent] = useState(false);
   return (
     <Link
+      data-tour={dataTour}
       href={href}
       scroll={false}
       // Load the whole tab in the background once the pointer or keyboard reaches it, so the

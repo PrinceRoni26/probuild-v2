@@ -22,6 +22,11 @@ export function throwIfRpcError(error: RpcError): void {
   if (!error.code || ["P0001", "42501", "PT409", "28000"].includes(error.code)) {
     throw new UserError(error.message);
   }
+  // The database function is missing or older than the app: a migration was not applied.
+  if (error.code === "PGRST202" || error.code === "42883") {
+    console.error("RPC missing", error);
+    throw new UserError("The database needs an update. Run the latest migrations (supabase db push), then try again.");
+  }
   if (error.code === "23514" || error.code === "22P02" || error.code === "23502") {
     throw new UserError("Some of the values entered are not valid.");
   }

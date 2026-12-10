@@ -12,7 +12,7 @@ import { useEstimateAutosave } from "@/features/estimates/hooks/useEstimateAutos
 import { draftQuote, type DraftQuote } from "@/features/estimates/utils/quotation";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
 
-export function useEstimateEditor(projectId: string, estimate: EstimateWithItems | null, seed: EstimateWithItems | null) {
+export function useEstimateEditor(projectId: string, estimate: EstimateWithItems | null, seed: EstimateWithItems | null, practice = false) {
   const startBoq = () => {
     const source = estimate ?? seed;
     return source?.boq.length ? draftFromBoq(source.boq) : [];
@@ -122,13 +122,15 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
       return;
     }
     const ok = await confirm({
-      title: "Submit this estimate to the CEO?",
-      description: "You cannot edit it while it is under review. You can withdraw it before the CEO reviews it.",
+      title: practice ? "Submit this practice estimate?" : "Submit this estimate to the CEO?",
+      description: practice
+        ? "This is practice: nothing is sent to the CEO. You will see what happens while an estimate is under review."
+        : "You cannot edit it while it is under review. You can withdraw it before the CEO reviews it.",
       confirmLabel: "Submit to CEO",
     });
     if (!ok) return;
     const latest = autosave.target() ?? target;
-    run(() => submitEstimateAction({ id: latest.id, version: latest.version }), { success: "Estimate submitted to the CEO.", key: "submit" });
+    run(() => submitEstimateAction({ id: latest.id, version: latest.version }), { success: practice ? "Practice estimate submitted. Nothing was sent to the CEO." : "Estimate submitted to the CEO.", key: "submit" });
   }
 
   async function discard() {

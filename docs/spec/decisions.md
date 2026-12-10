@@ -1643,6 +1643,57 @@ Asked by the owner.
 - The CEO has the longest menu (9 links + Settings); it now fits from 680px of window height (checked at 650, 680,
   700 and 768). On a shorter window the menu still scrolls as a fallback. The phone drawer is unchanged.
 
+### D-139 — Estimator tutorial: a guided tour on a practice project
+
+- Owner, 2026-12-10: estimators get "Tutorial" in the sidebar (`/tutorial`, registered in `routeAccess`). Other roles
+  get theirs later. Nothing starts by itself; the tour runs only from that page. English.
+- The page lists four lessons (1. Create a project, 2. Build the estimate, 3. Formulas and pricing, 4. PDFs and
+  submitting), shows which ones this browser finished, the estimator's practice project with "Start over", and a
+  table mapping the VACK Excel (DE and BOQ sheets) to the app.
+- Each lesson is a guided tour over the real screens: the page dims around the button for the step, with a card
+  saying what to do and, on every step, "In the Excel: …" (e.g. DE sheet rows E/F/G for Edit pricing). Steps inside
+  dialogs show their card inside the dialog. Steps move on with Next, or by themselves when the button is clicked
+  or the next dialog opens; Back, Skip and Exit are always there. "Take me there" when a step is on another page.
+  Progress is kept in the browser (`probuild.tour`); steps are in `features/tutorial/utils/tourSteps.ts`.
+- Lesson 1 creates a practice project, built step by step with VACK values (e.g. IV Flooring works, 834.2 sqm).
+  `projects.is_practice`: only its estimator can read it (`can_read_project`), so it never reaches the CEO,
+  Accounting, dashboards, decision lists, cost tracking or totals. It shows a "Practice" badge and is left out of
+  "Your move" and the counts on My estimates.
+- Submitting a practice estimate pretends: the CEO is not notified and cannot see it. "Pretend the CEO returned it"
+  (`practice_return_estimate`) returns it with a sample reason and a notification, to practise fixing and
+  resubmitting. A practice project cannot be activated or its estimate approved (triggers).
+- "Start over" archives the estimator's practice projects (`restart_practice`; nothing is deleted) and lesson 1
+  makes a new one. Migration `20261210000002_practice_projects.sql`.
+
+### D-140 — The estimator can delete (erase) a project they created
+
+- Owner, 2026-12-10: the estimator who created a project can delete it at any stage, including test or demo
+  projects, running projects and practice projects. "Delete" in the project header.
+- Deleting ERASES the project and everything in it: estimates (BOQ items, lines, files), purchase requests and
+  photos, orders, POs, deliveries, supplier payments, Accounting's expenses (and their allocations), progress
+  updates, documents, notifications and their stored files. Owner's decision: this replaces "never hard-delete
+  financial records" for this one action. Accounting's totals change when payments or expenses are erased.
+- Safeguards: the dialog lists what will be erased (with payment and expense totals) and the estimator types the
+  exact project name. One `project_erased` audit row records who, when and what. Overtime requests are kept and
+  only unlinked from the project (they belong to the workers). Older audit rows stay.
+- RPCs `project_erase_summary`, `erase_project` (creator only); the action then removes the files. Migration
+  `20261210000003_erase_projects_and_notes.sql`.
+
+### D-141 — A notepad per material replaces formulas
+
+- Owner, 2026-12-10: the cost estimator wants his own notepad to write his solving and save it. Formulas (D-133),
+  the catalog Formula button (D-136) and the common formulas (D-137) are removed; existing formulas were copied into
+  the notepads.
+- One notepad per catalog material, per person; only its owner sees it. Opened from the Cost Catalog ("Notepad" on
+  each item), from Add material after picking an item, and from Edit line ("Notepad for this material" / "Open your
+  notepad").
+- Free text, saved with "Save notepad" (or Ctrl+S / ⌘S). Each line that is a calculation shows its answer on the
+  right: `floor area = 834.2` names a value, `tiles = floor_area / (0.6 x 0.6) * 105%` shows 2,433.08. Understands
+  + − * / ^ ( ), ceil/floor/round/min/max/abs/sqrt, 60x60, 5% and 1,039.26; `//` starts a comment; other lines are
+  plain notes. The answer is not copied into the quantity: the estimator types the quantity they settle on.
+- Table `material_notes`, RPC `save_material_note`; calculator in `lib/notepad.ts`. Tutorial lesson 3 now teaches the
+  notepad.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

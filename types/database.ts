@@ -1760,33 +1760,30 @@ export type Database = {
           },
         ]
       }
-      material_formulas: {
+      material_notes: {
         Row: {
+          body: string
           catalog_item_id: string
           created_at: string
-          expression: string
           id: string
-          inputs: string[]
           owner_id: string
           updated_at: string
           version: number
         }
         Insert: {
+          body?: string
           catalog_item_id: string
           created_at?: string
-          expression: string
           id?: string
-          inputs: string[]
           owner_id: string
           updated_at?: string
           version?: number
         }
         Update: {
+          body?: string
           catalog_item_id?: string
           created_at?: string
-          expression?: string
           id?: string
-          inputs?: string[]
           owner_id?: string
           updated_at?: string
           version?: number
@@ -2042,6 +2039,7 @@ export type Database = {
           end_date: string | null
           estimate_engineer_id: string
           id: string
+          is_practice: boolean
           location: string
           name: string
           site_engineer_id: string | null
@@ -2064,6 +2062,7 @@ export type Database = {
           end_date?: string | null
           estimate_engineer_id: string
           id?: string
+          is_practice?: boolean
           location: string
           name: string
           site_engineer_id?: string | null
@@ -2086,6 +2085,7 @@ export type Database = {
           end_date?: string | null
           estimate_engineer_id?: string
           id?: string
+          is_practice?: boolean
           location?: string
           name?: string
           site_engineer_id?: string | null
@@ -2841,6 +2841,7 @@ export type Database = {
           p_client_name: string
           p_description: string
           p_end_date: string | null
+          p_is_practice?: boolean
           p_location: string
           p_name: string
           p_start_date: string | null
@@ -3565,19 +3566,25 @@ export type Database = {
         Args: { p_title: string }
         Returns: undefined
       }
-      save_material_formula: {
-        Args: {
-          p_catalog_item_id: string
-          p_expression: string
-          p_id: string | null
-          p_inputs: string[]
-          p_version: number | null
-        }
-        Returns: string
+      save_material_note: {
+        Args: { p_body: string; p_catalog_item_id: string; p_version: number | null }
+        Returns: number
       }
-      delete_material_formula: {
+      project_erase_summary: {
+        Args: { p_id: string }
+        Returns: Json
+      }
+      erase_project: {
+        Args: { p_confirm_name: string; p_id: string }
+        Returns: Json
+      }
+      practice_return_estimate: {
         Args: { p_id: string; p_version: number }
         Returns: undefined
+      }
+      restart_practice: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       save_catalog_item: {
         Args: {

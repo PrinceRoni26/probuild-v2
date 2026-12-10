@@ -12,7 +12,7 @@ import { draftBoqCents, draftLineCents, groupByLocation, usedLocations, type Dra
 import { LineEditDialog } from "@/features/estimates/components/LineEditDialog";
 import { itemCost, parseDraftQuote } from "@/features/estimates/utils/quotation";
 import type { EstimateEditorApi } from "@/features/estimates/hooks/useEstimateEditor";
-import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import type { NoteBook } from "@/features/estimates/hooks/useNoteBook";
 
 /** The DE tab's sections: A. Material cost, B. Labor, C. Equipment, then anything else. */
 const SECTIONS: { letter: string; title: string; match: (line: DraftLine) => boolean }[] = [
@@ -28,10 +28,10 @@ const SECTIONS: { letter: string; title: string; match: (line: DraftLine) => boo
  * The header shows the item's total and unit cost including CP + OCM, as on the BOQ tab.
  */
 export function BoqSection({
-  item, editor, formulas, onEdit, open, onToggle, onAddMaterial, onCopy,
+  item, editor, notes, onEdit, open, onToggle, onAddMaterial, onCopy,
 }: {
-  /** The viewer's material formulas, for "Use formula" in Edit line (D-133). */
-  formulas?: FormulaBook;
+  /** The viewer's material notepads, for Edit line (D-141). */
+  notes?: NoteBook;
   /** Copies this BOQ item and its lines (D-065). */
   onCopy: () => void | Promise<void>;
   /** Opens "Add material" for this BOQ item. */
@@ -52,7 +52,7 @@ export function BoqSection({
     .filter((section) => section.lines.length > 0);
 
   return (
-    <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+    <section data-tour="boq-section" className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-card px-4 py-2.5 text-foreground transition-colors hover:bg-muted/40">
         <button type="button" onClick={onToggle} aria-expanded={open}
           className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -116,7 +116,7 @@ export function BoqSection({
       </div>
       ) : null}
       {editing ? (
-        <LineEditDialog line={editing} locations={usedLocations(editor.boq)} formulas={formulas} onClose={() => setEditingKey(null)}
+        <LineEditDialog line={editing} locations={usedLocations(editor.boq)} notes={notes} onClose={() => setEditingKey(null)}
           onSave={(values) => { editor.updateLine(item.key, editing.key, values); toast.success(`Saved ${values.description}.`); }} />
       ) : null}
     </section>

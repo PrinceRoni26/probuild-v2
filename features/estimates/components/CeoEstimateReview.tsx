@@ -6,7 +6,7 @@ import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
 import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
 import type { EstimateMoney } from "@/features/estimates/utils/quotation";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
-import type { CatalogItemRow, MaterialFormulaRow, PersonOption } from "@/types/app";
+import type { CatalogItemRow, MaterialNoteRow, PersonOption } from "@/types/app";
 
 /**
  * The CEO's review of a submitted estimate: approve, return, or edit it first (D-131). Editing
@@ -14,12 +14,12 @@ import type { CatalogItemRow, MaterialFormulaRow, PersonOption } from "@/types/a
  * comes back here with the new totals.
  */
 export function CeoEstimateReview({
-  projectId, estimate, catalog, formulas, money, vatLabel, replacesBaseline, engineers, defaultSiteEngineerId, children,
+  projectId, estimate, catalog, notes, money, vatLabel, replacesBaseline, engineers, defaultSiteEngineerId, children,
 }: {
   projectId: string;
   estimate: EstimateWithItems;
   catalog: CatalogItemRow[];
-  formulas: MaterialFormulaRow[];
+  notes: MaterialNoteRow[];
   money: EstimateMoney;
   vatLabel: string;
   replacesBaseline: boolean;
@@ -34,7 +34,7 @@ export function CeoEstimateReview({
   if (editing) {
     return (
       <EstimateEditor key={`ceo-${estimate.id}`} projectId={projectId} estimate={estimate} seed={null} catalog={catalog}
-        formulas={formulas} reviewer onDone={() => { setEditing(false); router.refresh(); }} />
+        notes={notes} reviewer onDone={() => { setEditing(false); router.refresh(); }} />
     );
   }
   return (

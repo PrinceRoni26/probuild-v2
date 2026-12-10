@@ -17,9 +17,9 @@ import { draftBoqCents, toRoman, usedLocations } from "@/features/estimates/util
 import { computeQuotation, parseDraftQuote } from "@/features/estimates/utils/quotation";
 import { useEstimateEditor } from "@/features/estimates/hooks/useEstimateEditor";
 import type { SaveState } from "@/features/estimates/hooks/useEstimateAutosave";
-import { useFormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import { useNoteBook } from "@/features/estimates/hooks/useNoteBook";
 import { useShortcutLabel } from "@/features/estimates/hooks/useShortcutLabel";
-import type { CatalogItemRow, MaterialFormulaRow } from "@/types/app";
+import type { CatalogItemRow, MaterialNoteRow } from "@/types/app";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
 
 type BoqDialog = { key: string | null; values: BoqItemValues };
@@ -30,23 +30,25 @@ type BoqDialog = { key: string | null; values: BoqItemValues };
  * edited in place. The draft saves itself (D-058); the status sits next to the buttons.
  */
 export function EstimateEditor({
-  projectId, estimate, seed, catalog, formulas, reviewer = false, onDone,
+  projectId, estimate, seed, catalog, notes, reviewer = false, onDone, practice = false,
 }: {
+  /** A tutorial practice project (D-139): submitting only pretends. */
+  practice?: boolean;
   projectId: string;
   /** The open draft/returned estimate (or, for the CEO, the submitted one), or null to start a new one. */
   estimate: EstimateWithItems | null;
   /** BOQ to start from when revising the approved estimate. */
   seed: EstimateWithItems | null;
   catalog: CatalogItemRow[];
-  /** The viewer's own material formulas (D-133). */
-  formulas: MaterialFormulaRow[];
+  /** The viewer's own material notepads (D-141). */
+  notes: MaterialNoteRow[];
   /** The CEO editing a submitted estimate before deciding (D-131): no submit or discard. */
   reviewer?: boolean;
   /** CEO only: back to the review once everything is saved. */
   onDone?: () => void;
 }) {
-  const editor = useEstimateEditor(projectId, estimate, seed);
-  const formulaBook = useFormulaBook(formulas);
+  const editor = useEstimateEditor(projectId, estimate, seed, practice);
+  const noteBook = useNoteBook(notes);
   const [boqDialog, setBoqDialog] = useState<BoqDialog | null>(null);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // The top "Add material" / Ctrl+K (⌘K) always asks where first; an item's own "Add" uses its last location (D-066).
@@ -119,28 +121,30 @@ export function EstimateEditor({
         <Notice>You are editing the submitted estimate. Changes save as you go and stay with the estimate; the estimator sees them. Press <strong>Done editing</strong> to approve or return it.</Notice>
       ) : null}
       {estimate?.status === "returned" && estimate.return_reason ? (
-        <Notice tone="danger"><strong>Returned by the CEO:</strong> {estimate.return_reason}</Notice>
+        <div data-tour="returned-notice"><Notice tone="danger"><strong>Returned by the CEO:</strong> {estimate.return_reason}</Notice></div>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" onClick={openBoqDialog}><ListPlus /> Add BOQ item</Button>
-        <Button type="button" onClick={openPicker} disabled={!hasBoq}>
+        <Button data-tour="add-boq-item" type="button" variant="outline" onClick={openBoqDialog}><ListPlus /> Add BOQ item</Button>
+        <Button data-tour="add-material" type="button" onClick={openPicker} disabled={!hasBoq}>
           <Plus /> Add material
           {shortcut ? <kbd className="ml-1 rounded border border-current/30 px-1 text-[10px] opacity-80 max-sm:hidden">{shortcut}</kbd> : null}
         </Button>
-        <Button type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Edit pricing</Button>
+        <Button data-tour="edit-pricing" type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Edit pricing</Button>
         {hasBoq ? (
           <Button type="button" variant="ghost" size="sm"
             onClick={() => setOpenKeys(allOpen ? new Set() : new Set(editor.boq.map((item) => item.key)))}>
             {allOpen ? "Fold all" : "Open all"}
           </Button>
         ) : null}
-        {hasBoq || editor.hasDraft ? <SaveStatus state={editor.saveState} error={editor.saveError} onRetry={() => void editor.retrySave()} /> : null}
+        {hasBoq || editor.hasDraft ? (
+          <span data-tour="save-status" className="ml-auto"><SaveStatus state={editor.saveState} error={editor.saveError} onRetry={() => void editor.retrySave()} /></span>
+        ) : null}
       </div>
 
       <div className="grid gap-4">
         {hasBoq ? editor.boq.map((item) => (
-          <BoqSection key={item.key} item={item} editor={editor} formulas={formulaBook} open={openKeys.has(item.key)} onToggle={() => toggle(item.key)}
+          <BoqSection key={item.key} item={item} editor={editor} notes={noteBook} open={openKeys.has(item.key)} onToggle={() => toggle(item.key)}
             onAddMaterial={() => { setLastKey(item.key); openPickerFor(item.key, false); }}
             onCopy={async () => {
               const ok = await editor.confirm({
@@ -169,7 +173,7 @@ export function EstimateEditor({
       )}
 
       {/* Sticky from tablet up; on phones it sits at the end instead of covering a quarter of the screen. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur sm:sticky sm:bottom-2">
+      <div data-tour="estimate-totals" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur sm:sticky sm:bottom-2">
         {/* Total with CP + OCM (+ VAT), less the discount, like the quotation's grand total (D-078). */}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
           <div>
@@ -203,10 +207,10 @@ export function EstimateEditor({
           ) : (
             <>
               {hasBoq ? (
-                <Button variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
+                <Button data-tour="generate-pdf" variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
               ) : null}
               {editor.hasDraft ? <Button variant="ghost" onClick={editor.discard} loading={editor.isRunning("discard")} disabled={editor.pending}>Discard draft</Button> : null}
-              <Button onClick={editor.submit} loading={editor.isRunning("submit")}
+              <Button data-tour="submit-estimate" onClick={editor.submit} loading={editor.isRunning("submit")}
                 disabled={editor.pending || !hasBoq || editor.saveState === "saving"}>
                 Submit to CEO
               </Button>
@@ -233,7 +237,7 @@ export function EstimateEditor({
       ) : null}
       {pickerFor ? (
         <MaterialPicker boq={editor.boq} initialBoqKey={pickerFor} initialLocation={askWhere ? undefined : locationFor(pickerFor)} catalog={catalog} locations={usedLocations(editor.boq)}
-          canSaveToCatalog onClose={() => setPickerFor(null)} formulas={formulaBook}
+          canSaveToCatalog onClose={() => setPickerFor(null)} notes={noteBook}
           usedIds={editor.boq.flatMap((item) => item.lines.map((line) => line.catalogItemId)).filter((id): id is string => Boolean(id))}
           onAdd={(boqKey, line) => {
             editor.addPickedLine(boqKey, line);
