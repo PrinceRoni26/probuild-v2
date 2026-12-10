@@ -98,7 +98,8 @@ export const PickerEntryBar = forwardRef<HTMLInputElement, {
       </div>
       {!isNew && notes ? (
         notepadOpen ? (
-          <MaterialNotepad catalogItemId={form.catalogItem!.id} itemName={form.name} book={notes} onClose={() => setNotepadOpen(false)} />
+          <MaterialNotepad catalogItemId={form.catalogItem!.id} itemName={form.name} unit={form.unit} book={notes} onClose={() => setNotepadOpen(false)}
+            onUse={(quantity) => { set("quantity", quantity); setNotepadOpen(false); }} />
         ) : (
           <button type="button" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline"
             onClick={() => setNotepadOpen(true)}>

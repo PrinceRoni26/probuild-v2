@@ -110,7 +110,7 @@ export const LESSONS: Lesson[] = [
       {
         target: "material-picker", slot: true, where: "estimate", advance: "next",
         title: "Your notepad for this material",
-        body: "Under the quantity, click Notepad for this material. Write your solving like on paper, for example: floor area = 834.2, then tile = 0.6 x 0.6, then tiles = floor_area / tile * 105%. Each calculation shows its answer on the right (2,433.08). Save notepad keeps it for this material on every estimate, only for you. Type the quantity you settled on, add the line, close the dialog, then click Next.",
+        body: "Under the quantity, click Notepad for this material. In the Steps tab, click + Ask for a value for Length (m) and again for Width (m). Then + Calculate: name it area and click the chips Length × Width. Add another: number of chb = area × 12.5. Save notepad, open Run steps, type 6 and 3: each step shows its working (6 × 3 = 18, 18 × 12.5 = 225). Use as quantity fills it in. Add the line, close the dialog, then click Next.",
         excel: "Like the side calculations next to the DE sheet, but saved once per material and there every time you use it.",
       },
       {

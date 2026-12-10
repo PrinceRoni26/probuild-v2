@@ -1694,6 +1694,37 @@ Asked by the owner.
 - Table `material_notes`, RPC `save_material_note`; calculator in `lib/notepad.ts`. Tutorial lesson 3 now teaches the
   notepad.
 
+### D-142 — The notepad reads the estimator's own way of writing
+
+- Owner, 2026-12-10: the estimator writes `Length*Width = area` and `area*12.5= number of chb quantities`. The
+  notepad now names a value with the name on either side of `=`, accepts names with spaces and any letter case, and
+  works out lines in any order. A calculation that still lacks a value shows what it needs in grey ("needs length,
+  width") until a line like `Length = 6` gives it. A word on its own is a note, unless it is a name (then it shows the
+  value).
+
+### D-143 — Step recipes in the notepad ("by step")
+
+- Owner, 2026-12-10: the estimator solves by steps. In his notepad he writes a recipe once per material:
+  `Step 1: Length = ?`, `Step 2: Width = ?`, `Step 3: Length*Width = area`, `Step 4: area*12.5 = number of chb`…
+  A `?` marks a value he types each time. Without "Step n:" labels, every `?` line and calculation counts as a step.
+- "Run steps" (shown when the notepad has steps) puts every `?` value as a box on one screen; the steps below fill
+  in as he types, each with its working (`6 × 3 = 18`, `18 × 12.5 = 225`), or what it still needs.
+- In Add material and Edit line, "Use … as quantity" puts the last step's answer (rounded to 0.01) into the quantity;
+  he can still change it. On the Cost Catalog page it only shows the answer. Replaces the "answer is not copied" part
+  of D-141. The free notes that calculate stay; the recipe lives in the same notepad and saves with it.
+
+### D-144 — A step builder, so nobody has to learn typing rules
+
+- Owner, 2026-12-10: writing steps as text (D-143) is hard to use. The notepad now has three tabs:
+  **Steps** (the builder, default when there are no steps yet), **Run steps** (default once there are) and
+  **Free notes** (the text notepad that calculates, D-141/D-142).
+- The builder: "+ Ask for a value" (what you measure, e.g. Length, and its unit, e.g. m) and "+ Calculate" (the name of
+  the answer, e.g. area, and the calculation, built by clicking chips of the earlier steps' names and × ÷ + − ( ) %;
+  numbers are typed). Steps move up and down or are deleted. Each step says in plain words whether it works ("Works out
+  area") or what to fix ("“lenght” is not an earlier step. Click a name below instead of typing it.").
+- The builder writes the steps into the notepad as "Step n:" lines (`Step 1: Length = ? // m`, `Step 3: Length × Width =
+  area`), so Run steps and the free notes read the same thing; free notes stay where they are. Run steps shows the units.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

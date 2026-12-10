@@ -118,7 +118,7 @@ export function CatalogManager({ items, notes }: { items: CatalogItemRow[]; note
               <DialogTitle>Notepad · {notepadFor.name}</DialogTitle>
               <DialogDescription>Your own solving for this material. Only you see it; open it again from Add material or Edit line.</DialogDescription>
             </DialogHeader>
-            <MaterialNotepad catalogItemId={notepadFor.id} itemName={notepadFor.name} book={book} onClose={() => setNotepadFor(null)} tall />
+            <MaterialNotepad catalogItemId={notepadFor.id} itemName={notepadFor.name} unit={notepadFor.unit} book={book} onClose={() => setNotepadFor(null)} tall />
           </DialogContent>
         </Dialog>
       ) : null}

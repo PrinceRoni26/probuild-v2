@@ -88,7 +88,8 @@ export function LineEditDialog({
           </div>
           {notes && line.catalogItemId ? (
             notepadOpen ? (
-              <MaterialNotepad catalogItemId={line.catalogItemId} itemName={form.description} book={notes} onClose={() => setNotepadOpen(false)} />
+              <MaterialNotepad catalogItemId={line.catalogItemId} itemName={form.description} unit={form.unit} book={notes} onClose={() => setNotepadOpen(false)}
+                onUse={(quantity) => { set("quantity", quantity); setNotepadOpen(false); }} />
             ) : (
               <button type="button" className="w-fit text-sm font-medium text-primary underline-offset-2 hover:underline" onClick={() => setNotepadOpen(true)}>
                 {notes.has(line.catalogItemId) ? "Open your notepad" : "Notepad for this material"}
