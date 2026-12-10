@@ -1,4 +1,4 @@
-import { ENGINEER_ROLES } from "@/lib/auth/routeAccess";
+import { canRunSite, ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { notFound } from "next/navigation";
 import { PendingTabsProvider, TabPanel } from "@/components/app/PendingTabs";
 import { TabContentSkeleton } from "@/components/app/PageSkeletons";
@@ -14,6 +14,7 @@ import { DocumentsList } from "@/features/documents/components/DocumentsList";
 import { CostsTab } from "@/features/costs/components/CostsTab";
 import { ExpensesTab } from "@/features/accounting/components/ExpensesTab";
 import { getCatalog } from "@/features/catalog/server/getCatalog";
+import { getMyFormulas } from "@/features/estimates/server/getMyFormulas";
 import { toCents } from "@/lib/money";
 import { currentSpentPct, progressSeries } from "@/features/progress/utils/progressSeries";
 
@@ -33,8 +34,10 @@ export default async function ProjectPage({
   const { project, viewer } = workspace;
   const tab = resolveTab(requestedTab, project.status, viewer.role);
   const names = Object.fromEntries(workspace.people.map((person) => [person.id, person.full_name]));
-  const needsCatalog = tab === "estimate" && viewer.isEstimateEngineer && project.status === "planning";
-  const catalog = needsCatalog ? await getCatalog({ activeOnly: true }) : [];
+  // The estimator builds the estimate; the CEO may edit a submitted one before deciding (D-131).
+  const needsCatalog = tab === "estimate" && project.status === "planning"
+    && (viewer.isEstimateEngineer || (viewer.role === "ceo" && workspace.openEstimate?.status === "submitted"));
+  const [catalog, formulas] = needsCatalog ? await Promise.all([getCatalog({ activeOnly: true }), getMyFormulas()]) : [[], []];
   const baselineCents = workspace.approvedEstimate ? toCents(workspace.approvedEstimate.total) : 0;
 
   return (
@@ -42,13 +45,14 @@ export default async function ProjectPage({
       <ProjectHeader workspace={workspace} tab={tab} />
       <TabPanel currentHref={`/projects/${project.id}?tab=${tab}`} fallback={<TabContentSkeleton />}>
       {tab === "overview" ? <ProjectOverview workspace={workspace} /> : null}
-      {tab === "estimate" ? <EstimateTab workspace={workspace} catalog={catalog} /> : null}
+      {tab === "estimate" ? <EstimateTab workspace={workspace} catalog={catalog} formulas={formulas} /> : null}
       {tab === "purchases" ? <PurchasesTab workspace={workspace} /> : null}
       {tab === "progress" ? (
         <ProgressList
           projectId={project.id}
           updates={workspace.progress}
-          canEdit={(viewer.isSiteEngineer || viewer.isEstimateEngineer) && ["active", "on_hold"].includes(project.status)}
+          // Only the site engineer posts progress (D-132).
+          canEdit={canRunSite(viewer.role) && viewer.isSiteEngineer && ["active", "on_hold"].includes(project.status)}
           names={names}
           series={progressSeries(workspace.progress, workspace.purchases, workspace.expenses, baselineCents)}
           spentPct={currentSpentPct(workspace.purchases, workspace.expenses, baselineCents)}

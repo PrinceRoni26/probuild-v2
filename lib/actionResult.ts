@@ -36,6 +36,8 @@ export function throwIfRpcError(error: RpcError): void {
 export async function runAction<T>(
   roles: AppRole[],
   fn: (session: Session) => Promise<T>,
+  /** `revalidate: false` for steps that change nothing other pages show (e.g. preparing an upload). */
+  { revalidate = true }: { revalidate?: boolean } = {},
 ): Promise<ActionResult<T>> {
   try {
     const session = await getSession();
@@ -43,7 +45,7 @@ export async function runAction<T>(
     if (!roles.includes(session.profile.role)) throw new UserError("You are not allowed to do this.");
     const data = await fn(session);
     // Small internal app: refresh every rendered page after a write.
-    revalidatePath("/", "layout");
+    if (revalidate) revalidatePath("/", "layout");
     schedulePushFlush();
     return { ok: true, data };
   } catch (error) {

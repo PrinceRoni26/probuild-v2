@@ -9,6 +9,8 @@ import { validateFields } from "@/lib/fieldErrors";
 import { formatPeso } from "@/lib/money";
 import { DEFAULT_LOCATIONS } from "@/features/catalog/utils/catalogSearch";
 import { draftLineCents, type DraftLine } from "@/features/estimates/utils/estimateLines";
+import { FormulaPanel } from "@/features/estimates/components/FormulaPanel";
+import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
 import type { CostCategory } from "@/types/app";
 
 const TYPES: { value: CostCategory; label: string }[] = [
@@ -25,9 +27,11 @@ type LineValues = Pick<DraftLine, "description" | "category" | "unit" | "locatio
  * cost catalog is not changed.
  */
 export function LineEditDialog({
-  line, locations, onSave, onClose,
+  line, locations, formulas, onSave, onClose,
 }: {
   line: DraftLine;
+  /** "Use formula" for a catalog material (D-133). */
+  formulas?: FormulaBook;
   locations: string[];
   onSave: (values: LineValues) => void;
   onClose: () => void;
@@ -36,6 +40,7 @@ export function LineEditDialog({
     description: line.description, category: line.category, unit: line.unit, location: line.location,
     quantity: line.quantity, unitCost: line.unitCost, notes: line.notes,
   });
+  const [formulaOpen, setFormulaOpen] = useState(false);
   const set = <K extends keyof LineValues>(key: K, value: LineValues[K]) => setForm((current) => ({ ...current, [key]: value }));
   const cents = draftLineCents({ ...line, ...form });
   const places = [...new Set([...locations, ...DEFAULT_LOCATIONS])];
@@ -81,6 +86,17 @@ export function LineEditDialog({
                 onChange={(e) => set("unitCost", e.target.value)} />
             </FormField>
           </div>
+          {formulas && line.catalogItemId ? (
+            formulaOpen ? (
+              <FormulaPanel catalogItemId={line.catalogItemId} itemName={form.description} unit={form.unit} book={formulas}
+                onClose={() => setFormulaOpen(false)}
+                onUse={(quantity) => { set("quantity", quantity); setFormulaOpen(false); }} />
+            ) : (
+              <button type="button" className="w-fit text-sm font-medium text-primary underline-offset-2 hover:underline" onClick={() => setFormulaOpen(true)}>
+                {formulas.get(line.catalogItemId) ? "Use formula" : "Add a formula for this material"}
+              </button>
+            )
+          ) : null}
           <FormField label="Note (optional)" htmlFor="line-note">
             <Input id="line-note" maxLength={500} placeholder="e.g. 15 days x 3 workers" value={form.notes} onChange={(e) => set("notes", e.target.value)} />
           </FormField>

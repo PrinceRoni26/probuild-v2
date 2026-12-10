@@ -1,4 +1,3 @@
-import { Notice } from "@/components/app/PageHeader";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { EstimateMoney } from "@/features/estimates/utils/quotation";
@@ -7,15 +6,7 @@ import type { EstimateMoney } from "@/features/estimates/utils/quotation";
  * The CEO's view of an estimate in three named numbers (D-082): contract price (what the client
  * pays), cost budget (what the project may spend; cost tracking uses it) and margin.
  */
-export function QuotationSummary({
-  money, vatLabel, ceilingCents,
-}: {
-  money: EstimateMoney;
-  vatLabel: string;
-  /** Budget ceiling = maximum contract price (D-082). */
-  ceilingCents?: number;
-}) {
-  const overCeiling = ceilingCents !== undefined && ceilingCents > 0 && money.contractCents > ceilingCents;
+export function QuotationSummary({ money, vatLabel }: { money: EstimateMoney; vatLabel: string }) {
   return (
     <section aria-label="Estimate totals" className="grid gap-2">
       <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -25,9 +16,6 @@ export function QuotationSummary({
           note={money.discountCents ? `Less discount ${formatPeso(money.discountCents)}` : "Overhead and profit on top of the cost"} />
         <Tile label="Margin" value={money.marginCents} note={`${money.marginPct}% of the contract price`} tone={money.marginCents < 0 ? "danger" : "success"} />
       </dl>
-      {overCeiling ? (
-        <Notice tone="warning">The contract price is above the budget ceiling of {formatPeso(ceilingCents!)}.</Notice>
-      ) : null}
     </section>
   );
 }

@@ -2,10 +2,10 @@ import { canEstimate, canRunSite, isEngineerRole } from "@/lib/auth/routeAccess"
 import { BackLink } from "@/components/app/BackLink";
 import { TabLink } from "@/components/app/PendingTabs";
 import { StatusBadge } from "@/components/app/StatusBadge";
-import { formatDate } from "@/lib/dates";
-import { formatPesoValue } from "@/lib/money";
+import { projectDates } from "@/features/projects/utils/projectDates";
 import { PROJECT_STATUS, TAB_LABELS, tabsForStatus, type WorkspaceTab } from "@/features/projects/utils/projectStatus";
 import { ProjectActions } from "@/features/projects/components/ProjectActions";
+import { EditProjectButton } from "@/features/projects/components/EditProjectButton";
 import { NewPurchaseRequestButton } from "@/features/purchasing/components/NewPurchaseRequestButton";
 import { plannedLineOptions } from "@/features/purchasing/utils/materialPlan";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
@@ -28,9 +28,9 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {project.location}
-            {project.client_name ? ` · ${project.client_name}` : ""} · {formatDate(project.start_date)} –{" "}
-            {formatDate(project.end_date)}
-            {viewer.role === "ceo" ? ` · Ceiling (max contract price) ${formatPesoValue(project.budget_ceiling)}` : myRole ? " · Assigned to you" : ""}
+            {project.client_name ? ` · ${project.client_name}` : ""}
+            {` · ${projectDates(project.start_date, project.end_date)}`}
+            {viewer.role !== "ceo" && myRole ? " · Assigned to you" : ""}
           </p>
         </div>
         {canRequest ? (
@@ -40,6 +40,9 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
         ) : null}
         {viewer.role === "ceo" && project.status !== "archived" ? (
           <ProjectActions project={project} estimators={estimators} siteEngineers={siteEngineers} />
+        ) : null}
+        {canEstimate(viewer.role) && viewer.isEstimateEngineer && !["completed", "archived"].includes(project.status) ? (
+          <EditProjectButton project={project} />
         ) : null}
       </div>
       <nav aria-label="Project sections" className="-mx-1 flex gap-1 overflow-x-auto">

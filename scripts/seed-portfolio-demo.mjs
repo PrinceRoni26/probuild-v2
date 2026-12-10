@@ -107,11 +107,9 @@ async function seedOne(clients, ids, [name, location, budget, done, spent, age],
 
   const materialQty = Math.round((budget * MATERIAL_SHARE) / MATERIAL[2]);
   const laborQty = Math.round((budget * (1 - MATERIAL_SHARE)) / LABOR[2]);
-  const projectId = await rpc(ceo, "create_project", {
+  const projectId = await rpc(estimator, "create_project", {
     p_name: name, p_location: location, p_client_name: `${name.split(" ")[0]} family`,
-    p_description: MARK, p_budget_ceiling: Math.round(budget * 1.35),
-    p_start_date: manilaDate(-age), p_end_date: manilaDate(120), p_estimate_engineer_id: ids.engineer,
-    p_vat_mode: "exclusive", p_vat_rate: 12,
+    p_description: MARK, p_start_date: manilaDate(-age), p_end_date: manilaDate(120),
   });
   const estimateId = await rpc(estimator, "save_estimate", {
     p_project_id: projectId, p_estimate_id: null, p_version: null, p_quote: {}, p_notes: "",

@@ -12,6 +12,7 @@ import { draftBoqCents, draftLineCents, groupByLocation, usedLocations, type Dra
 import { LineEditDialog } from "@/features/estimates/components/LineEditDialog";
 import { itemCost, parseDraftQuote } from "@/features/estimates/utils/quotation";
 import type { EstimateEditorApi } from "@/features/estimates/hooks/useEstimateEditor";
+import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
 
 /** The DE tab's sections: A. Material cost, B. Labor, C. Equipment, then anything else. */
 const SECTIONS: { letter: string; title: string; match: (line: DraftLine) => boolean }[] = [
@@ -27,8 +28,10 @@ const SECTIONS: { letter: string; title: string; match: (line: DraftLine) => boo
  * The header shows the item's total and unit cost including CP + OCM, as on the BOQ tab.
  */
 export function BoqSection({
-  item, editor, onEdit, open, onToggle, onAddMaterial, onCopy,
+  item, editor, formulas, onEdit, open, onToggle, onAddMaterial, onCopy,
 }: {
+  /** The viewer's material formulas, for "Use formula" in Edit line (D-133). */
+  formulas?: FormulaBook;
   /** Copies this BOQ item and its lines (D-065). */
   onCopy: () => void | Promise<void>;
   /** Opens "Add material" for this BOQ item. */
@@ -113,7 +116,7 @@ export function BoqSection({
       </div>
       ) : null}
       {editing ? (
-        <LineEditDialog line={editing} locations={usedLocations(editor.boq)} onClose={() => setEditingKey(null)}
+        <LineEditDialog line={editing} locations={usedLocations(editor.boq)} formulas={formulas} onClose={() => setEditingKey(null)}
           onSave={(values) => { editor.updateLine(item.key, editing.key, values); toast.success(`Saved ${values.description}.`); }} />
       ) : null}
     </section>

@@ -1,5 +1,8 @@
 # Roles and route access
 
+> **V2 changes (2026-12-10, D-128 to D-132):** estimators create projects (not the CEO); the CEO can edit a
+> submitted estimate; only the site engineer posts progress.
+>
 > **V2 status:** the routes actually registered in V2 live in
 > `lib/auth/routeAccess.ts` (landing pages listed in `decisions.md` D-015).
 > The sections below document the **old system** for reference.

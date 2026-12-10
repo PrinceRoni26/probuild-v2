@@ -140,11 +140,10 @@ async function seed() {
     return;
   }
 
-  const projectId = await rpc(ceo, "create_project", {
+  const projectId = await rpc(estimator, "create_project", {
     p_name: PROJECT, p_location: "Brgy. Dalig, Antipolo City", p_client_name: "Liza and Mark Garcia",
-    p_description: "Progress demo: two-storey house, 12 weeks in.", p_budget_ceiling: 1800000,
-    p_start_date: manilaDate(-86), p_end_date: manilaDate(95), p_estimate_engineer_id: ids.engineer,
-    p_vat_mode: "exclusive", p_vat_rate: 12,
+    p_description: "Progress demo: two-storey house, 12 weeks in.",
+    p_start_date: manilaDate(-86), p_end_date: manilaDate(95),
   });
   const boq = [
     { item_no: "I", scope: "Structure and masonry", quantity: 180, unit: "sqm", lines: [

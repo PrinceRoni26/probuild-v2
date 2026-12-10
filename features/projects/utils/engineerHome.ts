@@ -128,7 +128,7 @@ export function buildEngineerHome(input: {
         spent: baseline ? Math.round((actual / baseline) * 100) : null,
         openPurchases: own.filter((r) => r.status === "submitted" || r.status === "approved" || r.status === "returned").length,
         toRecord: own.flatMap((r) => r.orders).filter((o) => o.status === "issued" && !o.closed_short && outstandingOnOrder(o) > 0).length,
-        ends: formatDate(project.end_date),
+        ends: project.end_date ? formatDate(project.end_date) : "No end date",
       };
     }),
     ...estimating.map((project): EstimateCard => {

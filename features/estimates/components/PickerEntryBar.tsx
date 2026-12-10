@@ -1,11 +1,13 @@
 "use client";
 
 import { forwardRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { Calculator, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/app/FormField";
 import { formatPeso, lineTotalCents, parsePesoToCents, parseQuantityToHundredths } from "@/lib/money";
+import { FormulaPanel } from "@/features/estimates/components/FormulaPanel";
+import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
 import type { CatalogItemRow, CostCategory } from "@/types/app";
 
 export type EntryValues = {
@@ -31,10 +33,13 @@ const NEW_ITEM_CATEGORIES: { value: CostCategory; label: string }[] = [
 export const PickerEntryBar = forwardRef<HTMLInputElement, {
   initial: EntryValues;
   busy: boolean;
+  /** The viewer's material formulas (D-133); "Use formula" shows for catalog items. */
+  formulas?: FormulaBook;
   onAdd: (values: EntryValues) => void;
   onCancel: () => void;
-}>(function PickerEntryBar({ initial, busy, onAdd, onCancel }, firstFieldRef) {
+}>(function PickerEntryBar({ initial, busy, formulas, onAdd, onCancel }, firstFieldRef) {
   const [form, setForm] = useState(initial);
+  const [formulaOpen, setFormulaOpen] = useState(false);
   const set = <K extends keyof EntryValues>(key: K, value: EntryValues[K]) => setForm((current) => ({ ...current, [key]: value }));
   const isNew = !form.catalogItem;
   const qty = parseQuantityToHundredths(form.quantity);
@@ -91,6 +96,19 @@ export const PickerEntryBar = forwardRef<HTMLInputElement, {
           <Button type="submit" disabled={!ready} loading={busy} className="w-full sm:w-auto"><Plus /> Add to estimate</Button>
         </div>
       </div>
+      {!isNew && formulas ? (
+        formulaOpen ? (
+          <FormulaPanel catalogItemId={form.catalogItem!.id} itemName={form.name} unit={form.unit} book={formulas}
+            onClose={() => setFormulaOpen(false)}
+            onUse={(quantity) => { set("quantity", quantity); setFormulaOpen(false); }} />
+        ) : (
+          <button type="button" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline"
+            onClick={() => setFormulaOpen(true)}>
+            <Calculator className="size-4" aria-hidden />
+            {formulas.get(form.catalogItem!.id) ? "Use formula" : "Add a formula for this material"}
+          </button>
+        )
+      ) : null}
       {isNew ? (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.saveToCatalog} onChange={(e) => set("saveToCatalog", e.target.checked)} />

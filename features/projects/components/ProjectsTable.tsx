@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { EmptyState } from "@/components/app/PageHeader";
-import { formatDate } from "@/lib/dates";
-import { formatPesoValue } from "@/lib/money";
+import { projectDates } from "@/features/projects/utils/projectDates";
 import { PROJECT_STATUS } from "@/features/projects/utils/projectStatus";
 import type { ProjectListItem } from "@/features/projects/server/getProjects";
 import { personName } from "@/features/projects/utils/people";
@@ -35,8 +34,7 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
               <span className="w-10 text-right text-xs tabular-nums">{project.latestProgress === null ? "—" : `${project.latestProgress}%`}</span>
             </div>
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-              <div><dt className="text-muted-foreground">Budget</dt><dd className="font-medium tabular-nums">{formatPesoValue(project.budget_ceiling)}</dd></div>
-              <div><dt className="text-muted-foreground">Schedule</dt><dd>{formatDate(project.start_date)} – {formatDate(project.end_date)}</dd></div>
+              <div className="col-span-2"><dt className="text-muted-foreground">Schedule</dt><dd>{projectDates(project.start_date, project.end_date)}</dd></div>
               <div className="col-span-2"><dt className="sr-only">Engineers</dt>
                 <dd className="text-muted-foreground">Estimate: {personName(people, project.estimate_engineer_id)} · Site: {personName(people, project.site_engineer_id)}</dd></div>
             </dl>
@@ -51,7 +49,6 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
             <TableHead>Project</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Engineers</TableHead>
-            <TableHead className="text-right">Budget ceiling</TableHead>
             <TableHead className="text-right">Progress</TableHead>
             <TableHead>Schedule</TableHead>
           </TableRow>
@@ -72,7 +69,6 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
                 <p>Estimate: {personName(people, project.estimate_engineer_id)}</p>
                 <p className="text-muted-foreground">Site: {personName(people, project.site_engineer_id)}</p>
               </TableCell>
-              <TableCell className="text-right tabular-nums">{formatPesoValue(project.budget_ceiling)}</TableCell>
               <TableCell className="text-right">
                 {project.latestProgress === null ? (
                   <span className="text-muted-foreground">—</span>
@@ -93,7 +89,7 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
                 )}
               </TableCell>
               <TableCell className="text-xs text-muted-foreground">
-                {formatDate(project.start_date)} – {formatDate(project.end_date)}
+                {projectDates(project.start_date, project.end_date)}
               </TableCell>
             </TableRow>
           ))}

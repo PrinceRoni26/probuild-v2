@@ -3,6 +3,7 @@ import { StatStrip } from "@/components/app/StatStrip";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatPesoValue } from "@/lib/money";
 import { personName } from "@/features/projects/utils/people";
+import { projectDates } from "@/features/projects/utils/projectDates";
 import type { ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 import { buildCostSummary } from "@/features/costs/utils/costSummary";
 import { formatPeso } from "@/lib/money";
@@ -40,13 +41,13 @@ export function ProjectOverview({ workspace }: { workspace: ProjectWorkspace }) 
     <div className="grid gap-5">
       {nextStep ? <Notice>{nextStep}</Notice> : null}
       <StatStrip columns={2} items={[
-        { label: "Budget ceiling", value: formatPesoValue(project.budget_ceiling) },
+        { label: "Schedule", value: projectDates(project.start_date, project.end_date) },
         { label: "Approved estimate", value: approvedEstimate ? formatPesoValue(approvedEstimate.total) : "—" },
         { label: "Actual spent", value: formatPeso(costs.actualCents) },
         { label: "Progress", value: latest ? `${Number(latest.overall_percent)}%` : "—" },
       ]} />
       <div className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
-        <Stat label="Budget ceiling" value={formatPesoValue(project.budget_ceiling)} />
+        <Stat label="Schedule" value={projectDates(project.start_date, project.end_date)} />
         <Stat label="Approved estimate" value={approvedEstimate ? formatPesoValue(approvedEstimate.total) : "—"} />
         <Stat label="Actual spent (received)" value={formatPeso(costs.actualCents)} />
         <Stat
@@ -56,7 +57,7 @@ export function ProjectOverview({ workspace }: { workspace: ProjectWorkspace }) 
         />
       </div>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
-        <dt className="text-muted-foreground">Estimate engineer</dt>
+        <dt className="text-muted-foreground">Estimator</dt>
         <dd>{personName(people, project.estimate_engineer_id)}</dd>
         <dt className="text-muted-foreground">Site engineer</dt>
         <dd>{personName(people, project.site_engineer_id)}</dd>

@@ -5,24 +5,19 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { formatPeso } from "@/lib/money";
 import { draftBoqCents } from "@/features/estimates/utils/estimateLines";
-import { computeQuotation, parseDraftQuote } from "@/features/estimates/utils/quotation";
+import { computeQuotation, parseDraftQuote, vatText } from "@/features/estimates/utils/quotation";
 import type { EstimateEditorApi } from "@/features/estimates/hooks/useEstimateEditor";
+import { NativeSelect } from "@/components/app/FormField";
 import type { VatMode } from "@/types/app";
 
 /**
- * "Pricing" (D-074): CP, OCM, VAT and the discount, with the totals they give. Opened from the
- * button next to "Add material"; changes autosave with the estimate.
+ * "Pricing" (D-074): CP, OCM, VAT and the discount, with the totals they give. VAT is chosen here,
+ * per estimate (D-130). Opened from the button next to "Add material"; changes autosave with the estimate.
  */
-export function PricingDialog({
-  editor, vat, onClose,
-}: {
-  editor: EstimateEditorApi;
-  vat: { mode: VatMode; rate: number };
-  onClose: () => void;
-}) {
+export function PricingDialog({ editor, onClose }: { editor: EstimateEditorApi; onClose: () => void }) {
   const { quote } = editor;
   const numbers = parseDraftQuote(quote);
-  const totals = numbers ? computeQuotation(editor.boq.map((item) => ({ ...item, directCents: draftBoqCents(item) })), numbers, vat) : null;
+  const totals = numbers ? computeQuotation(editor.boq.map((item) => ({ ...item, directCents: draftBoqCents(item) })), numbers, numbers.vat) : null;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -47,6 +42,19 @@ export function PricingDialog({
               Include {quote.indirect3Label || "VAT"} in the total
             </label>
 
+            <h3 className="mt-3 text-sm font-semibold">VAT</h3>
+            <div className="flex items-center gap-2">
+              <NativeSelect aria-label="VAT" className="min-w-0 flex-1" value={quote.vatMode}
+                onChange={(e) => editor.setQuote({ vatMode: e.target.value as VatMode })}>
+                <option value="exclusive">VAT exclusive (added on top)</option>
+                <option value="inclusive">VAT inclusive (already in prices)</option>
+                <option value="none">No VAT</option>
+              </NativeSelect>
+              <Input aria-label="VAT rate" inputMode="decimal" className="w-16 shrink-0 text-right" disabled={quote.vatMode === "none"}
+                value={quote.vatMode === "none" ? "0" : quote.vatRate} onChange={(e) => editor.setQuote({ vatRate: e.target.value })} />
+              <span className="w-3 shrink-0 text-sm text-muted-foreground">%</span>
+            </div>
+
             <h3 className="mt-3 text-sm font-semibold">Discount <span className="font-normal text-muted-foreground">· optional</span></h3>
             <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-sm text-muted-foreground">₱</span>
@@ -63,10 +71,10 @@ export function PricingDialog({
                 <Line label="Total project cost" cents={totals.projectCents} strong />
                 {numbers?.discountCents ? <Line label="Discount" cents={-numbers.discountCents} /> : null}
                 <Line label="Grand total" cents={totals.grandCents} strong />
-                <p className="text-xs text-muted-foreground">{vat.mode === "exclusive" ? "VAT exclusive" : vat.mode === "inclusive" ? `VAT ${vat.rate}% included` : "No VAT"}</p>
+                <p className="text-xs text-muted-foreground">{vatText(numbers!.vat)}</p>
               </>
             ) : (
-              <p className="text-muted-foreground">Use a % from 0 to 100 and a valid discount.</p>
+              <p className="text-muted-foreground">Use a % from 0 to 100 (VAT too) and a valid discount.</p>
             )}
           </dl>
         </div>

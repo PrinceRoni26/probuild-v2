@@ -8,7 +8,7 @@ import type { ProjectWorkspace } from "@/features/projects/server/getProjectWork
 export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
   const summary = buildCostSummary(workspace.project, workspace.approvedEstimate, workspace.purchases, workspace.expenses);
   const seesExpenses = workspace.viewer.role === "ceo" || workspace.viewer.role === "accounting";
-  const base = summary.baselineCents || summary.ceilingCents;
+  const base = summary.baselineCents;
   const leftUnder = base - summary.actualCents - summary.committedCents;
   const free = leftUnder - summary.pendingCents;
   const share = (cents: number) => (base > 0 ? (cents / base) * 100 : 0);
@@ -17,7 +17,7 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
   // Contract price and margin (D-082). The cost budget is the approved estimate's direct cost;
   // spending above it comes out of the margin (CP + OCM − discount).
   const money = workspace.approvedEstimate
-    ? estimateMoney(workspace.approvedEstimate, { mode: workspace.project.vat_mode, rate: Number(workspace.project.vat_rate) })
+    ? estimateMoney(workspace.approvedEstimate)
     : null;
   const overrun = Math.max(0, summary.actualCents + summary.committedCents - summary.baselineCents);
   const marginLeft = money ? money.marginCents - overrun : null;
@@ -36,11 +36,11 @@ export function CostsTab({ workspace }: { workspace: ProjectWorkspace }) {
           <div>
             <h2 id="stands-heading" className="text-lg font-semibold text-brand-deep">Where the cost budget stands</h2>
             <p className="text-sm text-muted-foreground">
-              {summary.baselineCents ? `Cost budget ${formatPeso(summary.baselineCents)} (materials, labor, equipment) · ` : "No approved estimate yet · "}budget ceiling {formatPeso(summary.ceilingCents)}
+              {summary.baselineCents ? `Cost budget ${formatPeso(summary.baselineCents)} (materials, labor, equipment)` : "No approved estimate yet"}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-muted-foreground">Left in the {summary.baselineCents ? "cost budget" : "ceiling"}</p>
+            <p className="text-sm text-muted-foreground">Left in the cost budget</p>
             <p className={`font-heading text-2xl font-bold tabular-nums sm:text-3xl ${leftUnder < 0 ? "text-danger" : "text-success"}`}>{formatPeso(leftUnder)}</p>
           </div>
         </div>

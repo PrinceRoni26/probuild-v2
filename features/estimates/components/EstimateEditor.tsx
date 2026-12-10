@@ -17,7 +17,9 @@ import { draftBoqCents, toRoman, usedLocations } from "@/features/estimates/util
 import { computeQuotation, parseDraftQuote } from "@/features/estimates/utils/quotation";
 import { useEstimateEditor } from "@/features/estimates/hooks/useEstimateEditor";
 import type { SaveState } from "@/features/estimates/hooks/useEstimateAutosave";
-import type { CatalogItemRow, VatMode } from "@/types/app";
+import { useFormulaBook } from "@/features/estimates/hooks/useFormulaBook";
+import { useShortcutLabel } from "@/features/estimates/hooks/useShortcutLabel";
+import type { CatalogItemRow, MaterialFormulaRow } from "@/types/app";
 import type { EstimateWithItems } from "@/features/projects/server/getProjectWorkspace";
 
 type BoqDialog = { key: string | null; values: BoqItemValues };
@@ -28,21 +30,26 @@ type BoqDialog = { key: string | null; values: BoqItemValues };
  * edited in place. The draft saves itself (D-058); the status sits next to the buttons.
  */
 export function EstimateEditor({
-  projectId, estimate, seed, catalog, ceilingCents, vat,
+  projectId, estimate, seed, catalog, formulas, reviewer = false, onDone,
 }: {
   projectId: string;
-  /** The open draft/returned estimate, or null to start a new one. */
+  /** The open draft/returned estimate (or, for the CEO, the submitted one), or null to start a new one. */
   estimate: EstimateWithItems | null;
   /** BOQ to start from when revising the approved estimate. */
   seed: EstimateWithItems | null;
   catalog: CatalogItemRow[];
-  ceilingCents: number;
-  vat: { mode: VatMode; rate: number };
+  /** The viewer's own material formulas (D-133). */
+  formulas: MaterialFormulaRow[];
+  /** The CEO editing a submitted estimate before deciding (D-131): no submit or discard. */
+  reviewer?: boolean;
+  /** CEO only: back to the review once everything is saved. */
+  onDone?: () => void;
 }) {
   const editor = useEstimateEditor(projectId, estimate, seed);
+  const formulaBook = useFormulaBook(formulas);
   const [boqDialog, setBoqDialog] = useState<BoqDialog | null>(null);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
-  // The top "Add material" / ⌘K always asks where first; an item's own "Add" uses its last location (D-066).
+  // The top "Add material" / Ctrl+K (⌘K) always asks where first; an item's own "Add" uses its last location (D-066).
   const [askWhere, setAskWhere] = useState(true);
   const openPickerFor = (key: string, ask: boolean) => { setAskWhere(ask); setPickerFor(key); };
   const [lastKey, setLastKey] = useState<string | null>(null);
@@ -71,16 +78,26 @@ export function EstimateEditor({
     void editor.retrySave();
   }
   const hasBoq = editor.boq.length > 0;
+  const [finishing, setFinishing] = useState(false);
+  async function finish() {
+    setFinishing(true);
+    const saved = await editor.saveNow();
+    setFinishing(false);
+    if (saved) onDone?.();
+    else toast.error("Fix the highlighted fields first: every line needs a quantity and unit cost.", { id: "estimate-done" });
+  }
   const targetKey = (editor.boq.find((item) => item.key === lastKey) ?? editor.boq.at(-1))?.key ?? null;
 
   const openBoqDialog = () =>
     setBoqDialog({ key: null, values: { itemNo: toRoman(editor.boq.length + 1), scope: "", quantity: "1", unit: "lot" } });
   const openPicker = () => (targetKey ? openPickerFor(targetKey, true) : openBoqDialog());
 
-  // ⌘K / Ctrl+K opens "Add material" (D-055).
+  // Ctrl+K (Windows) or ⌘K (Mac) opens "Add material" (D-055, D-138). Not with Shift or Alt
+  // (AltGr on some Windows keyboards is Ctrl+Alt), and not while the key is held down.
+  const shortcut = useShortcutLabel("K");
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && !event.repeat && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (targetKey) openPickerFor(targetKey, true);
       }
@@ -92,13 +109,15 @@ export function EstimateEditor({
   // Direct cost + CP + OCM, as in the Excel's "TOTAL COST ITEM (DIRECT + INDIRECT COST)" (D-061).
   const quoteNumbers = parseDraftQuote(editor.quote);
   const quoteTotals = quoteNumbers
-    ? computeQuotation(editor.boq.map((item) => ({ ...item, directCents: draftBoqCents(item) })), quoteNumbers, vat)
+    ? computeQuotation(editor.boq.map((item) => ({ ...item, directCents: draftBoqCents(item) })), quoteNumbers, quoteNumbers.vat)
     : null;
-  // The budget ceiling is the maximum contract price (D-082).
-  const overCeiling = ceilingCents > 0 && (quoteTotals ? quoteTotals.grandCents : editor.totalCents) > ceilingCents;
+  const vatMode = quoteNumbers?.vat.mode ?? editor.quote.vatMode;
 
   return (
     <div className="grid gap-4">
+      {reviewer ? (
+        <Notice>You are editing the submitted estimate. Changes save as you go and stay with the estimate; the estimator sees them. Press <strong>Done editing</strong> to approve or return it.</Notice>
+      ) : null}
       {estimate?.status === "returned" && estimate.return_reason ? (
         <Notice tone="danger"><strong>Returned by the CEO:</strong> {estimate.return_reason}</Notice>
       ) : null}
@@ -107,7 +126,7 @@ export function EstimateEditor({
         <Button type="button" variant="outline" onClick={openBoqDialog}><ListPlus /> Add BOQ item</Button>
         <Button type="button" onClick={openPicker} disabled={!hasBoq}>
           <Plus /> Add material
-          <kbd className="ml-1 rounded border border-current/30 px-1 text-[10px] opacity-80">⌘K</kbd>
+          {shortcut ? <kbd className="ml-1 rounded border border-current/30 px-1 text-[10px] opacity-80 max-sm:hidden">{shortcut}</kbd> : null}
         </Button>
         <Button type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Edit pricing</Button>
         {hasBoq ? (
@@ -121,7 +140,7 @@ export function EstimateEditor({
 
       <div className="grid gap-4">
         {hasBoq ? editor.boq.map((item) => (
-          <BoqSection key={item.key} item={item} editor={editor} open={openKeys.has(item.key)} onToggle={() => toggle(item.key)}
+          <BoqSection key={item.key} item={item} editor={editor} formulas={formulaBook} open={openKeys.has(item.key)} onToggle={() => toggle(item.key)}
             onAddMaterial={() => { setLastKey(item.key); openPickerFor(item.key, false); }}
             onCopy={async () => {
               const ok = await editor.confirm({
@@ -143,9 +162,11 @@ export function EstimateEditor({
         )}
       </div>
 
-      <FormField label="Notes for the CEO (optional)" htmlFor="estimate-notes">
-        <Textarea id="estimate-notes" value={editor.notes} maxLength={2000} onChange={(e) => editor.setNotes(e.target.value)} />
-      </FormField>
+      {reviewer ? null : (
+        <FormField label="Notes for the CEO (optional)" htmlFor="estimate-notes">
+          <Textarea id="estimate-notes" value={editor.notes} maxLength={2000} onChange={(e) => editor.setNotes(e.target.value)} />
+        </FormField>
+      )}
 
       {/* Sticky from tablet up; on phones it sits at the end instead of covering a quarter of the screen. */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur sm:sticky sm:bottom-2">
@@ -159,9 +180,7 @@ export function EstimateEditor({
             <p className={`tabular-nums ${quoteNumbers?.discountCents ? "text-sm font-medium" : "text-lg font-semibold"}`}>
               {formatPeso(quoteTotals ? quoteTotals.projectCents : editor.totalCents)}
             </p>
-            <p className={`text-xs tabular-nums ${overCeiling ? "text-danger" : "text-muted-foreground"}`}>
-              Cost budget (direct) {formatPeso(editor.totalCents)}{overCeiling ? ` · contract price above the budget ceiling of ${formatPeso(ceilingCents)}` : ""}
-            </p>
+            <p className="text-xs text-muted-foreground tabular-nums">Cost budget (direct) {formatPeso(editor.totalCents)}</p>
           </div>
           {quoteTotals && quoteNumbers?.discountCents ? (
             <>
@@ -171,7 +190,7 @@ export function EstimateEditor({
                 <p className="text-xs">&nbsp;</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Grand total ({vat.mode === "exclusive" ? "VAT exclusive" : vat.mode === "inclusive" ? "VAT inclusive" : "no VAT"})</p>
+                <p className="text-xs text-muted-foreground">Grand total ({vatMode === "exclusive" ? "VAT exclusive" : vatMode === "inclusive" ? "VAT inclusive" : "no VAT"})</p>
                 <p className="text-lg font-semibold tabular-nums">{formatPeso(quoteTotals.grandCents)}</p>
                 <p className="text-xs">&nbsp;</p>
               </div>
@@ -179,14 +198,20 @@ export function EstimateEditor({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {hasBoq ? (
-            <Button variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
-          ) : null}
-          {editor.hasDraft ? <Button variant="ghost" onClick={editor.discard} loading={editor.isRunning("discard")} disabled={editor.pending}>Discard draft</Button> : null}
-          <Button onClick={editor.submit} loading={editor.isRunning("submit")}
-            disabled={editor.pending || !hasBoq || editor.saveState === "saving"}>
-            Submit to CEO
-          </Button>
+          {reviewer ? (
+            <Button disabled={editor.saveState === "saving"} loading={finishing} onClick={finish}>Done editing</Button>
+          ) : (
+            <>
+              {hasBoq ? (
+                <Button variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
+              ) : null}
+              {editor.hasDraft ? <Button variant="ghost" onClick={editor.discard} loading={editor.isRunning("discard")} disabled={editor.pending}>Discard draft</Button> : null}
+              <Button onClick={editor.submit} loading={editor.isRunning("submit")}
+                disabled={editor.pending || !hasBoq || editor.saveState === "saving"}>
+                Submit to CEO
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -208,7 +233,7 @@ export function EstimateEditor({
       ) : null}
       {pickerFor ? (
         <MaterialPicker boq={editor.boq} initialBoqKey={pickerFor} initialLocation={askWhere ? undefined : locationFor(pickerFor)} catalog={catalog} locations={usedLocations(editor.boq)}
-          canSaveToCatalog onClose={() => setPickerFor(null)}
+          canSaveToCatalog onClose={() => setPickerFor(null)} formulas={formulaBook}
           usedIds={editor.boq.flatMap((item) => item.lines.map((line) => line.catalogItemId)).filter((id): id is string => Boolean(id))}
           onAdd={(boqKey, line) => {
             editor.addPickedLine(boqKey, line);
@@ -221,7 +246,7 @@ export function EstimateEditor({
         <QuotationDialog editor={editor} pdfHref={pdfHref} onClose={() => setQuoteOpen(false)} />
       ) : null}
       {pricingOpen ? (
-        <PricingDialog editor={editor} vat={vat} onClose={() => setPricingOpen(false)} />
+        <PricingDialog editor={editor} onClose={() => setPricingOpen(false)} />
       ) : null}
       {editor.confirmDialog}
     </div>

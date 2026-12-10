@@ -33,6 +33,9 @@ export type DraftQuote = {
   discount: string;
   exclusions: string;
   terms: string;
+  /** VAT, per estimate (D-130). */
+  vatMode: VatMode;
+  vatRate: string;
 };
 
 type StoredQuote = {
@@ -41,7 +44,7 @@ type StoredQuote = {
   discount: number | string; exclusions: string | null; terms: string | null;
 };
 
-export function draftQuote(source: StoredQuote | null): DraftQuote {
+export function draftQuote(source: (StoredQuote & Partial<StoredVat>) | null): DraftQuote {
   return {
     indirect1Label: source?.indirect1_label ?? "CP",
     indirect1Pct: String(Number(source?.indirect1_pct ?? 10)),
@@ -53,6 +56,8 @@ export function draftQuote(source: StoredQuote | null): DraftQuote {
     discount: Number(source?.discount ?? 0) ? Number(source?.discount).toFixed(2) : "",
     exclusions: source?.exclusions ?? "",
     terms: source?.terms ?? DEFAULT_TERMS,
+    vatMode: source?.vat_mode ?? "exclusive",
+    vatRate: String(Number(source?.vat_rate ?? 12)),
   };
 }
 
@@ -111,9 +116,10 @@ export function parseDraftQuote(quote: DraftQuote) {
   const pct2 = parsePct(quote.indirect2Pct);
   const pct3Typed = parsePct(quote.indirect3Pct);
   const discountCents = quote.discount.trim() ? parsePesoToCents(quote.discount) : 0;
-  if (pct1 === null || pct2 === null || pct3Typed === null || discountCents === null) return null;
+  const vatRate = quote.vatMode === "none" ? 0 : parsePct(quote.vatRate);
+  if (pct1 === null || pct2 === null || pct3Typed === null || discountCents === null || vatRate === null) return null;
   // pct3 is what is added (0 while the third line is off); pct3Typed is what is shown.
-  return { pct1, pct2, pct3: quote.indirect3Applied ? pct3Typed : 0, pct3Typed, discountCents };
+  return { pct1, pct2, pct3: quote.indirect3Applied ? pct3Typed : 0, pct3Typed, discountCents, vat: { mode: quote.vatMode, rate: vatRate } };
 }
 
 export const storedQuoteNumbers = (source: StoredQuote) => ({
@@ -127,9 +133,9 @@ export const storedQuoteNumbers = (source: StoredQuote) => ({
  * and margin (CP + OCM (+ VAT) − discount).
  */
 export function estimateMoney(
-  estimate: StoredQuote & { boq: { item_no: string; scope: string; quantity: number | string; unit: string; lines: { line_total: number | string }[] }[] },
-  vat: { mode: VatMode; rate: number },
+  estimate: StoredQuote & StoredVat & { boq: { item_no: string; scope: string; quantity: number | string; unit: string; lines: { line_total: number | string }[] }[] },
 ) {
+  const vat = estimateVat(estimate);
   const numbers = storedQuoteNumbers(estimate);
   const totals = computeQuotation(
     estimate.boq.map((item) => ({
@@ -150,5 +156,14 @@ export function estimateMoney(
     labels: [estimate.indirect1_label, estimate.indirect2_label, ...(estimate.indirect3_applied ? [estimate.indirect3_label] : [])].join(" + "),
   };
 }
+
+type StoredVat = { vat_mode: VatMode; vat_rate: number | string };
+
+/** VAT is chosen per estimate in "Edit pricing" (D-130). */
+export const estimateVat = (estimate: StoredVat) => ({ mode: estimate.vat_mode, rate: Number(estimate.vat_rate) });
+
+/** "VAT exclusive", "VAT 12% included" or "No VAT". */
+export const vatText = (vat: { mode: VatMode; rate: number }) =>
+  vat.mode === "exclusive" ? "VAT exclusive" : vat.mode === "inclusive" ? `VAT ${vat.rate}% included` : "No VAT";
 
 export type EstimateMoney = ReturnType<typeof estimateMoney>;

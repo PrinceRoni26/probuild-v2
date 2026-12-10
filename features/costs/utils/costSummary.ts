@@ -33,9 +33,9 @@ export type CostLine = CostBuckets & {
 };
 
 export type CostSummary = CostBuckets & {
-  ceilingCents: Cents;
+  /** The approved estimate's direct cost (the cost budget); 0 before approval. No ceiling (D-129). */
   baselineCents: Cents;
-  /** Ceiling minus committed and actual. */
+  /** Cost budget minus committed and actual. */
   remainingCents: Cents;
   lines: CostLine[];
 };
@@ -122,17 +122,16 @@ export function buildCostSummary(
   const allLines = [...lines.values()];
   if (unplanned.requestedQuantity > 0) allLines.push(unplanned);
   const sum = (pick: (line: CostLine) => Cents) => allLines.reduce((total, line) => total + pick(line), 0);
-  const ceilingCents = toCents(project.budget_ceiling);
+  const baselineCents = approvedEstimate ? toCents(approvedEstimate.total) : 0;
   const committedCents = sum((line) => line.committedCents);
   const actualCents = sum((line) => line.actualCents);
 
   return {
-    ceilingCents,
-    baselineCents: approvedEstimate ? toCents(approvedEstimate.total) : 0,
+    baselineCents,
     pendingCents: sum((line) => line.pendingCents),
     committedCents,
     actualCents,
-    remainingCents: ceilingCents - committedCents - actualCents,
+    remainingCents: baselineCents - committedCents - actualCents,
     lines: allLines,
   };
 }

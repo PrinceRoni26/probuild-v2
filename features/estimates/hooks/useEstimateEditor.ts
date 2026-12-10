@@ -156,6 +156,8 @@ export function useEstimateEditor(projectId: string, estimate: EstimateWithItems
   return {
     boq, notes, quote, pending, isRunning, totalCents: draftTotalCents(boq),
     saveState: autosave.state, saveError: autosave.error, hasDraft: autosave.hasDraft, retrySave: () => autosave.saveNow({ force: true }),
+    /** Saves pending changes only (the CEO's "Done editing", D-131). */
+    saveNow: () => autosave.saveNow(),
     /** Saves pending changes; resolves to the saved draft id, or null. */
     saveForDownload: async () => ((await autosave.saveNow()) ? autosave.target()?.id ?? null : null),
     /** The saved draft's id, or null before the first save. */

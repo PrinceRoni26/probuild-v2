@@ -22,11 +22,8 @@ export async function getEstimatorHome(userId: string) {
     approvedIds.length ? supabase.from("estimates").select(`*, ${BOQ}`).in("id", approvedIds) : Promise.resolve({ data: [] }),
   ]);
 
-  // Cards show the contract price (with CP + OCM, less discount): that is what the budget ceiling limits (D-082).
-  const contract = (row: Parameters<typeof estimateMoney>[0] & { project_id: string }) => {
-    const project = projects.find((entry) => entry.id === row.project_id);
-    return estimateMoney(row, { mode: project?.vat_mode ?? "exclusive", rate: Number(project?.vat_rate ?? 12) }).contractCents;
-  };
+  // Cards show the contract price (with CP + OCM, less discount) (D-082).
+  const contract = (row: Parameters<typeof estimateMoney>[0]) => estimateMoney(row).contractCents;
   type Row = Parameters<typeof estimateMoney>[0] & EstimatorOpenEstimate;
   return buildEstimatorHome({
     userId,

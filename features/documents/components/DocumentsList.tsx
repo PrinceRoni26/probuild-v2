@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { markServerFieldErrors } from "@/lib/fieldErrors";
-import { getDocumentUrlAction, removeDocumentAction, uploadDocumentAction } from "@/actions/documents";
+import { getDocumentUrlAction, removeDocumentAction } from "@/actions/documents";
+import { useDocumentUpload } from "@/features/documents/hooks/useDocumentUpload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, NativeSelect } from "@/components/app/FormField";
@@ -47,11 +48,12 @@ export function DocumentsList({
   const [removing, setRemoving] = useState<ProjectDocumentRow | null>(null);
   const { pending, run, isRunning } = useRunAction();
 
+  const { upload: sendFile, uploading } = useDocumentUpload(projectId);
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    data.set("projectId", projectId);
-    const ok = await run(() => uploadDocumentAction(data), { success: "Document uploaded.", key: "upload" });
+    const file = data.get("file");
+    const ok = await sendFile(file instanceof File ? file : null, String(data.get("category") ?? "other") as DocumentCategory);
     if (ok) formRef.current?.reset();
   }
 
@@ -67,7 +69,7 @@ export function DocumentsList({
   return (
     <div className="grid gap-4">
       {canUpload ? (
-        <form ref={formRef} onSubmit={upload} className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-[10rem_1fr_auto] sm:items-end">
+        <form ref={formRef} onSubmit={upload} className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-[10rem_1fr_auto] sm:items-start">
           <FormField label="Category" htmlFor="doc-category">
             <NativeSelect id="doc-category" name="category" defaultValue="plans">
               {CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
@@ -75,9 +77,14 @@ export function DocumentsList({
           </FormField>
           <FormField label="File (PDF, Word, Excel, PNG, JPEG · max 10 MB)" htmlFor="doc-file">
             <Input id="doc-file" name="file" type="file" required
+              className="cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-muted file:px-2.5 hover:file:bg-muted/70"
               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" />
           </FormField>
-          <Button type="submit" loading={isRunning("upload")} disabled={pending}>{isRunning("upload") ? "Uploading…" : "Upload"}</Button>
+          {/* Same label row as the fields beside it, so the button lines up with the inputs even when an error shows. */}
+          <div className="grid content-start gap-1.5">
+            <span aria-hidden className="hidden text-sm leading-snug select-none sm:block">&nbsp;</span>
+            <Button type="submit" loading={uploading} disabled={pending || uploading}>{uploading ? "Uploading…" : "Upload"}</Button>
+          </div>
         </form>
       ) : null}
       {documents.length === 0 ? <EmptyState title="No documents yet." /> : <ListToolbar view={view} placeholder="File name or uploader" />}
@@ -95,7 +102,7 @@ export function DocumentsList({
               </p>
             </div>
             {isCeo || document.uploaded_by === viewerId ? (
-              <Button size="sm" variant="ghost" onClick={() => setRemoving(document)}>Remove</Button>
+              <Button size="sm" variant="destructive" onClick={() => setRemoving(document)}>Delete</Button>
             ) : null}
           </li>
         ))}
@@ -104,14 +111,14 @@ export function DocumentsList({
       <ReasonDialog
         open={Boolean(removing)}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={`Remove ${removing?.file_name ?? "document"}?`}
-        description="It is hidden from the list but kept in the audit history."
-        confirmLabel="Remove"
+        title={`Delete ${removing?.file_name ?? "document"}?`}
+        description="The file is deleted for good. The history still shows that it was uploaded and deleted."
+        confirmLabel="Delete"
         requireReason={false}
         destructive
         pending={isRunning("remove")}
         onConfirm={(reason) =>
-          removing ? run(() => removeDocumentAction({ id: removing.id, reason }), { success: "Document removed.", key: "remove" }) : Promise.resolve(false)
+          removing ? run(() => removeDocumentAction({ id: removing.id, reason }), { success: "Document deleted.", key: "remove" }) : Promise.resolve(false)
         }
       />
     </div>

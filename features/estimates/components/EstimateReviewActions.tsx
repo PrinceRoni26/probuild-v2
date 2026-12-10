@@ -25,18 +25,19 @@ export function EstimateReviewActions({
   version,
   money,
   vatLabel,
-  ceilingCents,
   replacesBaseline,
   engineers,
   defaultSiteEngineerId,
+  onEdit,
 }: {
   estimateId: string;
   version: number;
   /** Contract price, cost budget and margin of this estimate (D-082). */
   money: EstimateMoney;
   vatLabel: string;
-  ceilingCents: number;
   replacesBaseline: boolean;
+  /** Opens the estimate for editing before deciding (D-131). */
+  onEdit?: () => void;
   engineers: PersonOption[];
   defaultSiteEngineerId: string | null;
 }) {
@@ -44,8 +45,6 @@ export function EstimateReviewActions({
   const [returnOpen, setReturnOpen] = useState(false);
   const [siteEngineerId, setSiteEngineerId] = useState(defaultSiteEngineerId ?? "");
   const { pending, run, isRunning } = useRunAction();
-  // The budget ceiling is the maximum contract price (D-082).
-  const overCeiling = ceilingCents > 0 && money.contractCents > ceilingCents;
 
   async function approve(activate: boolean) {
     const project: { id: string | null; version: number | null } = { id: null, version: null };
@@ -77,7 +76,8 @@ export function EstimateReviewActions({
   return (
     <div className="flex flex-wrap gap-2">
       <Button onClick={() => setApproveOpen(true)} disabled={pending}>Approve estimate</Button>
-      <Button variant="outline" onClick={() => setReturnOpen(true)} disabled={pending}>Return to engineer</Button>
+      {onEdit ? <Button variant="outline" onClick={onEdit} disabled={pending}>Edit estimate</Button> : null}
+      <Button variant="outline" onClick={() => setReturnOpen(true)} disabled={pending}>Return to estimator</Button>
 
       <Dialog open={approveOpen} onOpenChange={(open) => !pending && setApproveOpen(open)}>
         <DialogContent className="sm:max-w-md">
@@ -97,9 +97,6 @@ export function EstimateReviewActions({
               <div className="flex justify-between gap-3 text-success"><dt>Margin</dt><dd className="tabular-nums">{formatPeso(money.marginCents)} · {money.marginPct}%</dd></div>
               <p className="pt-1 text-xs text-muted-foreground">Site spending is tracked against the cost budget.</p>
             </dl>
-            {overCeiling ? (
-              <Notice tone="warning">The contract price is above the budget ceiling of {formatPeso(ceilingCents)}.</Notice>
-            ) : null}
             {replacesBaseline ? <Notice tone="warning">It replaces the current approved estimate.</Notice> : null}
             <FormField label="Site engineer" htmlFor="approve-site-engineer" hint="Runs the site: requests materials and records deliveries.">
               <NativeSelect id="approve-site-engineer" name="siteEngineerId" required value={siteEngineerId}
@@ -124,13 +121,13 @@ export function EstimateReviewActions({
         open={returnOpen}
         onOpenChange={setReturnOpen}
         title="Return estimate"
-        description="The estimate engineer will see your reason and can revise and resubmit."
+        description="The estimator will see your reason and can revise and resubmit."
         confirmLabel="Return estimate"
         requireReason
         pending={isRunning("return")}
         onConfirm={(reason) =>
           run(() => reviewEstimateAction({ id: estimateId, version, decision: "return", reason }), {
-            success: "Estimate returned to the engineer.",
+            success: "Estimate returned to the estimator.",
             key: "return",
           })
         }

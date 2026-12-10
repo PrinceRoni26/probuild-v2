@@ -12,8 +12,7 @@ import { useRunAction } from "@/components/app/useRunAction";
 import type { PersonOption, ProjectRow } from "@/types/app";
 
 const EMPTY: ProjectFormInput = {
-  name: "", location: "", clientName: "", description: "", budgetCeiling: "",
-  startDate: "", endDate: "", estimateEngineerId: "", vatMode: "exclusive", vatRate: "12",
+  name: "", location: "", clientName: "", description: "", startDate: "", endDate: "", estimateEngineerId: "",
 };
 
 function fromProject(project: ProjectRow): ProjectFormInput {
@@ -22,30 +21,29 @@ function fromProject(project: ProjectRow): ProjectFormInput {
     location: project.location,
     clientName: project.client_name ?? "",
     description: project.description ?? "",
-    budgetCeiling: Number(project.budget_ceiling).toFixed(2),
-    startDate: project.start_date,
-    endDate: project.end_date,
+    startDate: project.start_date ?? "",
+    endDate: project.end_date ?? "",
     estimateEngineerId: project.estimate_engineer_id,
-    vatMode: project.vat_mode,
-    vatRate: String(Number(project.vat_rate)),
   };
 }
 
 export function ProjectFormDialog({
   open,
   onOpenChange,
-  engineers,
+  engineers = [],
   project,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  engineers: PersonOption[];
+  /** Estimators to choose from. Given only to the CEO, who alone may change the estimator (D-128). */
+  engineers?: PersonOption[];
   project?: ProjectRow;
 }) {
   const [form, setForm] = useState<ProjectFormInput>(project ? fromProject(project) : EMPTY);
   const { pending, run } = useRunAction();
   const router = useRouter();
-  const canChangeEngineer = !project || project.status === "planning";
+  const showEngineer = Boolean(project) && engineers.length > 0;
+  const canChangeEngineer = project?.status === "planning";
 
   function set<K extends keyof ProjectFormInput>(key: K, value: ProjectFormInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -58,7 +56,7 @@ export function ProjectFormDialog({
           success: "Project updated.",
         })
       : await run(() => createProjectAction(form), {
-          success: "Project created. The estimate engineer can start the estimate.",
+          success: "Project created. You can start the estimate.",
           onSuccess: (data) => router.push(`/projects/${data.projectId}`),
         });
     if (ok) {
@@ -85,49 +83,34 @@ export function ProjectFormDialog({
               <Input id="p-client" name="clientName" value={form.clientName ?? ""} onChange={(e) => set("clientName", e.target.value)} maxLength={200} />
             </FormField>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <FormField label="Budget ceiling (₱)" htmlFor="p-budget" hint="Highest contract price allowed">
-              <Input id="p-budget" name="budgetCeiling" inputMode="decimal" data-kind="peso" value={String(form.budgetCeiling)} onChange={(e) => set("budgetCeiling", e.target.value)} required placeholder="0.00" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label="Start date (optional)" htmlFor="p-start">
+              <Input id="p-start" name="startDate" type="date" value={form.startDate ?? ""} onChange={(e) => set("startDate", e.target.value)} />
             </FormField>
-            <FormField label="Start date" htmlFor="p-start">
-              <Input id="p-start" name="startDate" type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} required />
-            </FormField>
-            <FormField label="End date" htmlFor="p-end">
-              <Input id="p-end" name="endDate" type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} min={form.startDate || undefined} required />
+            <FormField label="End date (optional)" htmlFor="p-end">
+              <Input id="p-end" name="endDate" type="date" value={form.endDate ?? ""} onChange={(e) => set("endDate", e.target.value)} min={form.startDate || undefined} />
             </FormField>
           </div>
-          <FormField
-            label="Estimate engineer"
-            htmlFor="p-engineer"
-            hint={canChangeEngineer ? "Builds the cost estimate while the project is in planning." : "Can only change during planning."}
-          >
-            <NativeSelect
-              id="p-engineer"
-              name="estimateEngineerId"
-              value={form.estimateEngineerId}
-              onChange={(e) => set("estimateEngineerId", e.target.value)}
-              disabled={!canChangeEngineer}
-              required
+          {showEngineer ? (
+            <FormField
+              label="Estimator"
+              htmlFor="p-engineer"
+              hint={canChangeEngineer ? "Builds the cost estimate while the project is in planning." : "Can only change during planning."}
             >
-              <option value="">Choose an estimator…</option>
-              {engineers.map((engineer) => (
-                <option key={engineer.id} value={engineer.id}>{engineer.full_name}</option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="VAT" htmlFor="p-vat-mode">
-              <NativeSelect id="p-vat-mode" name="vatMode" value={form.vatMode} onChange={(e) => set("vatMode", e.target.value as ProjectFormInput["vatMode"])}>
-                <option value="exclusive">VAT exclusive (added on top)</option>
-                <option value="inclusive">VAT inclusive (already in prices)</option>
-                <option value="none">No VAT</option>
+              <NativeSelect
+                id="p-engineer"
+                name="estimateEngineerId"
+                value={form.estimateEngineerId}
+                onChange={(e) => set("estimateEngineerId", e.target.value)}
+                disabled={!canChangeEngineer}
+                required
+              >
+                {engineers.map((engineer) => (
+                  <option key={engineer.id} value={engineer.id}>{engineer.full_name}</option>
+                ))}
               </NativeSelect>
             </FormField>
-            <FormField label="VAT rate (%)" htmlFor="p-vat-rate">
-              <Input id="p-vat-rate" name="vatRate" type="number" min={0} max={100} step="0.01" value={String(form.vatRate)}
-                onChange={(e) => set("vatRate", e.target.value)} disabled={form.vatMode === "none"} required />
-            </FormField>
-          </div>
+          ) : null}
           <FormField label="Description (optional)" htmlFor="p-description">
             <Textarea id="p-description" name="description" value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} maxLength={2000} />
           </FormField>

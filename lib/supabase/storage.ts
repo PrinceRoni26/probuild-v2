@@ -25,6 +25,23 @@ export async function uploadPrivateFile(bucket: StorageBucket, path: string, fil
   if (error) throw new Error(`Upload failed. ${error.message}`);
 }
 
+/**
+ * One-time upload link, so the browser sends the file straight to Storage instead of through a
+ * server action (D-135). Call only after an RPC has confirmed the caller may upload here.
+ */
+export async function createUploadToken(bucket: StorageBucket, path: string) {
+  const { data, error } = await storageAdmin().from(bucket).createSignedUploadUrl(path);
+  if (error || !data?.token) throw new Error(`Unable to prepare the upload. ${error?.message ?? ""}`.trim());
+  return data.token;
+}
+
+/** Size and type Storage recorded for an uploaded file, or null when it is not there. */
+export async function storedFileInfo(bucket: StorageBucket, path: string) {
+  const { data, error } = await storageAdmin().from(bucket).info(path);
+  if (error || !data) return null;
+  return { size: Number(data.size ?? 0), contentType: data.contentType ?? null };
+}
+
 export async function removePrivateFile(bucket: StorageBucket, path: string) {
   await storageAdmin().from(bucket).remove([path]);
 }

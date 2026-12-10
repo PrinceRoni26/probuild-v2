@@ -49,6 +49,9 @@ const quoteSchema = z.object({
   discount: z.union([z.literal(""), pesoAmount("Discount", { allowZero: true })]).optional(),
   exclusions: optionalText("Exclusions", 4000),
   terms: optionalText("Terms and conditions", 4000),
+  // VAT is chosen per estimate (D-130).
+  vatMode: z.enum(["none", "exclusive", "inclusive"], { message: "Choose how VAT applies." }),
+  vatRate: z.coerce.number({ message: "Enter the VAT rate." }).min(0, "VAT rate cannot be negative.").max(100, "VAT rate cannot exceed 100%."),
 });
 
 const saveSchema = z.object({
@@ -62,8 +65,9 @@ const saveSchema = z.object({
 
 export type SaveEstimateInput = z.input<typeof saveSchema>;
 
+/** The estimator saves their draft; the CEO saves edits to a submitted estimate (D-131). The RPC decides which. */
 export async function saveEstimateAction(input: SaveEstimateInput) {
-  return runAction([...ESTIMATOR_ROLES], async () => {
+  return runAction(["ceo", ...ESTIMATOR_ROLES], async () => {
     const value = saveSchema.parse(input);
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("save_estimate", {
@@ -76,6 +80,7 @@ export async function saveEstimateAction(input: SaveEstimateInput) {
         indirect2_label: value.quote.indirect2Label, indirect2_pct: value.quote.indirect2Pct,
         indirect3_label: value.quote.indirect3Label, indirect3_pct: value.quote.indirect3Pct, indirect3_applied: value.quote.indirect3Applied,
         discount: value.quote.discount || 0, exclusions: value.quote.exclusions, terms: value.quote.terms,
+        vat_mode: value.quote.vatMode, vat_rate: value.quote.vatMode === "none" ? 0 : value.quote.vatRate,
       },
       p_boq: value.boq.map((item) => ({
         item_no: item.itemNo,

@@ -126,7 +126,6 @@ function MoveRow({ card }: { card: EstimatorCard }) {
 
 function EstimateCard({ card }: { card: EstimatorCard }) {
   const stage = STAGE[card.stage];
-  const share = card.estimateCents !== null && card.budgetCents > 0 ? Math.round((card.estimateCents / card.budgetCents) * 100) : null;
   return (
     <article data-row-card className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
       <div className="flex items-start justify-between gap-2">
@@ -137,12 +136,11 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
         <StatusBadge label={stage.label} tone={stage.tone} />
       </div>
 
-      {/* Phones (D-117): contract price, a warning only when above the ceiling, then the one button. */}
+      {/* Phones (D-117): contract price, then the one button. */}
       <p className="flex items-baseline justify-between gap-2 text-sm sm:hidden">
         <span className="text-muted-foreground">Contract price</span>
-        <span className={cn("font-semibold tabular-nums", share !== null && share > 100 && "text-danger")}>{card.estimateCents === null ? "—" : formatPeso(card.estimateCents)}</span>
+        <span className="font-semibold tabular-nums">{card.estimateCents === null ? "—" : formatPeso(card.estimateCents)}</span>
       </p>
-      {share !== null && share > 100 ? <p className="text-xs font-semibold text-danger sm:hidden">{share}% of the budget ceiling — above it</p> : null}
       <ol className="grid grid-cols-3 gap-2 max-sm:hidden" aria-label="Estimate steps">
         {STEPS.map((step, index) => (
           <li key={step} className="grid gap-1">
@@ -153,10 +151,8 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
       </ol>
 
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm max-sm:hidden">
-        <dt className="text-muted-foreground">Budget ceiling</dt>
-        <dd className="text-right font-medium tabular-nums">{formatPeso(card.budgetCents)}</dd>
         <dt className="text-muted-foreground">Contract price</dt>
-        <dd className={cn("text-right font-medium tabular-nums", share !== null && share > 100 && "text-danger")}>
+        <dd className="text-right font-medium tabular-nums">
           {card.estimateCents === null ? "—" : formatPeso(card.estimateCents)}
         </dd>
         {card.date ? (
@@ -166,17 +162,6 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
           </>
         ) : null}
       </dl>
-      {share !== null ? (
-        <div className="grid gap-1 max-sm:hidden">
-          <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-border">
-            <span className={cn("block h-full rounded-full", share > 100 ? "bg-danger" : "bg-primary")} style={{ width: `${Math.min(100, share)}%` }} />
-          </span>
-          <span className={cn("text-xs", share > 100 ? "text-danger" : "text-muted-foreground")}>
-            {share > 100 ? `${share}% of the budget ceiling — above it` : `${share}% of the budget ceiling`}
-          </span>
-        </div>
-      ) : null}
-
       <Link data-row-link href={card.href} className={cn(buttonVariants({ variant: "outline", className: "mt-auto h-11 w-full sm:h-9" }), ctaClass(card.stage))}>{stage.action}</Link>
     </article>
   );

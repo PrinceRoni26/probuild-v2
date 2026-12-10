@@ -81,7 +81,7 @@ export function AppSidebar({
       {/* React hoists this into <head> once (D-106). */}
       <style href="app-shell-layout" precedence="high">{SHELL_LAYOUT_CSS}</style>
       <RowLinkClicks />
-      <div className="flex items-center gap-3 px-4 py-3 md:px-5 md:py-6">
+      <div className="flex items-center gap-3 px-4 py-3 md:px-5 md:py-5">
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
@@ -118,7 +118,7 @@ export function AppSidebar({
             <span className="sr-only">Close menu</span>
           </button>
         </div>
-        <nav aria-label="Main" className="flex flex-1 flex-col px-3 pt-3 pb-3 md:min-h-0 md:pt-0 md:overflow-y-auto">
+        <nav aria-label="Main" className="flex flex-1 flex-col px-3 pt-3 pb-3 md:min-h-0 md:pt-2 md:overflow-y-auto">
           {sections.map((section, index) => (
             <div
               key={section.id}
@@ -127,7 +127,7 @@ export function AppSidebar({
               aria-label={section.id === "account" ? section.label : undefined}
               className={cn(
                 "flex flex-col gap-1",
-                index > 0 && "mt-3 border-t border-sidebar-border pt-3",
+                index > 0 && "mt-2 border-t border-sidebar-border pt-2",
                 // Settings sits at the bottom of the sidebar on desktop.
                 section.id === "account" && "md:mt-auto",
               )}
@@ -146,22 +146,24 @@ export function AppSidebar({
                   onNavigate={() => setMenuOpen(false)}
                 />
               ))}
+              {/* D-141: Sign out sits right under Settings, styled like a menu row. */}
+              {section.id === "account" ? (
+                <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-sidebar-foreground transition-colors duration-150 hover:bg-sidebar-accent/60 hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:min-h-9" />
+              ) : null}
             </div>
           ))}
         </nav>
 
-        <div className="border-t border-sidebar-border px-4 py-4">
+        {/* D-141: who is signed in; Sign out is in the menu above, under Settings. */}
+        <div className="border-t border-sidebar-border px-4 py-3">
           <div className="flex items-center gap-3">
-            <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-white">
+            <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-white">
               {initials(fullName)}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-white">{fullName}</p>
-              <p className="text-xs text-sidebar-muted">{roleLabel}</p>
+              <p className="truncate text-xs text-sidebar-muted">{roleLabel}</p>
             </div>
-          </div>
-          <div className="mt-3">
-            <SignOutButton className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-sidebar-muted transition-colors hover:bg-sidebar-accent/60 hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none" />
           </div>
         </div>
       </div>
@@ -192,7 +194,7 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm whitespace-nowrap transition-colors duration-150 md:min-h-10",
+        "relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm whitespace-nowrap transition-colors duration-150 md:min-h-9",
         "focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none",
         active
           ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r before:bg-attention"

@@ -35,6 +35,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             <>
               <span className="text-sm text-muted-foreground">{formatDate(manilaToday())}</span>
               <Link href="/projects?view=table" className="text-sm text-primary underline underline-offset-4">All my projects</Link>
+              <NewProjectButton />
             </>
           }
         />
@@ -78,14 +79,14 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         title={isCeo || isAccounting ? "Projects" : "All my projects"}
         description={isCeo ? "All construction projects."
           : isAccounting ? "Open a project for its expenses, PO payments and cost tracking."
-          : "Projects where you are the estimate or site engineer."}
+          : "Projects where you are the estimator or site engineer."}
         actions={
           <>
             {isEngineerRole(profile.role) ? <BackLink href="/projects">My projects</BackLink> : null}
             <Link href={showArchived ? base : `${base}${join}archived=1`} className="text-sm text-muted-foreground hover:underline">
               {showArchived ? "Hide archived" : "Show archived"}
             </Link>
-            {isCeo ? <NewProjectButton engineers={people.filter((person) => canEstimate(person.role))} /> : null}
+            {canEstimate(profile.role) ? <NewProjectButton /> : null}
           </>
         }
       />

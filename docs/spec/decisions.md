@@ -1493,9 +1493,155 @@ Asked by the owner.
 - clear-data now also clears overtime requests, which it missed before. (Site requests were dropped in
   20261124000003; site requests now live in purchase_requests with photos in purchase_request_photos.)
   Kept as before: accounts and profiles, push subscriptions, the cost catalog and all GMEA data.
-- Owner wants a delete that keeps only the accounts: `npm run clear:all` (clear-data.mjs --all) also deletes the
-  cost catalog and every GMEA record. Kept: accounts, profiles, push subscriptions, account audit rows, and the GMEA
-  dropdown option lists (gmea_expense_options, gmea_rental_expense_categories) that the GMEA forms need.
+- `npm run clear:all` (clear-data.mjs --all) also deletes every GMEA record. It first deleted the cost catalog too;
+  owner, 2026-12-10, was surprised the materials were gone, so the catalog is now always kept, like accounts.
+  Kept: accounts, profiles, push subscriptions, the cost catalog, and the GMEA dropdown option lists.
+- `npm run seed:catalog` puts back the catalog items the seeds use (35 VACK items from migration 20261207000005,
+  12 demo items; data in scripts/demo-data/vack-catalog.json and demo-catalog.json). Items added by hand cannot be
+  restored. seed:vack also re-adds missing VACK items before loading the estimate.
+- Owner, 2026-12-10: add the LayDerm clinic quotation (DE tab, 2026-12-04) to seed:catalog. 70 items in
+  scripts/demo-data/layderm-catalog.json, grouped by work type (ceiling, painting, electrical, electronics, plumbing,
+  FDAS, wall finish, flooring, doors, mechanical), plus Painter, Electrician and the building/occupancy permit.
+  Lighting fixtures priced 0 are marked owner-supplied. Not repeated: items the VACK list already has. Left out:
+  project-only lines (J-01..J-14 joinery, LayDerm signage, lump-sum installer lots). Also fixed the VACK Truck unit
+  ("eqp't day"), which had a doubled quote, so VACK's truck line now links to its catalog item.
+
+### D-128 — The estimator creates the project; dates are optional
+
+- Owner, 2026-12-10: the cost estimator creates the project, not the CEO, and becomes its estimator. The CEO no
+  longer has "New project". Estimators get "New project" on "My estimates" and on "All my projects".
+- Form: name, location, client (optional), start date and end date (both optional; end not before start),
+  description. No budget ceiling (D-129), no VAT (D-130), no estimator picker.
+- After creating, the project's estimator and the CEO can edit the details and the dates ("Edit" in the project
+  header). Only the CEO can change the estimator, and only while the project is in planning.
+- Dates show as "12 Jan 2027 – 3 Mar 2027", "Starts …", "Ends …" or "No dates yet".
+- RPCs `create_project(name, location, client, description, start, end)` (estimator only) and
+  `update_project(…, start, end, estimate_engineer_id)` (CEO or the project's estimator). Migration
+  `20261210000001_owner_revisions.sql`; `projects.start_date` and `end_date` are now nullable.
+
+### D-129 — No budget ceiling
+
+- Owner, 2026-12-10: remove the budget ceiling everywhere: project form, project header, overview, project
+  table, estimator cards, estimate editor, approve dialog, CEO decision list and cost tracking. No "above the
+  ceiling" warnings. Replaces D-082 point 4 and Q-11.
+- `projects.budget_ceiling` stays (old values kept, nothing financial is dropped) but is nullable and unused.
+- Cost tracking and dashboard health compare spending with the approved estimate's cost budget only; before
+  approval there is no budget to compare with. The CEO's estimate row now flags the margin % instead of the share
+  of the ceiling.
+
+### D-130 — VAT is chosen per estimate, in "Edit pricing"
+
+- Owner, 2026-12-10: VAT leaves the project form. The estimator picks VAT exclusive / VAT inclusive / No VAT and
+  the rate in the estimate's "Edit pricing" dialog. Default: exclusive, 12%. It saves with the estimate.
+- `estimates.vat_mode` and `vat_rate` (new); existing estimates copied their project's setting. The quotation PDF,
+  contract price, approve dialog, cost tracking and dashboards read the estimate's own VAT.
+  `projects.vat_mode`/`vat_rate` stay but are no longer used. Replaces D-018 for construction projects.
+- The 2% VAT indirect line of the DE tab (D-068) is unchanged.
+
+### D-131 — The CEO can edit a submitted estimate
+
+- Owner, 2026-12-10: on an estimate waiting for review, the CEO has "Edit estimate" next to Approve and Return.
+  It opens the same editor the estimator uses (BOQ items, Add material, Edit line, quantities, unit costs,
+  pricing and VAT); changes save as they go. The estimate stays submitted; "Done editing" goes back to the
+  review with the new totals, then the CEO approves or returns it as before.
+- The estimator still has to withdraw an estimate to change it while it is with the CEO.
+- Site engineers cannot change an estimate (unchanged: only the project's estimator saves drafts, and only the CEO
+  edits a submitted one). A legacy `engineer` account counts as an estimator; give site staff the
+  `site_engineer` role.
+- `save_estimate` accepts the CEO for a submitted estimate of a planning project, keeps it submitted and audits
+  `estimate_edited_by_ceo` with the total before and after.
+
+### D-132 — Only the site engineer posts progress
+
+- Owner, 2026-12-10: progress updates are posted, edited and voided only by the project's site engineer, not by
+  the estimator. Replaces the progress part of D-054. `require_site_engineer` checks the site engineer only.
+
+### D-133 — Material formulas, per estimator
+
+- Owner, 2026-12-10: each estimator keeps their own formula per catalog material, with inputs they name
+  themselves (e.g. `area, waste` → `ceil(area / (0.6 * 0.6) * (1 + waste / 100))`). Only its owner sees it.
+  The CEO can keep formulas too, for editing estimates.
+- A formula runs only when asked: in "Add material" (after picking a catalog item) and in "Edit line", a link
+  "Use formula" (or "Add a formula for this material") opens the inputs; "Use this quantity" fills the quantity,
+  rounded to 0.01. Edit and delete from the same panel.
+- Language: numbers, the inputs, + − * / ^, brackets, and ceil, floor, round(x[, digits]), min, max, abs, sqrt.
+  Parsed in `lib/formula.ts` (no eval); checked again in the save action.
+- Table `material_formulas` (owner, catalog item, inputs, expression, version; one per owner and item; RLS: owner
+  only). RPCs `save_material_formula`, `delete_material_formula`. A formula is a working aid, not a financial
+  record, so its owner may delete it.
+- "Area" fields on catalog items were dropped in favour of formulas.
+
+### D-134 — Detailed estimate PDF
+
+- Owner, 2026-12-10: "Detailed PDF" next to "BOQ PDF" on an estimate, and in the "Generate PDF" dialog. Same
+  letterhead as the quotation; for each BOQ item, the DE tab's layout: A. Material cost, B. Labor, C. Equipment
+  (D. Other) lines with location, quantity, unit, unit cost and amount, the subtotals, total direct cost, each
+  indirect line (CP, OCM, VAT when on, else "-"), total indirect cost and total cost of the item; then total direct
+  cost, total indirect cost, total project cost, discount, VAT included (inclusive) and the grand total.
+- Route `/projects/[projectId]/estimate-pdf?estimate=<id>&detailed=1` (CEO and estimators, through RLS).
+
+### D-135 — Document uploads go straight to Storage
+
+- Owner, 2026-12-10: uploads were slow and sometimes ended on "This page couldn't load · Reload": the whole file
+  (up to 10 MB) went through a server action. Now: the action checks the type, size and access and returns a
+  one-time signed upload link; the browser sends the file straight to Storage; a second action reads the size and
+  type Storage recorded and calls `record_project_document` (removing the file if that fails). Failures show a
+  message instead of the error page. Same limits: PDF, Word, Excel, PNG, JPEG, 10 MB.
+- Not changed: "Add material" already adds an item that is not in the catalog ("Add … as a new item", D-057).
+
+### D-136 — Formulas on the Cost Catalog page
+
+- Owner, 2026-12-10: each catalog item has "Add formula" (or "Formula" when you have one) next to Edit. It opens
+  the same panel as in an estimate (D-133): write, edit or delete your formula, and fill in the inputs to try it.
+  Inputs are any names you choose (up to 12), not only area. Only you see your formulas.
+
+### D-137 — Common formulas to start from
+
+- Owner, 2026-12-10: when writing a formula, "Start from a common formula" lists 23 ready formulas (tiles by area
+  and tile size, tile boxes, adhesive, grout, paint, skim coat, waterproofing, CHB from wall area, concrete volume,
+  cement, sand and gravel, mortar, rebar pieces and bars, pieces by run (furring, studs, pipes), boards, roofing
+  sheets, lumber board feet, man-days, man-days from output, equipment days, area, quantity × factor). Ones whose
+  keywords match the item's name are listed first as "Suggested for this item".
+- Picking one fills the inputs and the formula; the estimator can change anything before saving. Factors that
+  vary by standard (bags per cu.m, coverage per bag or gallon) are inputs, not fixed numbers.
+- List: `features/estimates/utils/formulaTemplates.ts`. Nothing is stored for the templates themselves.
+
+### D-138 — Add material shortcut on Windows
+
+- Owner, 2026-12-10: the "Add material" button shows "Ctrl+K" on Windows (and other non-Apple computers) and
+  "⌘K" on a Mac; both keys open it. Ctrl/⌘+Shift+K and Ctrl+Alt+K (AltGr) do not. The hint is hidden on phones.
+
+### D-139 — PDF buttons and files say BOQ or DE
+
+- Owner, 2026-12-10: the estimate's PDF buttons should name which PDF they give, and the preview should have a
+  specific name.
+- Generate quotation dialog footer, two rows (DE, then BOQ): previews on the left as white outline buttons
+  (**Preview DE PDF**, **Preview BOQ PDF**), downloads on the right in teal (**Download DE PDF**, **Download BOQ PDF**). No Close button (the X closes it); outline buttons use the light border token. Estimate tab heading (CEO and estimators), on one line: "BOQ PDF  Preview · Download   DE PDF  Preview · Download"
+  (screen readers hear "Preview BOQ PDF" etc.). The dialog's outline buttons stay white with a teal
+  hover, since the grey footer hid the default grey hover.
+- Files are named "BOQ - <project>.pdf" and "DE - <project>.pdf", and each PDF's title is the same and set to
+  show in the window title bar, so the browser tab of a preview reads "BOQ - <project>" instead of "estimate-pdf".
+
+### D-140 — Removing a project document deletes its file (refines D-013)
+
+- Owner, 2026-12-10: a removed document should also be deleted from Supabase Storage.
+- `removeDocumentAction` reads the document's storage path (RLS read), calls `remove_project_document` (which still
+  checks uploader-or-CEO and writes the audit row), then deletes the file from the `project-documents` bucket.
+  The row stays, marked removed, as the history; only the file is gone. The confirm dialog says so.
+  The list button and the dialog say **Delete** (red), not Remove.
+- Files of documents removed before this change: `npm run documents:purge-removed` lists them, `-- --yes` deletes them.
+- Project documents are not financial records, so this does not touch the never-hard-delete rule; PO files, receipts
+  and expense proofs are unchanged.
+
+### D-141 — Sidebar fits a laptop screen without scrolling
+
+- Owner, 2026-12-10: the sidebar should not scroll, for the CEO or any role.
+- Desktop sidebar made more compact: menu rows 40px → 36px tall, 8px instead of 12px around group dividers, and
+  **Sign out** is a labelled menu row right under Settings (owner: no icon-only button). The account area at the
+  bottom shows only initials, name and role. The logo area keeps 20px of padding plus 8px before MAIN, so the menu
+  doesn't crowd the logo.
+- The CEO has the longest menu (9 links + Settings); it now fits from 680px of window height (checked at 650, 680,
+  700 and 768). On a shorter window the menu still scrolls as a fallback. The phone drawer is unchanged.
 
 ## Pending proposals (Claude → owner)
 
@@ -1520,7 +1666,7 @@ update the spec.
 | Q-8 | Actual cost accounting | Received PO is counted twice in cost tracking (material row + auto expense). Receiving overwrites the budget line's `actual_spent` instead of adding, so several POs on one planned line lose cost. | One source of actuals: receipts (materials) + approved manual expenses. Budget line actual = sum of its receipts. |
 | Q-9 | BOQ/BOM role in the lifecycle | Display only; not checked against estimate, not required for activation, allowed in any project status. | Decide: required before activation? compared to estimate total? Allowed statuses (recommend `planning`, `active`). |
 | Q-10 | Standalone Budget Tracker | Old free-form budget projects; RLS lets payroll manager and engineers write. Route now redirects. | Drop it. Budget lines come only from the approved estimate and unplanned requests. |
-| Q-11 | Budget ceiling vs estimate | No check that the estimate fits the ceiling. Cost tracking compares to the ceiling, not the baseline. | Show both; warn (or block?) when estimate > ceiling. Cost tracking shows ceiling, baseline, committed, actual. |
+| Q-11 | (Decided: D-129, no ceiling) Budget ceiling vs estimate | No check that the estimate fits the ceiling. Cost tracking compares to the ceiling, not the baseline. | Show both; warn (or block?) when estimate > ceiling. Cost tracking shows ceiling, baseline, committed, actual. |
 | Q-12 | Who maintains the cost catalog | Any engineer creates/edits/archives prices; no review. | Decide: engineers propose, CEO (or purchaser) maintains prices? |
 | Q-13 | Material request lifecycle gaps | Rejecting a `purchasing` request leaves its PO alive; cancelling a PO leaves the request `purchasing`; `approved`/`ordered`/`cancelled` never used; engineer cannot edit or cancel. | Sync statuses in the RPCs; let SE cancel while `submitted`; drop unused statuses or wire them (e.g. `ordered` when PO ordered). |
 | Q-14 | CEO action on submitted PO | CEO can only approve, not reject/return. | Add `returned` (with reason) → back to purchaser as `draft`. |

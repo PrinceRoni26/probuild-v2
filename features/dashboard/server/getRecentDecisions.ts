@@ -5,7 +5,7 @@ import { toCents } from "@/lib/money";
 import { formatDate } from "@/lib/dates";
 import { CATEGORY_SHORT } from "@/features/accounting/utils/expenses";
 import type { DecidedItem } from "@/features/dashboard/utils/recentDecisions";
-import type { ExpenseCategory, VatMode } from "@/types/app";
+import type { ExpenseCategory } from "@/types/app";
 import { estimateMoney } from "@/features/estimates/utils/quotation";
 
 /** Audit actions written by the CEO's approve / return RPCs, and what each one decided. */
@@ -23,7 +23,7 @@ type OrderBit = { id: string; order_no: number; total_price: number; request_id:
 type ExpenseBit = { id: string; category: string; period_start: string | null; period_end: string | null; amount: number; description: string | null };
 type EstimateBit = Parameters<typeof estimateMoney>[0] & { id: string; project_id: string };
 type RequestBit = { id: string; item_name: string; request_no: number; quantity: number; unit: string };
-type ProjectBit = { id: string; name: string; vat_mode: VatMode; vat_rate: number };
+type ProjectBit = { id: string; name: string };
 const none = <T,>() => Promise.resolve({ data: [] as T[] });
 
 const DAYS_SHOWN = 30;
@@ -65,7 +65,7 @@ export async function getRecentDecisions(userId: string): Promise<DecidedItem[]>
     requestIds.length
       ? supabase.from("purchase_requests").select("id, item_name, request_no, quantity, unit").in("id", requestIds)
       : none<RequestBit>(),
-    projectIds.length ? supabase.from("projects").select("id, name, vat_mode, vat_rate").in("id", projectIds) : none<ProjectBit>(),
+    projectIds.length ? supabase.from("projects").select("id, name").in("id", projectIds) : none<ProjectBit>(),
   ]);
 
   const byId = <T extends { id: string }>(rows: T[] | null) => new Map((rows ?? []).map((row) => [row.id, row]));
@@ -74,7 +74,6 @@ export async function getRecentDecisions(userId: string): Promise<DecidedItem[]>
   const estimateById = byId(estimates);
   const requestById = byId(requests);
   const projectName = new Map((projects ?? []).map((project) => [project.id, project.name]));
-  const projectById = byId(projects as ProjectBit[] | null);
 
   return logs.map((log): DecidedItem => {
     const { kind, decision } = ACTIONS[log.action];
@@ -86,10 +85,7 @@ export async function getRecentDecisions(userId: string): Promise<DecidedItem[]>
     if (kind === "estimate") {
       title = `${project} — estimate (contract price)`;
       const estimate = estimateById.get(log.entity_id ?? "") as EstimateBit | undefined;
-      const vatOf = log.project_id ? projectById.get(log.project_id) : undefined;
-      amount = estimate
-        ? estimateMoney(estimate, { mode: vatOf?.vat_mode ?? "exclusive", rate: Number(vatOf?.vat_rate ?? 12) }).contractCents / 100
-        : payload.total ?? null;
+      amount = estimate ? estimateMoney(estimate).contractCents / 100 : payload.total ?? null;
       href += "?tab=estimate";
     } else if (kind === "request") {
       const request = requestById.get(log.entity_id ?? "");

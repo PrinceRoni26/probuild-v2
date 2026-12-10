@@ -42,7 +42,6 @@ if (existing) {
   console.log(`"${data.project.name}" already exists. Delete it (npm run clear:demo) to load it again.`);
   process.exit(0);
 }
-const { data: me } = await estimator.auth.getUser();
 
 // Catalog ids by name + unit (lowercase), so each line links to its catalog item.
 const { data: catalog, error: catalogError } = await estimator.from("cost_catalog_items").select("id, name, unit");
@@ -66,11 +65,10 @@ if (added) console.log(`Added ${added} VACK items back to the cost catalog.`);
 const catalogId = new Map(catalog.map((item) => [`${item.name.toLowerCase()}|${item.unit.toLowerCase()}`, item.id]));
 const missing = new Set();
 
-const projectId = await rpc(ceo, "create_project", {
+const projectId = await rpc(estimator, "create_project", {
   p_name: data.project.name, p_location: data.project.location, p_client_name: data.project.client,
-  p_description: `Loaded from ${data.source}.`, p_budget_ceiling: data.project.budget,
-  p_start_date: manilaDate(14), p_end_date: manilaDate(74), p_estimate_engineer_id: me.user.id,
-  p_vat_mode: "exclusive", p_vat_rate: 12,
+  p_description: `Loaded from ${data.source}.`,
+  p_start_date: manilaDate(14), p_end_date: manilaDate(74),
 });
 
 const boq = data.boq.map((item) => ({

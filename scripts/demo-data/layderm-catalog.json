@@ -1,0 +1,566 @@
+{
+ "source": "PROPOSED LAYDERM CLINIC INTERIOR RENOVATION QUOTATION 12-4 (DE tab, 2026-12-04, Julito C. Ochia Jr.)",
+ "note": "Items already in the VACK catalog (cement, sand, tile adhesive and grout, furring, channels, wall angle, rivets, scaffolding pipe, site engineer, foreman, skilled worker, laborer, truck) are not repeated. Project-only lines (J-01..J-14 joinery, LayDerm signage, lump-sum installer lots) are left out.",
+ "items": [
+  {
+   "name": "4.5mm fiber cement board",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "sheet",
+   "unit_cost": 980,
+   "owner_supplied": false
+  },
+  {
+   "name": "W-clip",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "pcs",
+   "unit_cost": 12,
+   "owner_supplied": false
+  },
+  {
+   "name": "Suspension hanger",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "set",
+   "unit_cost": 90,
+   "owner_supplied": false
+  },
+  {
+   "name": "Fiber cement screws",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "box",
+   "unit_cost": 3200,
+   "owner_supplied": false
+  },
+  {
+   "name": "Concrete nails",
+   "category": "materials",
+   "work_type": "Ceiling works",
+   "unit": "box",
+   "unit_cost": 450,
+   "owner_supplied": false
+  },
+  {
+   "name": "Boysen Healthy Home satin finish (Queen Anne's Lace 0558)",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 1800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Boysen Healthy Home satin finish (Dove White)",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 1800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Skim coat",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "bag",
+   "unit_cost": 835,
+   "owner_supplied": false
+  },
+  {
+   "name": "Waterproofing paint",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 1800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Concrete primer and sealer",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 1200,
+   "owner_supplied": false
+  },
+  {
+   "name": "Concrete putty",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 750,
+   "owner_supplied": false
+  },
+  {
+   "name": "4\" baby roller",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "pcs",
+   "unit_cost": 145,
+   "owner_supplied": false
+  },
+  {
+   "name": "2\" paint brush",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "pcs",
+   "unit_cost": 30,
+   "owner_supplied": false
+  },
+  {
+   "name": "Body filler",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 850,
+   "owner_supplied": false
+  },
+  {
+   "name": "Marine epoxy",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 3500,
+   "owner_supplied": false
+  },
+  {
+   "name": "Flat latex",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 2800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Ceiling tape",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "roll",
+   "unit_cost": 180,
+   "owner_supplied": false
+  },
+  {
+   "name": "Sanding sealer",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "gal",
+   "unit_cost": 980,
+   "owner_supplied": false
+  },
+  {
+   "name": "Used newspaper",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "kg",
+   "unit_cost": 60,
+   "owner_supplied": false
+  },
+  {
+   "name": "Sandpaper no. 80",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "pcs",
+   "unit_cost": 35,
+   "owner_supplied": false
+  },
+  {
+   "name": "Sandpaper no. 120",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "pcs",
+   "unit_cost": 35,
+   "owner_supplied": false
+  },
+  {
+   "name": "Masking tape",
+   "category": "materials",
+   "work_type": "Painting works",
+   "unit": "pcs",
+   "unit_cost": 60,
+   "owner_supplied": false
+  },
+  {
+   "name": "Drop light fixture",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "pcs",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "Pendant light fixture",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "lot",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "Exhaust fan fixture",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "lot",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "Emergency lamp fixture",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "lot",
+   "unit_cost": 0,
+   "owner_supplied": true
+  },
+  {
+   "name": "Electrical pipes and wires",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "lot",
+   "unit_cost": 85000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Electrical rough-ins",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "lot",
+   "unit_cost": 70000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Panel board",
+   "category": "materials",
+   "work_type": "Electrical works",
+   "unit": "pcs",
+   "unit_cost": 50000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Full HD dome camera",
+   "category": "materials",
+   "work_type": "Electronics works",
+   "unit": "pcs",
+   "unit_cost": 3000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Network video recorder (NVR)",
+   "category": "materials",
+   "work_type": "Electronics works",
+   "unit": "lot",
+   "unit_cost": 20000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Electronics wires",
+   "category": "materials",
+   "work_type": "Electronics works",
+   "unit": "lot",
+   "unit_cost": 30000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Electronics rough-ins",
+   "category": "materials",
+   "work_type": "Electronics works",
+   "unit": "lot",
+   "unit_cost": 30000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Floor drain",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "pcs",
+   "unit_cost": 1500,
+   "owner_supplied": false
+  },
+  {
+   "name": "Lavatory",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "pcs",
+   "unit_cost": 7500,
+   "owner_supplied": false
+  },
+  {
+   "name": "Sink",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "pcs",
+   "unit_cost": 7500,
+   "owner_supplied": false
+  },
+  {
+   "name": "Water closet",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "pcs",
+   "unit_cost": 7500,
+   "owner_supplied": false
+  },
+  {
+   "name": "Sanitary line piping and fittings",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "lot",
+   "unit_cost": 40000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Water line piping and fittings",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "lot",
+   "unit_cost": 50000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Plumbing consumables and coring works",
+   "category": "materials",
+   "work_type": "Plumbing works",
+   "unit": "lot",
+   "unit_cost": 45000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Smoke detector",
+   "category": "materials",
+   "work_type": "FDAS and sprinkler works",
+   "unit": "pcs",
+   "unit_cost": 3550,
+   "owner_supplied": false
+  },
+  {
+   "name": "Heat detector",
+   "category": "materials",
+   "work_type": "FDAS and sprinkler works",
+   "unit": "pcs",
+   "unit_cost": 3100,
+   "owner_supplied": false
+  },
+  {
+   "name": "Fire sprinkler",
+   "category": "materials",
+   "work_type": "FDAS and sprinkler works",
+   "unit": "pcs",
+   "unit_cost": 5000,
+   "owner_supplied": false
+  },
+  {
+   "name": "FDAS consumables",
+   "category": "materials",
+   "work_type": "FDAS and sprinkler works",
+   "unit": "lot",
+   "unit_cost": 10000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Formica wood laminate",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "sqm",
+   "unit_cost": 900,
+   "owner_supplied": false
+  },
+  {
+   "name": "60x60 cm travertine MCM tile",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "sqm",
+   "unit_cost": 900,
+   "owner_supplied": false
+  },
+  {
+   "name": "Fluted panel (walnut)",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "sqm",
+   "unit_cost": 2300,
+   "owner_supplied": false
+  },
+  {
+   "name": "KitKat tiles (white)",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "sqm",
+   "unit_cost": 1200,
+   "owner_supplied": false
+  },
+  {
+   "name": "60x60 ceramic wall tiles",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "sqm",
+   "unit_cost": 1200,
+   "owner_supplied": false
+  },
+  {
+   "name": "Metal track (top and bottom runner)",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "pcs",
+   "unit_cost": 137,
+   "owner_supplied": false
+  },
+  {
+   "name": "Metal stud",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "pcs",
+   "unit_cost": 200,
+   "owner_supplied": false
+  },
+  {
+   "name": "Backing channel",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "pcs",
+   "unit_cost": 285,
+   "owner_supplied": false
+  },
+  {
+   "name": "4.5mm fiber cement board",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "pcs",
+   "unit_cost": 780,
+   "owner_supplied": false
+  },
+  {
+   "name": "Wall finish consumables",
+   "category": "materials",
+   "work_type": "Wall finish",
+   "unit": "lot",
+   "unit_cost": 10000,
+   "owner_supplied": false
+  },
+  {
+   "name": "60x120 cm non-slip ceramic tiles (grey)",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "pcs",
+   "unit_cost": 510,
+   "owner_supplied": false
+  },
+  {
+   "name": "60x60 cm non-slip ceramic tiles (grey)",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "pcs",
+   "unit_cost": 350,
+   "owner_supplied": false
+  },
+  {
+   "name": "Flat transition strip",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "pcs",
+   "unit_cost": 1300,
+   "owner_supplied": false
+  },
+  {
+   "name": "Cutting disc, super thin",
+   "category": "materials",
+   "work_type": "Flooring works",
+   "unit": "pcs",
+   "unit_cost": 300,
+   "owner_supplied": false
+  },
+  {
+   "name": "Arch design flush door (0.9 x 2.4 m)",
+   "category": "materials",
+   "work_type": "Doors and door jambs",
+   "unit": "set",
+   "unit_cost": 12000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Concealed door (0.8 x 2.4 m)",
+   "category": "materials",
+   "work_type": "Doors and door jambs",
+   "unit": "set",
+   "unit_cost": 14000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Concealed door (1.6 x 2.4 m)",
+   "category": "materials",
+   "work_type": "Doors and door jambs",
+   "unit": "set",
+   "unit_cost": 16000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Flush door (0.7 x 2.4 m)",
+   "category": "materials",
+   "work_type": "Doors and door jambs",
+   "unit": "set",
+   "unit_cost": 8000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Pocket door (1.8 x 2.4 m)",
+   "category": "materials",
+   "work_type": "Doors and door jambs",
+   "unit": "set",
+   "unit_cost": 12000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Daikin Amihan 1.0 HP room air conditioner",
+   "category": "materials",
+   "work_type": "Mechanical works",
+   "unit": "unit",
+   "unit_cost": 35700,
+   "owner_supplied": false
+  },
+  {
+   "name": "Daikin Amihan 2.0 HP room air conditioner",
+   "category": "materials",
+   "work_type": "Mechanical works",
+   "unit": "unit",
+   "unit_cost": 55200,
+   "owner_supplied": false
+  },
+  {
+   "name": "ACU piping, wall-mounted inverter",
+   "category": "materials",
+   "work_type": "Mechanical works",
+   "unit": "ft",
+   "unit_cost": 450,
+   "owner_supplied": false
+  },
+  {
+   "name": "Weatherproof NEMA 3R breaker",
+   "category": "materials",
+   "work_type": "Mechanical works",
+   "unit": "pcs",
+   "unit_cost": 1000,
+   "owner_supplied": false
+  },
+  {
+   "name": "Painter",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Electrician",
+   "category": "labor",
+   "work_type": "Labor",
+   "unit": "man-day",
+   "unit_cost": 800,
+   "owner_supplied": false
+  },
+  {
+   "name": "Building and occupancy permit (sign, seal and processing only)",
+   "category": "permits",
+   "work_type": "Permits",
+   "unit": "lot",
+   "unit_cost": 140000,
+   "owner_supplied": false
+  }
+ ]
+}

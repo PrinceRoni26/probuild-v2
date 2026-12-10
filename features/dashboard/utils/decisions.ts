@@ -218,14 +218,11 @@ export function requestDecision(request: RequestWithOrders, ctx: DecisionContext
 
 /**
  * A submitted estimate. The big number is the contract price (what the client pays); the cost
- * budget and margin are in the facts. The budget ceiling is the maximum contract price (D-082).
+ * budget and margin are in the facts (D-082). There is no budget ceiling any more (D-129).
  */
 export function estimateDecision(estimate: EstimateRow & { boq: PendingBoq }, ctx: DecisionContext): DecisionItem {
-  const project = ctx.project(estimate.project_id);
-  const ceiling = toCents(project?.budget_ceiling ?? 0);
-  const money = estimateMoney(estimate, { mode: project?.vat_mode ?? "exclusive", rate: Number(project?.vat_rate ?? 12) });
+  const money = estimateMoney(estimate);
   const total = money.contractCents;
-  const share = Math.round(pct(total, ceiling));
   const since = estimate.submitted_at ?? estimate.updated_at;
   const ctxBase = base(estimate.project_id, ctx);
 
@@ -239,17 +236,15 @@ export function estimateDecision(estimate: EstimateRow & { boq: PendingBoq }, ct
     meta: `${ctxBase.projectName} · ${ctx.personName(estimate.created_by)}`,
     amountCents: total,
     approx: false,
-    flag: { label: `${share}% of budget ceiling`, tone: share > 100 ? "danger" : share >= 90 ? "warning" : "success" },
+    flag: { label: `${money.marginPct}% margin`, tone: money.marginCents < 0 ? "danger" : "success" },
     waitingSince: since,
     ageText: ageText(since, ctx.now),
-    why: share > 100 ? "The contract price is above the budget ceiling." : "The estimate engineer submitted it for your review.",
+    why: money.marginCents < 0 ? "The contract price is below the cost budget." : "The estimator submitted it for your review.",
     summary: `Contract price · cost budget ${formatPeso(money.costBudgetCents)} · margin ${money.marginPct}%`,
     facts: [
       { label: "Contract price", value: formatPeso(total) },
       { label: "Cost budget", value: formatPeso(money.costBudgetCents) },
       { label: "Margin", value: `${formatPeso(money.marginCents)} · ${money.marginPct}%` },
-      { label: "Budget ceiling", value: formatPeso(ceiling) },
-      { label: "Share of ceiling", value: `${share}%` },
       { label: "Submitted", value: since ? formatDate(since.slice(0, 10)) : "—" },
     ],
     notes: estimate.notes ? [`Note: ${estimate.notes}`] : [],

@@ -1,0 +1,76 @@
+{
+ "items": [
+  [
+   "Portland cement (40 kg)",
+   "materials",
+   "bag",
+   265
+  ],
+  [
+   "Deformed bar 12mm x 6m",
+   "materials",
+   "pc",
+   385
+  ],
+  [
+   "Washed sand",
+   "materials",
+   "cu.m",
+   1450
+  ],
+  [
+   "Gravel 3/4",
+   "materials",
+   "cu.m",
+   1650
+  ],
+  [
+   "Marine plywood 3/4",
+   "materials",
+   "sheet",
+   1280
+  ],
+  [
+   "CHB 6 inch",
+   "materials",
+   "pc",
+   18.5
+  ],
+  [
+   "Floor tile 60x60",
+   "materials",
+   "sqm",
+   720
+  ],
+  [
+   "Tile adhesive (25 kg)",
+   "materials",
+   "bag",
+   390
+  ],
+  [
+   "Mason (daily)",
+   "labor",
+   "day",
+   850
+  ],
+  [
+   "Helper (daily)",
+   "labor",
+   "day",
+   600
+  ],
+  [
+   "Backhoe rental",
+   "equipment",
+   "day",
+   9500
+  ],
+  [
+   "Building permit",
+   "permits",
+   "lot",
+   25000
+  ]
+ ]
+}

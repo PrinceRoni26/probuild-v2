@@ -277,7 +277,7 @@
    "name": "Truck",
    "category": "equipment",
    "work_type": "Equipment",
-   "unit": "eqp''t day",
+   "unit": "eqp't day",
    "unit_cost": 600,
    "owner_supplied": false
   }

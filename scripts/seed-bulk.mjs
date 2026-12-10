@@ -205,14 +205,12 @@ async function buildProject(ctx, spec, index) {
   const site = sites[index % sites.length];
   const scale = 0.5 + rand() * 1.5;
   const boq = makeBoq(catalog, scale);
-  const direct = boq.flatMap((item) => item.lines).reduce((sum, row) => sum + row.quantity * row.unit_cost, 0);
   const startOffset = between(-150, 20);
 
-  const projectId = await rpc(ceo, "create_project", {
+  // The estimator creates the project (D-128).
+  const projectId = await rpc(estimator, "create_project", {
     p_name: spec.name, p_location: spec.place, p_client_name: spec.client, p_description: MARK,
-    p_budget_ceiling: Math.round(direct * (1.3 + rand() * 0.4) / 1000) * 1000,
     p_start_date: manilaDate(startOffset), p_end_date: manilaDate(startOffset + between(120, 360)),
-    p_estimate_engineer_id: estimator.userId, p_vat_mode: "exclusive", p_vat_rate: 12,
   });
   const estimateId = await rpc(estimator, "save_estimate", {
     p_quote: {}, p_project_id: projectId, p_estimate_id: null, p_version: null, p_notes: "Bulk demo estimate.", p_boq: boq,

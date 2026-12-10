@@ -1,19 +1,18 @@
-import { Download, FileDown } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import { canEstimate, canRunSite } from "@/lib/auth/routeAccess";
 import { EmptyState, Notice } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
-import { toCents } from "@/lib/money";
 import { personName } from "@/features/projects/utils/people";
 import { ESTIMATE_STATUS } from "@/features/estimates/utils/estimateLines";
 import { EstimateLinesTable } from "@/features/estimates/components/EstimateLinesTable";
 import { QuotationSummary } from "@/features/estimates/components/QuotationSummary";
-import { estimateMoney } from "@/features/estimates/utils/quotation";
+import { estimateMoney, estimateVat, vatText } from "@/features/estimates/utils/quotation";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
-import { EstimateReviewActions } from "@/features/estimates/components/EstimateReviewActions";
+import { CeoEstimateReview } from "@/features/estimates/components/CeoEstimateReview";
 import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
 import type { EstimateWithItems, ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
-import type { CatalogItemRow } from "@/types/app";
+import type { CatalogItemRow, MaterialFormulaRow } from "@/types/app";
 
 function EstimateHeading({ estimate, workspace, title }: { estimate: EstimateWithItems; workspace: ProjectWorkspace; title: string }) {
   return (
@@ -26,39 +25,50 @@ function EstimateHeading({ estimate, workspace, title }: { estimate: EstimateWit
         {estimate.reviewed_at && estimate.status === "approved" ? ` · approved ${formatDateTime(estimate.reviewed_at)}` : ""}
       </span>
       {workspace.viewer.role === "ceo" || canEstimate(workspace.viewer.role) ? (
-        <a className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline"
-          href={`/projects/${workspace.project.id}/estimate-pdf?estimate=${estimate.id}`} target="_blank" rel="noopener">
-          <FileDown className="size-4" aria-hidden /> BOQ PDF
-        </a>
-      ) : null}
-      {workspace.viewer.role === "ceo" || canEstimate(workspace.viewer.role) ? (
-        <a className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline"
-          href={`/projects/${workspace.project.id}/estimate-pdf?estimate=${estimate.id}&download=1`} download>
-          <Download className="size-4" aria-hidden /> Download
-        </a>
+        <PdfLinks href={`/projects/${workspace.project.id}/estimate-pdf?estimate=${estimate.id}`} />
       ) : null}
     </div>
   );
 }
 
-const vatOf = (workspace: ProjectWorkspace) => ({ mode: workspace.project.vat_mode, rate: Number(workspace.project.vat_rate) });
-const vatLabel = (workspace: ProjectWorkspace) =>
-  workspace.project.vat_mode === "exclusive" ? "VAT exclusive" : workspace.project.vat_mode === "inclusive" ? `VAT ${Number(workspace.project.vat_rate)}% included` : "no VAT";
+const LINK = "inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm font-medium text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+/** BOQ and DE PDFs, each with Preview and Download, kept on the heading's line (D-139). */
+function PdfLinks({ href }: { href: string }) {
+  const groups = [["BOQ PDF", href], ["DE PDF", `${href}&detailed=1`]] as const;
+  return (
+    <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+      {groups.map(([label, url]) => (
+        <div key={label} role="group" aria-label={label} className="flex items-center gap-1">
+          <span className="mr-1 text-xs font-semibold text-muted-foreground">{label}</span>
+          <a className={LINK} href={url} target="_blank" rel="noopener" aria-label={`Preview ${label}`}>
+            <Eye className="size-4" aria-hidden /> Preview
+          </a>
+          <a className={LINK} href={`${url}&download=1`} download aria-label={`Download ${label}`}>
+            <Download className="size-4" aria-hidden /> Download
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// VAT is the estimate's own (D-130).
+const vatLabel = (estimate: EstimateWithItems) => vatText(estimateVat(estimate));
 
 function ReadOnlyEstimate({ estimate, workspace, title }: { estimate: EstimateWithItems; workspace: ProjectWorkspace; title: string }) {
-  const money = estimateMoney(estimate, vatOf(workspace));
+  const money = estimateMoney(estimate);
   return (
     <section className="grid gap-3">
       <EstimateHeading estimate={estimate} workspace={workspace} title={title} />
-      <QuotationSummary money={money} vatLabel={vatLabel(workspace)} />
+      <QuotationSummary money={money} vatLabel={vatLabel(estimate)} />
       <EstimateLinesTable boq={estimate.boq} money={money} />
     </section>
   );
 }
 
-export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspace; catalog: CatalogItemRow[] }) {
+export function EstimateTab({ workspace, catalog, formulas }: { workspace: ProjectWorkspace; catalog: CatalogItemRow[]; formulas: MaterialFormulaRow[] }) {
   const { project, openEstimate, approvedEstimate, viewer } = workspace;
-  const ceilingCents = toCents(project.budget_ceiling);
   const canEdit = canEstimate(viewer.role) && viewer.isEstimateEngineer && project.status === "planning";
   const editing = canEdit && (!openEstimate || openEstimate.status !== "submitted");
   const sections = [];
@@ -79,30 +89,36 @@ export function EstimateTab({ workspace, catalog }: { workspace: ProjectWorkspac
           estimate={openEstimate}
           seed={openEstimate ? null : approvedEstimate}
           catalog={catalog}
-          ceilingCents={ceilingCents}
-          vat={{ mode: project.vat_mode, rate: Number(project.vat_rate) }}
+          formulas={formulas}
         />
       </section>,
     );
   } else if (openEstimate && (openEstimate.status === "submitted" || viewer.role === "ceo")) {
-    const money = estimateMoney(openEstimate, vatOf(workspace));
+    const money = estimateMoney(openEstimate);
+    const details = (
+      <>
+        <QuotationSummary money={money} vatLabel={vatLabel(openEstimate)} />
+        <EstimateLinesTable boq={openEstimate.boq} money={money} />
+      </>
+    );
+    const ceoReviews = viewer.role === "ceo" && openEstimate.status === "submitted" && project.status === "planning";
     sections.push(
       <section key="open" className="grid gap-3">
         <EstimateHeading estimate={openEstimate} workspace={workspace}
           title={openEstimate.status === "submitted" ? "Estimate under review" : "Estimate in progress"} />
-        {openEstimate.notes ? <Notice>Engineer notes: {openEstimate.notes}</Notice> : null}
+        {openEstimate.notes ? <Notice>Estimator notes: {openEstimate.notes}</Notice> : null}
         {openEstimate.status === "returned" && openEstimate.return_reason ? <Notice tone="danger">Returned: {openEstimate.return_reason}</Notice> : null}
-        {viewer.role === "ceo" && openEstimate.status === "submitted" && project.status === "planning" ? (
-          <EstimateReviewActions estimateId={openEstimate.id} version={openEstimate.version} money={money} vatLabel={vatLabel(workspace)}
-            ceilingCents={ceilingCents} replacesBaseline={Boolean(approvedEstimate)}
-            engineers={workspace.people.filter((person) => canRunSite(person.role))}
-            defaultSiteEngineerId={project.site_engineer_id} />
-        ) : null}
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
-        <QuotationSummary money={money} vatLabel={vatLabel(workspace)} ceilingCents={viewer.role === "ceo" ? ceilingCents : undefined} />
-        <EstimateLinesTable boq={openEstimate.boq} money={money} />
+        {ceoReviews ? (
+          <CeoEstimateReview projectId={project.id} estimate={openEstimate} catalog={catalog} formulas={formulas}
+            money={money} vatLabel={vatLabel(openEstimate)} replacesBaseline={Boolean(approvedEstimate)}
+            engineers={workspace.people.filter((person) => canRunSite(person.role))}
+            defaultSiteEngineerId={project.site_engineer_id}>
+            {details}
+          </CeoEstimateReview>
+        ) : details}
       </section>,
     );
   }

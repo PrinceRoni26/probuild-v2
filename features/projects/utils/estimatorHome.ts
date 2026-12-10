@@ -13,7 +13,7 @@ export type EstimatorOpenEstimate = {
 
 export type EstimatorCard = {
   id: string; name: string; location: string; client: string | null;
-  stage: EstimatorStage; budgetCents: Cents; estimateCents: Cents | null;
+  stage: EstimatorStage; estimateCents: Cents | null;
   returnReason: string | null; date: string | null; href: string;
 };
 
@@ -50,7 +50,7 @@ export function buildEstimatorHome(input: {
     const estimateCents = open ? toCents(open.total) : approvedTotals.get(project.id) ?? null;
     return {
       id: project.id, name: project.name, location: project.location, client: project.client_name,
-      stage, budgetCents: toCents(project.budget_ceiling), estimateCents,
+      stage, estimateCents,
       returnReason: open?.status === "returned" ? open.return_reason : null,
       date: open?.status === "submitted" ? open.submitted_at : open?.updated_at ?? null,
       href: `/projects/${project.id}?tab=estimate`,

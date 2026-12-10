@@ -37,7 +37,6 @@ type ProjectInput = {
   id: string;
   name: string;
   status: ProjectStatus;
-  budget_ceiling: number;
   latestProgress: number | null;
 };
 
@@ -57,7 +56,7 @@ function undeliveredCents(order: OrderWithDeliveries) {
   return Math.max(0, toCents(order.total_price) - delivered);
 }
 
-/** Money used on a project (delivered + committed) against its approved estimate, or the ceiling when none is approved. */
+/** Money used on a project (delivered + committed) against its approved estimate (0 before approval; no ceiling, D-129). */
 export function projectBudget(project: ProjectInput, baselineCents: Cents | null, requests: RequestWithOrders[]): ProjectBudget {
   const used = requests
     .filter((request) => request.project_id === project.id)
@@ -65,9 +64,7 @@ export function projectBudget(project: ProjectInput, baselineCents: Cents | null
       const buckets = requestCostBuckets(request);
       return sum + buckets.actualCents + buckets.committedCents;
     }, 0);
-  return baselineCents
-    ? { baselineCents, baselineLabel: "cost budget", usedCents: used }
-    : { baselineCents: toCents(project.budget_ceiling), baselineLabel: "budget ceiling", usedCents: used };
+  return { baselineCents: baselineCents ?? 0, baselineLabel: "cost budget", usedCents: used };
 }
 
 export function healthRows(

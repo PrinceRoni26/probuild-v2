@@ -205,20 +205,8 @@ async function buildWorkbook(projectName, boq) {
 
 // Catalog & estimates --------------------------------------------------------------------
 
-const CATALOG = [
-  ["Portland cement (40 kg)", "materials", "bag", 265],
-  ["Deformed bar 12mm x 6m", "materials", "pc", 385],
-  ["Washed sand", "materials", "cu.m", 1450],
-  ["Gravel 3/4", "materials", "cu.m", 1650],
-  ["Marine plywood 3/4", "materials", "sheet", 1280],
-  ["CHB 6 inch", "materials", "pc", 18.5],
-  ["Floor tile 60x60", "materials", "sqm", 720],
-  ["Tile adhesive (25 kg)", "materials", "bag", 390],
-  ["Mason (daily)", "labor", "day", 850],
-  ["Helper (daily)", "labor", "day", 600],
-  ["Backhoe rental", "equipment", "day", 9500],
-  ["Building permit", "permits", "lot", 25000],
-];
+// [name, category, unit, unit cost]; shared with seed-catalog.mjs.
+const CATALOG = JSON.parse(await readFile(new URL("demo-catalog.json", DEMO_DATA_DIR), "utf8")).items;
 
 async function seedCatalog(engineer) {
   const { data } = await engineer.from("cost_catalog_items").select("id, name");
@@ -243,11 +231,11 @@ function subcon(description, subcontractor, quoteRef, amount) {
   return { description, category: "subcontract", unit: "lot", quantity: 1, unit_cost: amount, subcontractor_name: subcontractor, quote_ref: quoteRef };
 }
 
-async function createProject(ceo, project) {
-  return rpc(ceo, "create_project", {
+/** The estimator creates the project and becomes its estimator (D-128). */
+async function createProject(estimator, project) {
+  return rpc(estimator, "create_project", {
     p_name: project.name, p_location: project.location, p_client_name: project.client, p_description: "Demo project.",
-    p_budget_ceiling: project.budget, p_start_date: manilaDate(project.startOffset), p_end_date: manilaDate(project.endOffset),
-    p_estimate_engineer_id: project.estimateEngineer, p_vat_mode: "exclusive", p_vat_rate: 12,
+    p_start_date: manilaDate(project.startOffset), p_end_date: manilaDate(project.endOffset),
   });
 }
 
@@ -378,7 +366,7 @@ async function seedProjects(ids) {
   const clients = { ceo, engineer, purchaser, accounting };
 
   // A: active project with purchases at every stage. -------------------------------------
-  const a = await createProject(ceo, {
+  const a = await createProject(estimator, {
     name: "Dela Cruz Residence", location: "Brgy. San Isidro, Antipolo City", client: "Ramon Dela Cruz",
     budget: 4500000, startOffset: -45, endOffset: 180, estimateEngineer: ids.engineer,
   });
@@ -500,7 +488,7 @@ async function seedProjects(ids) {
 
   // D: second active project, set up to show every Accounting screen. ------------------------
   const engineer2Clients = { ...clients, engineer: siteEngineer };
-  const d = await createProject(ceo, {
+  const d = await createProject(engineer2, {
     name: "Bautista Commercial Building", location: "J.P. Rizal Ave., Cainta, Rizal", client: "Bautista Holdings Inc.",
     budget: 6200000, startOffset: -60, endOffset: 150, estimateEngineer: ids.engineer2,
   });
@@ -621,7 +609,7 @@ async function seedProjects(ids) {
   }
 
   // B: planning, estimate submitted and waiting for the CEO. ------------------------------
-  const b = await createProject(ceo, {
+  const b = await createProject(engineer2, {
     name: "Mabini Warehouse", location: "Mabini St., Batangas City", client: "Mabini Trading Corp.",
     budget: 2800000, startOffset: 20, endOffset: 160, estimateEngineer: ids.engineer2,
   });
@@ -637,7 +625,7 @@ async function seedProjects(ids) {
   ], { submit: true });
 
   // C: planning, draft estimate in progress (no workbook yet). -----------------------------
-  const c = await createProject(ceo, {
+  const c = await createProject(estimator, {
     name: "Santos Townhouse", location: "Marikina Heights, Marikina City", client: "Santos Family",
     budget: 3200000, startOffset: 40, endOffset: 220, estimateEngineer: ids.engineer,
   });
@@ -660,18 +648,17 @@ async function seedProjects(ids) {
  * Left as a draft so the engineer can price the open lines before submitting.
  * Skips any that already exist, so it also runs on a database that was seeded before.
  */
-async function seedBomProjects(ids) {
+async function seedBomProjects() {
   const ceo = await signIn("ceo");
   const engineer = await signIn("engineer2");
   const { data: existing } = await ceo.from("projects").select("name").in("name", BOM_PROJECTS.map((project) => project.name));
   const have = new Set((existing ?? []).map((row) => row.name));
   for (const project of BOM_PROJECTS) {
     if (have.has(project.name)) continue;
-    const projectId = await rpc(ceo, "create_project", {
+    const projectId = await rpc(engineer, "create_project", {
       p_name: project.name, p_location: project.location, p_client_name: project.client,
       p_description: `From the Prodisenyo BOM dated ${project.bomDate}. Estimate holds the material lines only.`,
-      p_budget_ceiling: project.budget, p_start_date: manilaDate(30), p_end_date: manilaDate(390),
-      p_estimate_engineer_id: ids.engineer2, p_vat_mode: "exclusive", p_vat_rate: 12,
+      p_start_date: manilaDate(30), p_end_date: manilaDate(390),
     });
     const estimateId = await rpc(engineer, "save_estimate", {
       p_quote: {},
@@ -701,6 +688,6 @@ if (RESET) {
   await resetDemoOverhead(ids.accounting);
 }
 await seedProjects(ids);
-await seedBomProjects(ids);
+await seedBomProjects();
 console.log("Done.");
 process.exit(0);

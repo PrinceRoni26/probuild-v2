@@ -1,10 +1,15 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Download, FileDown } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NumberedListField } from "@/features/estimates/components/NumberedListField";
 import type { EstimateEditorApi } from "@/features/estimates/hooks/useEstimateEditor";
+
+// The dialog footer is grey (bg-muted), so the outline buttons' grey hover made them vanish. Here they stay
+// white with a light border, and hover shows a teal border and text instead.
+const FOOTER_OUTLINE = "border-border bg-card hover:border-primary/50 hover:bg-card hover:text-primary";
 
 /**
  * "Generate PDF" (D-060, D-074): only the notes printed on the quotation, exclusions and terms,
@@ -34,15 +39,17 @@ export function QuotationDialog({
             value={quote.terms} onChange={(terms) => editor.setQuote({ terms })} />
         </div>
 
-        <DialogFooter className="static mx-0 mt-0 shrink-0 px-5 py-3 sm:mx-0 sm:px-5 sm:py-3">
-          <Button type="button" variant="outline" onClick={onClose}>Close</Button>
+        <DialogFooter className="static mx-0 mt-0 grid shrink-0 grid-cols-1 px-5 py-3 sm:mx-0 sm:grid-cols-2 sm:px-5 sm:py-3">
           {pdfHref ? (
             <>
-              <a href={`${pdfHref}&download=1`} download className={buttonVariants({ variant: "outline" })}><Download /> Download PDF</a>
-              <a href={pdfHref} target="_blank" rel="noopener" onClick={onClose} className={buttonVariants()}><FileDown /> Open PDF</a>
+              {/* Previews on the left (outline), downloads on the right (teal); DE row, then BOQ row. */}
+              <a href={`${pdfHref}&detailed=1`} target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), FOOTER_OUTLINE)}><FileDown /> Preview DE PDF</a>
+              <a href={`${pdfHref}&detailed=1&download=1`} download className={buttonVariants()}><Download /> Download DE PDF</a>
+              <a href={pdfHref} target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), FOOTER_OUTLINE)}><FileDown /> Preview BOQ PDF</a>
+              <a href={`${pdfHref}&download=1`} download className={buttonVariants()}><Download /> Download BOQ PDF</a>
             </>
           ) : (
-            <Button type="button" disabled loading={editor.saveState === "saving" || editor.saveState === "pending"}>
+            <Button type="button" disabled className="sm:col-span-2" loading={editor.saveState === "saving" || editor.saveState === "pending"}>
               {editor.saveState === "incomplete" ? "Fill in every quantity, unit cost and % first"
                 : editor.saveState === "error" ? "Couldn't save · close and retry" : "Saving…"}
             </Button>

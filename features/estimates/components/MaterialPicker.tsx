@@ -12,6 +12,7 @@ import { formatPeso, toCents } from "@/lib/money";
 import { DEFAULT_LOCATIONS, searchCatalog, WORK_TYPES, workTypeFitsScope } from "@/features/catalog/utils/catalogSearch";
 import { PickerEntryBar, type EntryValues } from "@/features/estimates/components/PickerEntryBar";
 import type { DraftBoqItem, DraftLine } from "@/features/estimates/utils/estimateLines";
+import type { FormulaBook } from "@/features/estimates/hooks/useFormulaBook";
 import type { CatalogItemRow } from "@/types/app";
 
 type TypeFilter = "all" | "materials" | "labor" | "equipment";
@@ -32,8 +33,10 @@ export type PickedLine = Pick<DraftLine, "catalogItemId" | "description" | "cate
  * An item that is not in the catalog can be added as a new item (and saved to the catalog).
  */
 export function MaterialPicker({
-  boq, initialBoqKey, initialLocation, catalog, locations, canSaveToCatalog, usedIds, onAdd, onClose,
+  boq, initialBoqKey, initialLocation, catalog, locations, canSaveToCatalog, usedIds, formulas, onAdd, onClose,
 }: {
+  /** The viewer's own material formulas (D-133). */
+  formulas?: FormulaBook;
   /** Catalog items already used in this estimate: listed first (D-079). */
   usedIds: string[];
   boq: DraftBoqItem[];
@@ -138,7 +141,7 @@ export function MaterialPicker({
   }
 
   const entryBar = entry ? (
-    <PickerEntryBar key={entry.catalogItem?.id ?? `new-${entry.name}`} ref={qtyRef} initial={entry} busy={busy}
+    <PickerEntryBar key={entry.catalogItem?.id ?? `new-${entry.name}`} ref={qtyRef} initial={entry} busy={busy} formulas={formulas}
       onAdd={add} onCancel={() => { setEntry(null); searchRef.current?.focus(); }} />
   ) : null;
 

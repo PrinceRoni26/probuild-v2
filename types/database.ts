@@ -324,6 +324,8 @@ export type Database = {
           total: number
           updated_at: string
           version: number
+          vat_mode: Database["public"]["Enums"]["vat_mode"]
+          vat_rate: number
         }
         Insert: {
           created_at?: string
@@ -350,6 +352,8 @@ export type Database = {
           total?: number
           updated_at?: string
           version?: number
+          vat_mode?: Database["public"]["Enums"]["vat_mode"]
+          vat_rate?: number
         }
         Update: {
           created_at?: string
@@ -376,6 +380,8 @@ export type Database = {
           total?: number
           updated_at?: string
           version?: number
+          vat_mode?: Database["public"]["Enums"]["vat_mode"]
+          vat_rate?: number
         }
         Relationships: [
           {
@@ -1754,6 +1760,39 @@ export type Database = {
           },
         ]
       }
+      material_formulas: {
+        Row: {
+          catalog_item_id: string
+          created_at: string
+          expression: string
+          id: string
+          inputs: string[]
+          owner_id: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          catalog_item_id: string
+          created_at?: string
+          expression: string
+          id?: string
+          inputs: string[]
+          owner_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          catalog_item_id?: string
+          created_at?: string
+          expression?: string
+          id?: string
+          inputs?: string[]
+          owner_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       overtime_requests: {
         Row: {
           cancelled_at: string | null
@@ -1994,19 +2033,19 @@ export type Database = {
         Row: {
           activated_at: string | null
           approved_estimate_id: string | null
-          budget_ceiling: number
+          budget_ceiling: number | null
           client_name: string | null
           completed_at: string | null
           created_at: string
           created_by: string
           description: string | null
-          end_date: string
+          end_date: string | null
           estimate_engineer_id: string
           id: string
           location: string
           name: string
           site_engineer_id: string | null
-          start_date: string
+          start_date: string | null
           status: Database["public"]["Enums"]["project_status"]
           updated_at: string
           vat_mode: Database["public"]["Enums"]["vat_mode"]
@@ -2016,19 +2055,19 @@ export type Database = {
         Insert: {
           activated_at?: string | null
           approved_estimate_id?: string | null
-          budget_ceiling: number
+          budget_ceiling?: number | null
           client_name?: string | null
           completed_at?: string | null
           created_at?: string
           created_by: string
           description?: string | null
-          end_date: string
+          end_date?: string | null
           estimate_engineer_id: string
           id?: string
           location: string
           name: string
           site_engineer_id?: string | null
-          start_date: string
+          start_date?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           updated_at?: string
           vat_mode?: Database["public"]["Enums"]["vat_mode"]
@@ -2038,19 +2077,19 @@ export type Database = {
         Update: {
           activated_at?: string | null
           approved_estimate_id?: string | null
-          budget_ceiling?: number
+          budget_ceiling?: number | null
           client_name?: string | null
           completed_at?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
-          end_date?: string
+          end_date?: string | null
           estimate_engineer_id?: string
           id?: string
           location?: string
           name?: string
           site_engineer_id?: string | null
-          start_date?: string
+          start_date?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           updated_at?: string
           vat_mode?: Database["public"]["Enums"]["vat_mode"]
@@ -2799,16 +2838,12 @@ export type Database = {
       }
       create_project: {
         Args: {
-          p_budget_ceiling: number
           p_client_name: string
           p_description: string
-          p_end_date: string
-          p_estimate_engineer_id: string
+          p_end_date: string | null
           p_location: string
           p_name: string
-          p_start_date: string
-          p_vat_mode: Database["public"]["Enums"]["vat_mode"]
-          p_vat_rate: number
+          p_start_date: string | null
         }
         Returns: string
       }
@@ -3530,6 +3565,20 @@ export type Database = {
         Args: { p_title: string }
         Returns: undefined
       }
+      save_material_formula: {
+        Args: {
+          p_catalog_item_id: string
+          p_expression: string
+          p_id: string | null
+          p_inputs: string[]
+          p_version: number | null
+        }
+        Returns: string
+      }
+      delete_material_formula: {
+        Args: { p_id: string; p_version: number }
+        Returns: undefined
+      }
       save_catalog_item: {
         Args: {
           p_category: Database["public"]["Enums"]["cost_category"]
@@ -3610,17 +3659,14 @@ export type Database = {
       }
       update_project: {
         Args: {
-          p_budget_ceiling: number
           p_client_name: string
           p_description: string
-          p_end_date: string
-          p_estimate_engineer_id: string
+          p_end_date: string | null
+          p_estimate_engineer_id: string | null
           p_id: string
           p_location: string
           p_name: string
-          p_start_date: string
-          p_vat_mode: Database["public"]["Enums"]["vat_mode"]
-          p_vat_rate: number
+          p_start_date: string | null
           p_version: number
         }
         Returns: number

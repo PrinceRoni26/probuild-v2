@@ -46,7 +46,7 @@ const money = (cents: number) => (cents / 100).toLocaleString("en-PH", { minimum
 export async function buildQuotationPdf(input: QuotationPdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  doc.setTitle(`Quotation - ${input.project.name}`);
+  doc.setTitle(`BOQ - ${input.project.name}`, { showInWindowTitleBar: true });
   doc.setCreator(COMPANY.name);
   const regular = await doc.embedFont(bytes(ADVENTOR_REGULAR), { subset: false });
   const bold = await doc.embedFont(bytes(ADVENTOR_BOLD), { subset: false });
