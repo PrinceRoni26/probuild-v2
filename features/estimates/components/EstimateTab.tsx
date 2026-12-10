@@ -10,7 +10,6 @@ import { QuotationSummary } from "@/features/estimates/components/QuotationSumma
 import { estimateMoney, estimateVat, vatText } from "@/features/estimates/utils/quotation";
 import { EstimateEditor } from "@/features/estimates/components/EstimateEditor";
 import { CeoEstimateReview } from "@/features/estimates/components/CeoEstimateReview";
-import { PracticeReturnButton } from "@/features/tutorial/components/PracticeReturnButton";
 import { EstimateWithdrawActions } from "@/features/estimates/components/EstimateWithdrawActions";
 import type { EstimateWithItems, ProjectWorkspace } from "@/features/projects/server/getProjectWorkspace";
 import type { CatalogItemRow, MaterialNoteRow } from "@/types/app";
@@ -91,7 +90,6 @@ export function EstimateTab({ workspace, catalog, notes }: { workspace: ProjectW
           seed={openEstimate ? null : approvedEstimate}
           catalog={catalog}
           notes={notes}
-          practice={project.is_practice}
         />
       </section>,
     );
@@ -112,9 +110,6 @@ export function EstimateTab({ workspace, catalog, notes }: { workspace: ProjectW
         {openEstimate.status === "returned" && openEstimate.return_reason ? <Notice tone="danger">Returned: {openEstimate.return_reason}</Notice> : null}
         {canEdit && openEstimate.status === "submitted" ? (
           <EstimateWithdrawActions estimateId={openEstimate.id} version={openEstimate.version} />
-        ) : null}
-        {canEdit && openEstimate.status === "submitted" && project.is_practice ? (
-          <PracticeReturnButton estimateId={openEstimate.id} version={openEstimate.version} />
         ) : null}
         {ceoReviews ? (
           <CeoEstimateReview projectId={project.id} estimate={openEstimate} catalog={catalog} notes={notes}

@@ -5,7 +5,6 @@ import { ChevronLeft, MapPin, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { saveCatalogItemAction } from "@/actions/catalog";
 import { Button } from "@/components/ui/button";
-import { TourSlot } from "@/features/tutorial/components/TourSlot";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -166,7 +165,6 @@ export function MaterialPicker({
             </DialogDescription>
           )}
         </DialogHeader>
-        <TourSlot id="material-picker" className="max-h-56 shrink-0 overflow-y-auto border-b px-5 py-3" />
 
         {step === "where" ? (
           <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-5 py-4">

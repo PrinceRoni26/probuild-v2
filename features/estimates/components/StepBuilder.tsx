@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { checkStep, NAME } from "@/lib/notepad";
 import { stepId, type BuilderStep } from "@/features/estimates/utils/stepRecipe";
+import { FormulaView } from "@/features/estimates/components/FormulaView";
 
 const SIGNS = ["×", "÷", "+", "−", "(", ")", "%"];
 
@@ -29,6 +30,9 @@ function problemOf(step: BuilderStep, index: number, steps: BuilderStep[]) {
  */
 export function StepBuilder({ steps, onChange }: { steps: BuilderStep[]; onChange: (steps: BuilderStep[]) => void }) {
   const fields = useRef<Record<string, HTMLInputElement | null>>({});
+  // How each name was written, for drawing the formulas (D-145).
+  const labels = Object.fromEntries(steps.filter((step) => step.name.trim())
+    .map((step) => [step.name.trim().toLowerCase().replace(/\s+/g, "_"), step.name.trim()]));
 
   const update = (id: string, patch: Partial<BuilderStep>) =>
     onChange(steps.map((step) => (step.id === id ? ({ ...step, ...patch } as BuilderStep) : step)));
@@ -126,6 +130,11 @@ export function StepBuilder({ steps, onChange }: { steps: BuilderStep[]; onChang
                 </div>
               )}
 
+              {step.kind === "calc" && !problem ? (
+                <div className="overflow-x-auto rounded-md bg-muted/40 px-3 py-2">
+                  <FormulaView name={step.name.trim()} expression={step.expression} labels={labels} />
+                </div>
+              ) : null}
               <p className={cn("flex items-center gap-1.5 text-xs", problem ? "text-warning" : "text-success")}>
                 {problem ? <CircleAlert className="size-3.5 shrink-0" aria-hidden /> : <CircleCheck className="size-3.5 shrink-0" aria-hidden />}
                 {problem ?? (step.kind === "ask"

@@ -1725,6 +1725,48 @@ Asked by the owner.
 - The builder writes the steps into the notepad as "Step n:" lines (`Step 1: Length = ? // m`, `Step 3: Length × Width =
   area`), so Run steps and the free notes read the same thing; free notes stay where they are. Run steps shows the units.
 
+### D-145 — Formulas drawn like on paper
+
+- Owner, 2026-12-10: the notepad draws each "Calculate" step as written math: divisions as stacked fractions, × and −
+  signs, powers as superscripts, percentages, the estimator's own names (Length, number of chb) and plain words for
+  functions (round up, round down). In the Steps tab it shows under each working step; in Run steps each calculation
+  shows three lines: the formula, the same with this job's numbers put in, and the answer
+  (area = Length × Width / = 6 × 3 / = 18).
+- `%` is now part of the calculator itself (5% = 0.05, waste% = waste ÷ 100). `FormulaView` draws from the parsed formula
+  (`parseFormula` in `lib/formula.ts`).
+
+### D-146 — Sketch by hand in the notepad
+
+- Owner, 2026-12-10: the estimator wants to draw or sketch his solving, not only type it. Each material notepad has a
+  fourth tab, **Sketch**: a page with light grid lines to draw on with a mouse, a finger or a pen (touch and stylus
+  work). Pen in black, blue or red, thin or thick; eraser; undo, redo and clear. Saved with the notes by "Save notepad"
+  (Ctrl+S / ⌘S); only its owner sees it.
+- Stored as strokes (JSON) in `material_notes.sketch` (at most about 700 KB), so it redraws sharp at any screen size and
+  needs no file storage. Migration `20261210000004_material_sketch.sql`; `save_material_note` takes the sketch.
+
+### D-147 — Tutorial and notepad sketch removed
+
+- Owner, 2026-12-10: remove the estimator tutorial (D-139: Tutorial page and sidebar entry, guided tour, practice
+  projects, "Pretend the CEO returned it") and the notepad's Sketch tab (D-146). D-139 and D-146 no longer apply.
+- Migration `20261210000005_remove_tutorial_and_sketch.sql` undoes `…0002_practice_projects` and `…0004_material_sketch`:
+  practice projects (tutorial test data, never active) are erased with their estimates and notifications; `is_practice`,
+  the practice functions and triggers, and `material_notes.sketch` are dropped; `can_read_project`, `create_project`,
+  `on_estimate_change` and `save_material_note` are back to their earlier versions. The notepad keeps Steps, Run steps
+  and Free notes.
+
+### D-148 — Detailed PDF in the estimator's own plain DE layout
+
+- Owner, 2026-12-10: the estimator wants the Detailed PDF to look like his VACK DE sheet printout, plain and clean.
+  Replaces the D-134 layout: no logo or letterhead and no table borders; one page per BOQ item (a long item continues on
+  the next page, marked "continued", with Prepared by / Approved on every page).
+- Each page: PROJECT, LOCATION, OWNER (bold), DATE; "DETAILED COST ESTIMATES"; the item block (Item no., Description,
+  Quantity, Unit, Unit Cost = total ÷ quantity, Total Cost); columns DESCRIPTION · UNIT · QUANTITY · UNIT COST · AMOUNT;
+  A. MATERIAL COST, B. LABOR and C. EQUIPMENT always shown (D. OTHER COSTS when used), lines in capitals under bold
+  location headings, "-" for zero amounts, "Sub-total ₱"; TOTAL DIRECT COST= (A+B+C), the indirect lines (10% CP,
+  10% OCM, 2% VAT, "-" when off) in the unit cost column, TOTAL INDIRECT COST= (E+F+G), TOTAL COST ITEM (DIRECT +
+  INDIRECT COST), the blue "TOTAL COST OF ITEM (n)" bar with the real item number, then Prepared by (name, job title,
+  company) / Approved (Owner/Authorized Representative). No project summary page, as in the Excel.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

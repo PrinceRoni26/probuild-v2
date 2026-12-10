@@ -30,10 +30,8 @@ type BoqDialog = { key: string | null; values: BoqItemValues };
  * edited in place. The draft saves itself (D-058); the status sits next to the buttons.
  */
 export function EstimateEditor({
-  projectId, estimate, seed, catalog, notes, reviewer = false, onDone, practice = false,
+  projectId, estimate, seed, catalog, notes, reviewer = false, onDone,
 }: {
-  /** A tutorial practice project (D-139): submitting only pretends. */
-  practice?: boolean;
   projectId: string;
   /** The open draft/returned estimate (or, for the CEO, the submitted one), or null to start a new one. */
   estimate: EstimateWithItems | null;
@@ -47,7 +45,7 @@ export function EstimateEditor({
   /** CEO only: back to the review once everything is saved. */
   onDone?: () => void;
 }) {
-  const editor = useEstimateEditor(projectId, estimate, seed, practice);
+  const editor = useEstimateEditor(projectId, estimate, seed);
   const noteBook = useNoteBook(notes);
   const [boqDialog, setBoqDialog] = useState<BoqDialog | null>(null);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
@@ -121,16 +119,16 @@ export function EstimateEditor({
         <Notice>You are editing the submitted estimate. Changes save as you go and stay with the estimate; the estimator sees them. Press <strong>Done editing</strong> to approve or return it.</Notice>
       ) : null}
       {estimate?.status === "returned" && estimate.return_reason ? (
-        <div data-tour="returned-notice"><Notice tone="danger"><strong>Returned by the CEO:</strong> {estimate.return_reason}</Notice></div>
+        <Notice tone="danger"><strong>Returned by the CEO:</strong> {estimate.return_reason}</Notice>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button data-tour="add-boq-item" type="button" variant="outline" onClick={openBoqDialog}><ListPlus /> Add BOQ item</Button>
-        <Button data-tour="add-material" type="button" onClick={openPicker} disabled={!hasBoq}>
+        <Button type="button" variant="outline" onClick={openBoqDialog}><ListPlus /> Add BOQ item</Button>
+        <Button type="button" onClick={openPicker} disabled={!hasBoq}>
           <Plus /> Add material
           {shortcut ? <kbd className="ml-1 rounded border border-current/30 px-1 text-[10px] opacity-80 max-sm:hidden">{shortcut}</kbd> : null}
         </Button>
-        <Button data-tour="edit-pricing" type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Edit pricing</Button>
+        <Button type="button" variant="outline" onClick={() => setPricingOpen(true)} disabled={!hasBoq}><Percent /> Edit pricing</Button>
         {hasBoq ? (
           <Button type="button" variant="ghost" size="sm"
             onClick={() => setOpenKeys(allOpen ? new Set() : new Set(editor.boq.map((item) => item.key)))}>
@@ -138,7 +136,7 @@ export function EstimateEditor({
           </Button>
         ) : null}
         {hasBoq || editor.hasDraft ? (
-          <span data-tour="save-status" className="ml-auto"><SaveStatus state={editor.saveState} error={editor.saveError} onRetry={() => void editor.retrySave()} /></span>
+          <span className="ml-auto"><SaveStatus state={editor.saveState} error={editor.saveError} onRetry={() => void editor.retrySave()} /></span>
         ) : null}
       </div>
 
@@ -173,7 +171,7 @@ export function EstimateEditor({
       )}
 
       {/* Sticky from tablet up; on phones it sits at the end instead of covering a quarter of the screen. */}
-      <div data-tour="estimate-totals" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur sm:sticky sm:bottom-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background/95 p-3 shadow-sm backdrop-blur sm:sticky sm:bottom-2">
         {/* Total with CP + OCM (+ VAT), less the discount, like the quotation's grand total (D-078). */}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
           <div>
@@ -207,10 +205,10 @@ export function EstimateEditor({
           ) : (
             <>
               {hasBoq ? (
-                <Button data-tour="generate-pdf" variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
+                <Button variant="outline" disabled={editor.pending} onClick={openQuote}><FileDown /> Generate PDF</Button>
               ) : null}
               {editor.hasDraft ? <Button variant="ghost" onClick={editor.discard} loading={editor.isRunning("discard")} disabled={editor.pending}>Discard draft</Button> : null}
-              <Button data-tour="submit-estimate" onClick={editor.submit} loading={editor.isRunning("submit")}
+              <Button onClick={editor.submit} loading={editor.isRunning("submit")}
                 disabled={editor.pending || !hasBoq || editor.saveState === "saving"}>
                 Submit to CEO
               </Button>

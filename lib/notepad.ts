@@ -22,7 +22,6 @@ function prepare(expression: string, names: string[]) {
     .replace(/=\s*$/, "") // "834.2 / 0.36 =" still works
     .replace(/÷/g, "/").replace(/−/g, "-") // the step builder's ÷ and −
     .replace(/(\d),(?=\d{3}(?!\d))/g, "$1") // 1,039.26 → 1039.26
-    .replace(/(\d+(?:\.\d+)?)\s*%/g, "($1/100)") // 5% → (5/100)
     .replace(/(\d|\))\s*[xX×]\s*(?=[\d(.])/g, "$1*"); // 60x60, 0.6 × 0.6
   // Names with spaces ("number of chb") become one word, longest first.
   for (const name of names) {
@@ -45,7 +44,7 @@ type Parsed =
   | { kind: "note" }
   | { kind: "ask"; name: string; label: string }
   | { kind: "word"; word: string }
-  | { kind: "calc"; name: string | null; expression: string; plainNumber: boolean };
+  | { kind: "calc"; name: string | null; label: string | null; expression: string; plainNumber: boolean };
 
 /** Which part of a line is the name and which is the calculation. */
 function parseLine(raw: string): Parsed {
@@ -59,13 +58,13 @@ function parseLine(raw: string): Parsed {
     const left = line.slice(0, at).trim();
     const right = line.slice(at + 1).trim();
     // `area = length * width` (name on the left) or `length * width = area` (name on the right).
-    if (NAME.test(left)) return { kind: "calc", name: key(left), expression: right, plainNumber: isPlainNumber(right) };
-    if (NAME.test(right)) return { kind: "calc", name: key(right), expression: left, plainNumber: isPlainNumber(left) };
+    if (NAME.test(left)) return { kind: "calc", name: key(left), label: left, expression: right, plainNumber: isPlainNumber(right) };
+    if (NAME.test(right)) return { kind: "calc", name: key(right), label: right, expression: left, plainNumber: isPlainNumber(left) };
   }
   if (isPlainNumber(line)) return { kind: "note" };
   // A bare line counts as a calculation only if it has a number or an operator ("Flooring" is a note).
   if (!/[\d+\-*/^()×%]/.test(line)) return { kind: "word", word: key(line) };
-  return { kind: "calc", name: null, expression: line, plainNumber: false };
+  return { kind: "calc", name: null, label: null, expression: line, plainNumber: false };
 }
 
 export function evaluateNotepad(text: string, answers: Record<string, number> = {}): NoteLine[] {
@@ -113,7 +112,11 @@ export const missingText = (missing: string[]) => `needs ${missing.map((name) =>
 // Steps (D-143) ---------------------------------------------------------------------------------
 
 export type StepInput = { name: string; label: string };
-export type StepResult = { label: string; text: string; working: string | null; value: number | null; missing: string[] };
+export type StepResult = {
+  label: string; text: string; working: string | null; value: number | null; missing: string[];
+  /** For drawing a calculation (D-145): the answer's name as written, and the calculation. */
+  name: string | null; expression: string | null;
+};
 
 /**
  * The step recipe in a notepad: lines that start with "Step 1:", "Step 2:" … (or, when none do, every
@@ -156,7 +159,11 @@ export function runSteps(text: string, answers: Record<string, number>): StepRes
       }
       working = `${shown.replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/\s+/g, " ").trim()} = ${formatNoteValue(result.value)}`;
     }
-    return { label: number ? `Step ${number}` : `Step ${index + 1}`, text: body, working, value: result.value, missing: result.missing };
+    return {
+      label: number ? `Step ${number}` : `Step ${index + 1}`, text: body, working, value: result.value, missing: result.missing,
+      name: parsed.kind === "calc" ? parsed.label ?? "Answer" : null,
+      expression: parsed.kind === "calc" ? parsed.expression : null,
+    };
   });
 }
 
@@ -164,6 +171,10 @@ export function runSteps(text: string, answers: Record<string, number>): StepRes
  * Checks one "Calculate" step of the step builder (D-144) against the names of the steps before it.
  * Returns a plain message to show under the step, or null when it works.
  */
+/** A calculation made ready for parsing: thousands commas, 60x60, ÷ and −, names with spaces as one word. */
+export const prepareExpression = (expression: string, names: string[]) =>
+  prepare(expression, [...new Set(names.map(key))].sort((a, b) => b.length - a.length));
+
 export function checkStep(expression: string, earlier: string[]): string | null {
   const names = [...new Set(earlier.map(key).filter(Boolean))].sort((a, b) => b.length - a.length);
   const prepared = prepare(expression, names);
@@ -173,4 +184,15 @@ export function checkStep(expression: string, earlier: string[]): string | null 
   const result = runFormula(prepared, Object.fromEntries(names.map((name) => [name, 1])));
   if (!result.ok && !/divides by zero/.test(result.error)) return result.error;
   return null;
+}
+
+/** How the estimator wrote each name (Length, number of chb), by its key (length, number_of_chb). */
+export function nameLabels(text: string): Record<string, string> {
+  const labels: Record<string, string> = {};
+  for (const raw of text.split("\n")) {
+    const parsed = parseLine(raw.replace(/\/\/.*$/, "").trim());
+    if (parsed.kind === "ask") labels[parsed.name] = parsed.label;
+    if (parsed.kind === "calc" && parsed.name && parsed.label) labels[parsed.name] = parsed.label;
+  }
+  return labels;
 }

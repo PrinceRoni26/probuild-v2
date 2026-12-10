@@ -26,7 +26,6 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold text-brand-deep">{project.name}</h1>
             <StatusBadge {...PROJECT_STATUS[project.status]} />
-            {project.is_practice ? <StatusBadge label="Practice · only you see it" tone="info" /> : null}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {project.location}
@@ -55,7 +54,6 @@ export function ProjectHeader({ workspace, tab }: { workspace: ProjectWorkspace;
         {tabsForStatus(project.status, viewer.role).map((item) => (
           <TabLink
             key={item}
-            dataTour={`tab-${item}`}
             active={item === tab}
             href={`/projects/${project.id}?tab=${item}`}
             className="border-b-2 px-3 py-3 text-sm whitespace-nowrap focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

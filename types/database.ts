@@ -2039,7 +2039,6 @@ export type Database = {
           end_date: string | null
           estimate_engineer_id: string
           id: string
-          is_practice: boolean
           location: string
           name: string
           site_engineer_id: string | null
@@ -2062,7 +2061,6 @@ export type Database = {
           end_date?: string | null
           estimate_engineer_id: string
           id?: string
-          is_practice?: boolean
           location: string
           name: string
           site_engineer_id?: string | null
@@ -2085,7 +2083,6 @@ export type Database = {
           end_date?: string | null
           estimate_engineer_id?: string
           id?: string
-          is_practice?: boolean
           location?: string
           name?: string
           site_engineer_id?: string | null
@@ -2841,7 +2838,6 @@ export type Database = {
           p_client_name: string
           p_description: string
           p_end_date: string | null
-          p_is_practice?: boolean
           p_location: string
           p_name: string
           p_start_date: string | null
@@ -3577,14 +3573,6 @@ export type Database = {
       erase_project: {
         Args: { p_confirm_name: string; p_id: string }
         Returns: Json
-      }
-      practice_return_estimate: {
-        Args: { p_id: string; p_version: number }
-        Returns: undefined
-      }
-      restart_practice: {
-        Args: Record<PropertyKey, never>
-        Returns: number
       }
       save_catalog_item: {
         Args: {

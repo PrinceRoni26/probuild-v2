@@ -4,8 +4,6 @@ import { navItemsForRole, ROLE_LABELS } from "@/lib/auth/routeAccess";
 import { AppSidebar } from "@/features/shell/components/AppSidebar";
 import { getNavBadges } from "@/features/shell/server/getNavBadges";
 import { ViewerRoleProvider } from "@/components/app/ViewerRole";
-import { TourOverlay } from "@/features/tutorial/components/TourOverlay";
-import { canEstimate } from "@/lib/auth/routeAccess";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await requireRole();
@@ -30,8 +28,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <div className="mx-auto grid gap-6" style={{ gridTemplateColumns: "minmax(0,1fr)", maxWidth: "80rem" }}>{children}</div>
         </ViewerRoleProvider>
       </main>
-      {/* The estimator tutorial's guided tour (D-139); renders nothing unless a lesson runs. */}
-      {canEstimate(profile.role) ? <TourOverlay /> : null}
     </div>
   );
 }

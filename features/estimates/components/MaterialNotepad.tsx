@@ -80,7 +80,7 @@ export function MaterialNotepad({
         <span className="text-xs text-muted-foreground" aria-live="polite">{dirty ? "Unsaved changes" : saved ? "Saved" : "Only you see this"}</span>
       </div>
 
-      <div className="flex w-fit gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Notepad">
+      <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Notepad">
         {MODES.map(({ value, label, icon: Icon }) => (
           <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => switchTo(value)}
             disabled={value === "run" && steps.length === 0 && !stepsOf(text).lines.length}

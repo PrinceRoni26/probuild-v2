@@ -61,11 +61,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           { label: estimate.indirect2_label, pct: Number(estimate.indirect2_pct), applied: true },
           { label: estimate.indirect3_label, pct: Number(estimate.indirect3_pct), applied: estimate.indirect3_applied },
         ],
-        totals: {
-          directCents: totals.directCents, indirectCents: totals.indirectCents, projectCents: totals.projectCents,
-          discountCents: numbers.discountCents, vatCents: totals.vatCents, vatRate: vat.rate,
-          grandCents: totals.grandCents, grandLabel: totals.grandLabel,
-        },
         preparedBy,
       })
     : await buildQuotationPdf({

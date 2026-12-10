@@ -8,7 +8,6 @@ import {
   Building, Building2, Calculator, Clock, FileClock, FolderKanban, Home, LayoutDashboard, ListChecks, Menu, ReceiptText, Settings, ShoppingCart,
   Users, Wallet, X,
   type LucideIcon,
-  GraduationCap,
 } from "lucide-react";
 import { SignOutButton } from "@/components/app/SignOutButton";
 import { AttentionCount } from "@/components/app/StatusBadge";
@@ -33,7 +32,6 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   overhead: Building,
   unpaid: FileClock,
   expenses: ReceiptText,
-  tutorial: GraduationCap,
 };
 
 export type SidebarItem = { href: string; label: string; icon: NavIcon; group: NavGroup };

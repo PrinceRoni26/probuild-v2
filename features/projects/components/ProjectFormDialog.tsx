@@ -9,8 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, NativeSelect } from "@/components/app/FormField";
 import { useRunAction } from "@/components/app/useRunAction";
-import { Notice } from "@/components/app/PageHeader";
-import { TourSlot } from "@/features/tutorial/components/TourSlot";
 import type { PersonOption, ProjectRow } from "@/types/app";
 
 const EMPTY: ProjectFormInput = {
@@ -34,10 +32,7 @@ export function ProjectFormDialog({
   onOpenChange,
   engineers = [],
   project,
-  practice = false,
 }: {
-  /** Creates a practice project for the tutorial (D-139). */
-  practice?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Estimators to choose from. Given only to the CEO, who alone may change the estimator (D-128). */
@@ -60,8 +55,8 @@ export function ProjectFormDialog({
       ? await run(() => updateProjectAction({ ...form, id: project.id, version: project.version }), {
           success: "Project updated.",
         })
-      : await run(() => createProjectAction({ ...form, practice }), {
-          success: practice ? "Practice project created. Only you can see it." : "Project created. You can start the estimate.",
+      : await run(() => createProjectAction(form), {
+          success: "Project created. You can start the estimate.",
           onSuccess: (data) => router.push(`/projects/${data.projectId}`),
         });
     if (ok) {
@@ -74,12 +69,9 @@ export function ProjectFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{project ? "Edit project" : practice ? "New practice project" : "New project"}</DialogTitle>
+          <DialogTitle>{project ? "Edit project" : "New project"}</DialogTitle>
         </DialogHeader>
-        <TourSlot id="project-form" />
-        {practice && !project ? (
-          <Notice>Practice project for the tutorial: only you can see it, and nothing is sent to the CEO.</Notice>
-        ) : null}
+
         <form onSubmit={submit} className="grid gap-3">
           <FormField label="Project name" htmlFor="p-name">
             <Input id="p-name" name="name" value={form.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} />

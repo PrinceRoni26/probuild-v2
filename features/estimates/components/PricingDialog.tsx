@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { TourSlot } from "@/features/tutorial/components/TourSlot";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatPeso } from "@/lib/money";
@@ -27,7 +26,6 @@ export function PricingDialog({ editor, onClose }: { editor: EstimateEditorApi; 
           <DialogTitle>Edit pricing</DialogTitle>
           <DialogDescription>Indirect costs and discount added on top of the materials, labor and equipment.</DialogDescription>
         </DialogHeader>
-        <TourSlot id="pricing-dialog" className="shrink-0 border-b px-5 py-3" />
 
         <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto overscroll-contain px-5 py-4 sm:grid-cols-2">
           <div className="grid content-start gap-2">

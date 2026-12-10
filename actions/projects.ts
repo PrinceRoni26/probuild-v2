@@ -25,7 +25,7 @@ const projectFields = z
     path: ["endDate"],
   });
 
-export type ProjectFormInput = z.input<typeof projectFields> & { estimateEngineerId?: string; practice?: boolean };
+export type ProjectFormInput = z.input<typeof projectFields> & { estimateEngineerId?: string };
 
 export async function createProjectAction(input: ProjectFormInput) {
   return runAction([...ESTIMATOR_ROLES], async () => {
@@ -38,9 +38,6 @@ export async function createProjectAction(input: ProjectFormInput) {
       p_description: value.description ?? "",
       p_start_date: value.startDate,
       p_end_date: value.endDate,
-      // A practice project from the tutorial (D-139): only its estimator sees it. Sent only when
-      // true, so creating a real project works even before that migration is applied.
-      ...(input.practice === true ? { p_is_practice: true } : {}),
     });
     throwIfRpcError(error);
     return { projectId: data as string };

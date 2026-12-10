@@ -133,10 +133,7 @@ function EstimateCard({ card }: { card: EstimatorCard }) {
           <h3 className="truncate font-semibold">{card.name}</h3>
           <p className="truncate text-sm text-muted-foreground">{[card.location, card.client].filter(Boolean).join(" · ")}</p>
         </div>
-        <span className="flex flex-col items-end gap-1">
-          <StatusBadge label={stage.label} tone={stage.tone} />
-          {card.practice ? <StatusBadge label="Practice" tone="info" /> : null}
-        </span>
+        <StatusBadge label={stage.label} tone={stage.tone} />
       </div>
 
       {/* Phones (D-117): contract price, then the one button. */}

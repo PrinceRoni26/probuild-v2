@@ -6,8 +6,10 @@
  * + - * / ^ and parentheses, and the functions ceil, floor, round(x[, digits]), min, max, abs, sqrt.
  */
 
+export type FormulaNode = Node;
 type Node =
   | { kind: "num"; value: number }
+  | { kind: "pct"; arg: Node }
   | { kind: "var"; name: string }
   | { kind: "neg"; arg: Node }
   | { kind: "bin"; op: "+" | "-" | "*" | "/" | "^"; left: Node; right: Node }
@@ -54,7 +56,7 @@ function tokenize(text: string): Token[] {
       i += ident[0].length;
       continue;
     }
-    if ("+-*/^(),".includes(ch)) { tokens.push({ type: "op", value: ch }); i++; continue; }
+    if ("+-*/^(),%".includes(ch)) { tokens.push({ type: "op", value: ch }); i++; continue; }
     if (ch === "×") { tokens.push({ type: "op", value: "*" }); i++; continue; }
     throw new FormulaError(`“${ch}” is not allowed in a formula.`);
   }
@@ -93,7 +95,9 @@ function parse(text: string): Node {
     return power();
   }
   function power(): Node {
-    const base = primary();
+    let base = primary();
+    // 5% → 0.05, waste% → waste ÷ 100
+    while (isOp("%")) { pos++; base = { kind: "pct", arg: base }; }
     if (isOp("^")) { pos++; return { kind: "bin", op: "^", left: base, right: unary() }; }
     return base;
   }
@@ -137,7 +141,7 @@ function parse(text: string): Node {
 
 function variables(node: Node, into = new Set<string>()): Set<string> {
   if (node.kind === "var") into.add(node.name);
-  else if (node.kind === "neg") variables(node.arg, into);
+  else if (node.kind === "neg" || node.kind === "pct") variables(node.arg, into);
   else if (node.kind === "bin") { variables(node.left, into); variables(node.right, into); }
   else if (node.kind === "call") node.args.forEach((arg) => variables(arg, into));
   return into;
@@ -152,6 +156,7 @@ function evaluate(node: Node, values: Record<string, number>): number {
       return value;
     }
     case "neg": return -evaluate(node.arg, values);
+    case "pct": return evaluate(node.arg, values) / 100;
     case "call": return FUNCTIONS[node.name].fn(...node.args.map((arg) => evaluate(arg, values)));
     case "bin": {
       const left = evaluate(node.left, values);
@@ -202,4 +207,14 @@ export function runFormula(expression: string, values: Record<string, number>):
 /** Quantity text for a line: 2 decimals at most (quantities are stored to 0.01), no trailing zeros. */
 export function formulaQuantity(value: number) {
   return String(Math.round(value * 100) / 100);
+}
+
+/** The formula's structure, to draw it like on paper (D-145), or null when it does not parse. */
+export function parseFormula(expression: string): FormulaNode | null {
+  try {
+    return parse(expression);
+  } catch (error) {
+    if (error instanceof FormulaError) return null;
+    throw error;
+  }
 }

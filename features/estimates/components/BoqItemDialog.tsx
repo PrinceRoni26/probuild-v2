@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { TourSlot } from "@/features/tutorial/components/TourSlot";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/app/FormField";
@@ -36,7 +35,6 @@ export function BoqItemDialog({
         <DialogHeader>
           <DialogTitle>{isNew ? "Add BOQ item" : "Edit BOQ item"}</DialogTitle>
         </DialogHeader>
-        <TourSlot id="boq-dialog" />
         <form onSubmit={submit} className="grid gap-3" noValidate>
           <div className="grid grid-cols-[5rem_1fr] gap-3">
             <FormField label="Item no." htmlFor="boq-no">

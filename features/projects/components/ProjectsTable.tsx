@@ -24,7 +24,6 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
               <div className="min-w-0">
                 <p className="font-semibold text-foreground">{project.name}</p>
                 <p className="text-xs text-muted-foreground">{project.location}</p>
-                {project.is_practice ? <StatusBadge label="Practice" tone="info" /> : null}
               </div>
               <StatusBadge {...PROJECT_STATUS[project.status]} />
             </div>
@@ -62,7 +61,6 @@ export function ProjectsTable({ projects, people }: { projects: ProjectListItem[
                   {project.name}
                 </Link>
                 <p className="text-xs text-muted-foreground">{project.location}</p>
-                {project.is_practice ? <StatusBadge label="Practice" tone="info" /> : null}
               </TableCell>
               <TableCell>
                 <StatusBadge {...PROJECT_STATUS[project.status]} />
