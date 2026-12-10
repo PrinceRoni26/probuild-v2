@@ -1767,6 +1767,22 @@ Asked by the owner.
   INDIRECT COST), the blue "TOTAL COST OF ITEM (n)" bar with the real item number, then Prepared by (name, job title,
   company) / Approved (Owner/Authorized Representative). No project summary page, as in the Excel.
 
+### D-149 — Ready step recipes from the estimating reference
+
+- Owner, 2026-12-10: the estimators (both accounts, and any added later) get ready recipes in the notepad's Steps tab,
+  following the method of Fajardo's *Simplified Construction Estimate* (measure → area or volume → × factor → +
+  allowance). "Start from a ready recipe" lists 25 recipes, those matching the material's name first; picking one fills
+  the steps (asks before replacing existing steps), and every step can be changed.
+- Recipes: concrete volume, cement / sand / gravel for concrete; CHB pieces (12.5 per sqm, less openings, + breakage),
+  cement and sand for CHB mortar, cell filler; cement and sand for plastering; rebar for slabs or walls, main bars of
+  members, stirrups or ties, tie wire; tiles (size in cm + breakage), tile paste or adhesive, grout, paint,
+  waterproofing; plywood forms for beams, lumber board feet, roofing sheets, fill; man-days and man-days from output.
+- Table factors (bags of cement per cu.m for a mix class, sand per sqm of wall, coverage, …) are "Ask for a value" steps:
+  each estimator types the factor from his reference or company standard. The book's tables are not copied into the
+  app. Checked against the book's worked examples (plaster 23.04 → 24 bags, 375 tiles, 750 CHB).
+- Small numbers now show up to 4 decimals in the working (0.016 m), so the working matches the paper.
+- List: `features/estimates/utils/stepRecipes.ts`.
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

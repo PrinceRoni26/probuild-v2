@@ -93,7 +93,7 @@ export function MaterialNotepad({
 
       {mode === "build" ? (
         <div className={cn("overflow-y-auto pr-1", tall ? "max-h-[26rem]" : "max-h-80")}>
-          <StepBuilder steps={steps} onChange={changeSteps} />
+          <StepBuilder steps={steps} onChange={changeSteps} itemName={itemName} />
         </div>
       ) : null}
 

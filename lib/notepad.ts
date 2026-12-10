@@ -100,10 +100,12 @@ export function evaluateNotepad(text: string, answers: Record<string, number> = 
   return results;
 }
 
-/** 2,433.08 · 292 · 0.36 */
+/** 2,433.08 · 292 · 0.36 · 0.016 */
 export function formatNoteValue(value: number) {
-  const rounded = Math.round(value * 100) / 100;
-  return rounded.toLocaleString("en-PH", { maximumFractionDigits: 2 });
+  // Small factors keep their digits (0.016 m, 0.0438 cu.m); everything else shows 2 decimals.
+  const digits = Math.abs(value) < 10 ? 4 : 2;
+  const factor = 10 ** digits;
+  return (Math.round(value * factor) / factor).toLocaleString("en-PH", { maximumFractionDigits: digits });
 }
 
 /** "length, width" → shown as "needs length, width" (spaces back in names). */

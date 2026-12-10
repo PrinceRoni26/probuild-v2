@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { checkStep, NAME } from "@/lib/notepad";
 import { stepId, type BuilderStep } from "@/features/estimates/utils/stepRecipe";
+import { STEP_RECIPES, suggestedRecipes } from "@/features/estimates/utils/stepRecipes";
+import { NativeSelect } from "@/components/app/FormField";
 import { FormulaView } from "@/features/estimates/components/FormulaView";
 
 const SIGNS = ["×", "÷", "+", "−", "(", ")", "%"];
@@ -28,7 +30,35 @@ function problemOf(step: BuilderStep, index: number, steps: BuilderStep[]) {
  * value from earlier steps, built by clicking their names and the signs. Every step says whether it
  * works. The rows are written into the notepad as "Step n:" lines.
  */
-export function StepBuilder({ steps, onChange }: { steps: BuilderStep[]; onChange: (steps: BuilderStep[]) => void }) {
+export function StepBuilder({ steps, onChange, itemName }: { steps: BuilderStep[]; onChange: (steps: BuilderStep[]) => void; itemName: string }) {
+  const suggested = suggestedRecipes(itemName);
+  const groups = [...new Set(STEP_RECIPES.map((recipe) => recipe.group))];
+  /** Fills the steps from a ready recipe (D-149); asks first when there are steps already. */
+  function applyRecipe(key: string) {
+    const recipe = STEP_RECIPES.find((entry) => entry.key === key);
+    if (!recipe) return;
+    if (steps.length && !window.confirm(`Replace your ${steps.length} steps with “${recipe.name}”?`)) return;
+    onChange(recipe.steps.map((step) => (step.kind === "ask"
+      ? { id: stepId(), kind: "ask", name: step.name, unit: step.unit }
+      : { id: stepId(), kind: "calc", name: step.name, expression: step.expression })));
+  }
+  const recipePicker = (
+    <label className="grid gap-1 text-xs font-medium">{steps.length ? "Or start again from a ready recipe" : "Start from a ready recipe (you can change every step)"}
+      <NativeSelect value="" onChange={(e) => applyRecipe(e.target.value)}>
+        <option value="">Choose a recipe…</option>
+        {suggested.length ? (
+          <optgroup label={`Suggested for ${itemName}`}>
+            {suggested.map((recipe) => <option key={`s-${recipe.key}`} value={recipe.key}>{recipe.name}</option>)}
+          </optgroup>
+        ) : null}
+        {groups.map((group) => (
+          <optgroup key={group} label={group}>
+            {STEP_RECIPES.filter((recipe) => recipe.group === group).map((recipe) => <option key={recipe.key} value={recipe.key}>{recipe.name}</option>)}
+          </optgroup>
+        ))}
+      </NativeSelect>
+    </label>
+  );
   const fields = useRef<Record<string, HTMLInputElement | null>>({});
   // How each name was written, for drawing the formulas (D-145).
   const labels = Object.fromEntries(steps.filter((step) => step.name.trim())
@@ -66,6 +96,7 @@ export function StepBuilder({ steps, onChange }: { steps: BuilderStep[]; onChang
 
   return (
     <div className="grid gap-2" onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}>
+      {steps.length === 0 ? recipePicker : null}
       {steps.length === 0 ? (
         <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
           Build your solving one step at a time. Start with what you measure on each job (<strong>Ask for a value</strong>, e.g. Length
@@ -150,6 +181,7 @@ export function StepBuilder({ steps, onChange }: { steps: BuilderStep[]; onChang
         <Button type="button" variant="outline" size="sm" onClick={() => add("ask")}><Plus /> Ask for a value</Button>
         <Button type="button" variant="outline" size="sm" onClick={() => add("calc")}><Plus /> Calculate</Button>
       </div>
+      {steps.length ? <div className="max-w-sm">{recipePicker}</div> : null}
     </div>
   );
 }
