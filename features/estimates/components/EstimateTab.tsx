@@ -33,17 +33,21 @@ function EstimateHeading({ estimate, workspace, title }: { estimate: EstimateWit
 
 const LINK = "inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm font-medium text-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-/** BOQ and DE PDFs, each with Preview and Download, kept on the heading's line (D-139). */
+/**
+ * BOQ and DE PDFs, each with Preview and Download, kept on the heading's line (D-139).
+ */
 function PdfLinks({ href }: { href: string }) {
-  const groups = [["BOQ PDF", href], ["DE PDF", `${href}&detailed=1`]] as const;
+  const groups: [string, string, boolean][] = [["BOQ PDF", href, true], ["DE PDF", `${href}&detailed=1`, true]];
   return (
     <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-      {groups.map(([label, url]) => (
+      {groups.map(([label, url, preview]) => (
         <div key={label} role="group" aria-label={label} className="flex items-center gap-1">
           <span className="mr-1 text-xs font-semibold text-muted-foreground">{label}</span>
-          <a className={LINK} href={url} target="_blank" rel="noopener" aria-label={`Preview ${label}`}>
-            <Eye className="size-4" aria-hidden /> Preview
-          </a>
+          {preview ? (
+            <a className={LINK} href={url} target="_blank" rel="noopener" aria-label={`Preview ${label}`}>
+              <Eye className="size-4" aria-hidden /> Preview
+            </a>
+          ) : null}
           <a className={LINK} href={`${url}&download=1`} download aria-label={`Download ${label}`}>
             <Download className="size-4" aria-hidden /> Download
           </a>
@@ -86,6 +90,8 @@ export function EstimateTab({ workspace, catalog, notes }: { workspace: ProjectW
           // Stable key: the editor autosaves and keeps its own state across saves (D-058).
           key="estimate-editor"
           projectId={project.id}
+          project={{ name: project.name, location: project.location, client: project.client_name, startDate: project.start_date, endDate: project.end_date }}
+          preparedByName={personName(workspace.people, openEstimate?.created_by ?? viewer.userId)}
           estimate={openEstimate}
           seed={openEstimate ? null : approvedEstimate}
           catalog={catalog}

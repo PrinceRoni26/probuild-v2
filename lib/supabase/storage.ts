@@ -76,3 +76,10 @@ export function safeFileName(name: string) {
     .replace(/^-+|-+$/g, "");
   return (cleaned || "file").slice(-120);
 }
+
+/** A stored file's bytes (e.g. a client BOQ to fill in, D-150). Call only after an RLS read confirmed access. */
+export async function downloadPrivateFile(bucket: StorageBucket, path: string) {
+  const { data, error } = await storageAdmin().from(bucket).download(path);
+  if (error || !data) throw new Error("Unable to read the stored file.");
+  return Buffer.from(await data.arrayBuffer());
+}

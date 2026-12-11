@@ -55,6 +55,51 @@ export type Database = {
           },
         ]
       }
+      client_formats: {
+        Row: {
+          created_at: string
+          created_by: string
+          deleted_at: string | null
+          deleted_by: string | null
+          file_name: string
+          file_size: number
+          id: string
+          is_active: boolean
+          layout: Json
+          mime_type: string
+          name: string
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          file_name: string
+          file_size: number
+          id?: string
+          is_active?: boolean
+          layout: Json
+          mime_type: string
+          name: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          file_name?: string
+          file_size?: number
+          id?: string
+          is_active?: boolean
+          layout?: Json
+          mime_type?: string
+          name?: string
+          storage_path?: string
+        }
+        Relationships: []
+      }
       cost_catalog_items: {
         Row: {
           category: Database["public"]["Enums"]["cost_category"]
@@ -2750,6 +2795,21 @@ export type Database = {
       cancel_overtime_request: { Args: { p_id: string; p_version: number }; Returns: undefined }
       overtime_hours: { Args: { p_end: string; p_start: string }; Returns: number }
       review_overtime_request: { Args: { p_decision: string; p_id: string; p_reason: string; p_version: number }; Returns: undefined }
+      delete_client_format: {
+        Args: { p_id: string }
+        Returns: string
+      }
+      save_client_format: {
+        Args: {
+          p_file_name: string
+          p_file_size: number
+          p_layout: Json
+          p_mime_type: string
+          p_name: string
+          p_storage_path: string
+        }
+        Returns: string
+      }
       save_overtime_request: {
         Args: { p_end: string; p_id: string | null; p_project_id: string | null; p_reason: string; p_start: string; p_version: number | null; p_work_date: string }
         Returns: string

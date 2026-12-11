@@ -1783,6 +1783,27 @@ Asked by the owner.
 - Small numbers now show up to 4 decimals in the working (0.016 m), so the working matches the paper.
 - List: `features/estimates/utils/stepRecipes.ts`.
 
+### D-150 — Print the BOQ in a client's own Excel format (saved formats)
+
+- Owner, 2026-12-11: clients send RFQs in their own BOQ layout (first case: Limketkai "Aklatan"). Estimators keep
+  building the BOQ in Probuild; a client's file is only the **layout to print in**.
+- **Generate PDF** opens on a format chooser (Back to formats at the top of every step):
+  - **Prodisenyo format**: exclusions and terms, then BOQ / DE PDF (preview and download).
+  - **Saved client formats** (e.g. "Limketkai"), each with a delete button (asks Delete / Keep). Picking one shows
+    the "Label: value" lines above its table (Subject, Location, Area, Project Completion), filled from the project
+    where the label says what it is (Location, Project, Owner/Client) and editable for this estimate, then
+    Preview PDF, Download PDF, Download Excel.
+  - **Upload new format**: the client's .xlsx (≤ 10 MB), a name, and a check of what Probuild found (columns can be
+    changed). Saved formats are shared by all estimators and offered for every estimate.
+- Exports keep the client's top rows (logo, title, notes), look and signature rows; their item list is replaced by our
+  BOQ items (selling price = direct + CP + OCM, look of their priced rows) with each item's lines under it (I.a…,
+  qty and unit only); their summary is replaced by our total, discount, VAT and grand total in their style; the name
+  under "Prepared by" becomes the estimate's estimator and title. The PDF is drawn from that workbook with its fills,
+  borders, fonts, number formats and logo. Drafts are marked in the file name only (D-075). Exclusions and terms
+  are only printed on the Prodisenyo format.
+- Migration `20261211000001_client_boq_import.sql`: table `client_formats`, RPCs `save_client_format`,
+  `delete_client_format` (also removes what earlier versions of that file created).
+
 ## Pending proposals (Claude → owner)
 
 - **P-1** Estimate structure, Excel upload, markup and VAT — see chat 2026-11-23.

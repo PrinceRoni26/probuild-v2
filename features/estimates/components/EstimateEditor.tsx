@@ -13,6 +13,7 @@ import { BoqItemDialog, type BoqItemValues } from "@/features/estimates/componen
 import { MaterialPicker } from "@/features/estimates/components/MaterialPicker";
 import { QuotationDialog } from "@/features/estimates/components/QuotationDialog";
 import { PricingDialog } from "@/features/estimates/components/PricingDialog";
+import type { FormatProject } from "@/features/estimates/hooks/useClientFormat";
 import { draftBoqCents, toRoman, usedLocations } from "@/features/estimates/utils/estimateLines";
 import { computeQuotation, parseDraftQuote } from "@/features/estimates/utils/quotation";
 import { useEstimateEditor } from "@/features/estimates/hooks/useEstimateEditor";
@@ -30,9 +31,13 @@ type BoqDialog = { key: string | null; values: BoqItemValues };
  * edited in place. The draft saves itself (D-058); the status sits next to the buttons.
  */
 export function EstimateEditor({
-  projectId, estimate, seed, catalog, notes, reviewer = false, onDone,
+  projectId, project, preparedByName = null, estimate, seed, catalog, notes, reviewer = false, onDone,
 }: {
   projectId: string;
+  /** For the client format's Location / Project lines (D-150). */
+  project?: FormatProject;
+  /** The estimator, printed under "Prepared by" in the client format. */
+  preparedByName?: string | null;
   /** The open draft/returned estimate (or, for the CEO, the submitted one), or null to start a new one. */
   estimate: EstimateWithItems | null;
   /** BOQ to start from when revising the approved estimate. */
@@ -245,7 +250,9 @@ export function EstimateEditor({
           }} />
       ) : null}
       {quoteOpen ? (
-        <QuotationDialog editor={editor} pdfHref={pdfHref} onClose={() => setQuoteOpen(false)} />
+        <QuotationDialog editor={editor} pdfHref={pdfHref} onClose={() => setQuoteOpen(false)}
+          clientBase={pdfHref ? `/projects/${projectId}/client-boq?estimate=${editor.draftId}` : null}
+          project={project ?? { name: "", location: null, client: null }} preparedByName={preparedByName} />
       ) : null}
       {pricingOpen ? (
         <PricingDialog editor={editor} onClose={() => setPricingOpen(false)} />
