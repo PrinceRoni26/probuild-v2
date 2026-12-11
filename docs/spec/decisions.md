@@ -1869,7 +1869,7 @@ update the spec.
 ### D-153 — ProPlan (beta) in the estimator sidebar
 
 - **Name:** **ProPlan** (plan takeoff); the route stays `/takeoff`.
-- **Decision:** Estimators (and legacy engineers) get **ProPlan** in the sidebar's Main group,
+- **Decision:** The CEO, estimators, site engineers (and legacy engineers) get **ProPlan** in the sidebar's Main group,
   after Projects, with a "Beta" tag. `/takeoff` opens the D-152 tool full screen over the app (sidebar hidden).
   Esc first cancels a drawing or selection; the next Esc, or the tool's Exit button, goes back to the previous page
   (Projects if there is none). The browser's own full screen still needs F11 / Ctrl+Cmd+F: pages can't enter it on their own.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ESTIMATOR_ROLES } from "@/lib/auth/routeAccess";
+import { ENGINEER_ROLES } from "@/lib/auth/routeAccess";
 import { requireRole } from "@/lib/auth/session";
 import { TakeoffFullscreen } from "@/features/takeoff/components/TakeoffFullscreen";
 
@@ -11,6 +11,6 @@ export const metadata: Metadata = { title: "ProPlan" };
  * highlights stay in this browser and an opened PDF is never uploaded.
  */
 export default async function TakeoffPage() {
-  await requireRole(...ESTIMATOR_ROLES);
+  await requireRole("ceo", ...ENGINEER_ROLES);
   return <TakeoffFullscreen />;
 }

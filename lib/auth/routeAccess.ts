@@ -93,8 +93,8 @@ export const ROUTES: readonly RouteRule[] = [
   { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid", group: "main" } },
   { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project Expenses", icon: "expenses", group: "main" } },
   { prefix: "/projects", roles: ["ceo", ...ENGINEER_ROLES, "accounting"], nav: { label: "Projects", icon: "projects", group: "main", hideFor: ["accounting"] } },
-  // ProPlan (D-153): highlight and measure on plans. Beta, runs in the browser only.
-  { prefix: "/takeoff", roles: [...ESTIMATOR_ROLES], nav: { label: "ProPlan", icon: "takeoff", group: "main", beta: true } },
+  // ProPlan (D-153): CEO, estimators and site engineers. highlight and measure on plans. Beta, runs in the browser only.
+  { prefix: "/takeoff", roles: ["ceo", ...ENGINEER_ROLES], nav: { label: "ProPlan", icon: "takeoff", group: "main", beta: true } },
   { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing", group: "main" } },
   { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Operating Expenses", icon: "overhead", group: "main" } },
   { prefix: "/catalog", roles: ["ceo", ...ESTIMATOR_ROLES], nav: { label: "Cost Catalog", icon: "catalog", group: "costs" } },
