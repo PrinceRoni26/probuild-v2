@@ -58,7 +58,7 @@ export const ROLE_HOME: Record<AppRole, string> = {
 
 export type NavIcon =
   | "dashboard" | "projects" | "catalog" | "purchasing" | "settings" | "users" | "payroll" | "gmea" | "home"
-  | "accounting" | "overhead" | "unpaid" | "expenses" | "overtime";
+  | "accounting" | "overhead" | "unpaid" | "expenses" | "overtime" | "takeoff";
 
 /** Sidebar sections, in display order. Each section is separated by a divider (D-049). */
 export const NAV_GROUPS = [
@@ -74,7 +74,8 @@ export type RouteRule = {
   prefix: string;
   roles: readonly AppRole[];
   /** `hideFor`: roles that may open the route but don't get it in the sidebar. */
-  nav?: { label: string; icon: NavIcon; group: NavGroup; hideFor?: readonly AppRole[] };
+  /** `beta`: shows a "Beta" tag next to the label (D-153). */
+  nav?: { label: string; icon: NavIcon; group: NavGroup; hideFor?: readonly AppRole[]; beta?: boolean };
 };
 
 /**
@@ -92,6 +93,8 @@ export const ROUTES: readonly RouteRule[] = [
   { prefix: "/accounting/unpaid-pos", roles: ["accounting"], nav: { label: "Unpaid POs", icon: "unpaid", group: "main" } },
   { prefix: "/accounting/expenses", roles: ["accounting"], nav: { label: "Project Expenses", icon: "expenses", group: "main" } },
   { prefix: "/projects", roles: ["ceo", ...ENGINEER_ROLES, "accounting"], nav: { label: "Projects", icon: "projects", group: "main", hideFor: ["accounting"] } },
+  // ProPlan (D-153): highlight and measure on plans. Beta, runs in the browser only.
+  { prefix: "/takeoff", roles: [...ESTIMATOR_ROLES], nav: { label: "ProPlan", icon: "takeoff", group: "main", beta: true } },
   { prefix: "/purchasing", roles: ["purchaser"], nav: { label: "Purchasing", icon: "purchasing", group: "main" } },
   { prefix: "/accounting/overhead", roles: ["accounting", "ceo"], nav: { label: "Operating Expenses", icon: "overhead", group: "main" } },
   { prefix: "/catalog", roles: ["ceo", ...ESTIMATOR_ROLES], nav: { label: "Cost Catalog", icon: "catalog", group: "costs" } },
@@ -114,8 +117,8 @@ export const ROUTES: readonly RouteRule[] = [
 /** Sign-in pages: signed-in users are sent to their landing page instead. */
 export const PUBLIC_PATHS: readonly string[] = ["/auth/login"];
 
-/** Open to everyone, signed in or not (no-login site material requests, D-034). */
-export const OPEN_PATHS: readonly string[] = ["/request"];
+/** Open to everyone, signed in or not (no-login site material requests, D-034; plan takeoff demo, D-152). */
+export const OPEN_PATHS: readonly string[] = ["/request", "/demo"];
 
 function matches(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -146,5 +149,6 @@ export function navItemsForRole(role: AppRole) {
     label: rule.nav!.label,
     icon: rule.nav!.icon,
     group: rule.nav!.group,
+    beta: rule.nav!.beta ?? false,
   }));
 }

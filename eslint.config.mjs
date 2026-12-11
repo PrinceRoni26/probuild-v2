@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored pdf.js build for the static takeoff demo (D-152).
+    "public/demo/takeoff/pdfjs/**",
   ]),
 ]);
 

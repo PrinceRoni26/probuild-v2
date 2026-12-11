@@ -1850,3 +1850,46 @@ update the spec.
 | Q-23 | Draft estimate rights | Saving a draft allows EE or SE; submitting requires EE. | EE only. |
 | Q-24 | Quantity precision | `numeric(14,2)` for construction; GMEA uses 4 decimals. | `numeric(14,4)` for quantities, money stays 2 decimals. |
 | Q-25 | Route names | Old routes are mixed (`/overview` for engineer dashboard, `/purchasing-approvals` for purchaser work, dead redirects). | Keep old names for familiarity, or clean up now (e.g. `/dashboard` for every role with role-specific content)? |
+
+### D-152 — Public plan takeoff demo at /demo/takeoff
+
+- **Decision:** A public demo of plan takeoff (Bluebeam-style highlight and measure) lives at `/demo/takeoff`,
+  open without sign-in (`OPEN_PATHS` includes `/demo`). The tool is a static page in `public/demo/takeoff/`
+  shown full-screen by `app/demo/takeoff/page.tsx`.
+- **Why:** to show clients and the team how estimators would measure on plans before building the real feature.
+- **How it works:** everything runs in the visitor's browser. Highlights are saved in that browser's
+  localStorage only. "Open your PDF" turns each page into an image in the browser with pdf.js
+  (bundled in `public/demo/takeoff/pdfjs/`, v3.11.174, Apache-2.0); the PDF is never uploaded.
+  No Supabase reads, writes or storage.
+- **Sample plan:** 12 sheets of the LayDerm clinic set, rendered at 150 dpi (3.8 MB instead of the 46 MB PDF).
+  Get the client's and architect's permission before the site is public, or replace `s/` with a sample set.
+- **Real feature later:** the same approach (convert pages in the browser, store one image per sheet, load
+  one sheet at a time) keeps plan storage small in Supabase.
+
+### D-153 — ProPlan (beta) in the estimator sidebar
+
+- **Name:** **ProPlan** (plan takeoff); the route stays `/takeoff`.
+- **Decision:** Estimators (and legacy engineers) get **ProPlan** in the sidebar's Main group,
+  after Projects, with a "Beta" tag. `/takeoff` opens the D-152 tool full screen over the app (sidebar hidden).
+  Esc first cancels a drawing or selection; the next Esc, or the tool's Exit button, goes back to the previous page
+  (Projects if there is none). The browser's own full screen still needs F11 / Ctrl+Cmd+F: pages can't enter it on their own.
+- **Beta tag:** route rules can set `nav.beta`; the sidebar shows a small tag next to the label.
+- **Design:** the tool uses ProBuild's own look (Inter and Montserrat, teal primary, white cards on #f5f7f8,
+  #dbe3e6 borders, segmented tool groups). Opened from the app (`?app=1`) it shows an Exit button.
+- **Limits while in beta:** nothing is saved to the database. Highlights stay in the browser, and BOQ items
+  and prices are samples, not the project's estimate. Linking takeoff totals to estimate lines is the next step.
+- **Opening and leaving:** like a film cut. Opening fades to black (380 ms), holds on "ProPlan · Beta" while
+  the tool loads, then fades up on it (700 ms). Leaving fades to black with "Back to ProBuild", goes back, then fades up on the page
+  (`features/takeoff/utils/curtain.ts`, a body-level node so it survives the route change). Inside the tool,
+  highlights draw on, counts pop, sheets cross-fade, Fit/zoom glide and totals count up. No motion with
+  reduced-motion settings. A beta intro explains the limits (sample prices, browser-only saving, PDF not uploaded,
+  Esc to leave) each time it opens, until the estimator ticks "Don't show this again" (saved in that browser).
+- **Markup and review tools (Bluebeam-style):** Room (named room outlines with area and perimeter), revision Cloud,
+  Callout (arrow + text), Stamps (Approved, Checked, For review, Revise, Void), and a Legend drawn on the sheet that
+  lists this sheet's quantities (drag it with Select). Right panel: Properties for the selected markup (BOQ item,
+  name/label/text, color, opacity, line width), Status (Open / Checked / Revise) and Comments per markup, a Markups
+  list filtered by status, a Rooms schedule, a Summary by sheet, and a Tool chest of saved tools. All still saved
+  in the browser only.
+- **Guided tour:** the welcome card offers "Show me how": a 9-step spotlight tour (sheets, BOQ items, measuring
+  tools, drawing on the plan, scale, markup tools, panels, totals, help). Arrow keys or Next/Back move through it,
+  Esc skips it, and the ? button in the toolbar replays it.

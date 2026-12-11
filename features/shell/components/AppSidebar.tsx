@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Building, Building2, Calculator, Clock, FileClock, FolderKanban, Home, LayoutDashboard, ListChecks, Menu, ReceiptText, Settings, ShoppingCart,
+  Building, Building2, Calculator, Clock, FileClock, FolderKanban, Home, LayoutDashboard, ListChecks, Menu, Map as MapIcon, ReceiptText, Settings, ShoppingCart,
   Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
@@ -32,9 +32,10 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   overhead: Building,
   unpaid: FileClock,
   expenses: ReceiptText,
+  takeoff: MapIcon,
 };
 
-export type SidebarItem = { href: string; label: string; icon: NavIcon; group: NavGroup };
+export type SidebarItem = { href: string; label: string; icon: NavIcon; group: NavGroup; beta?: boolean };
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
@@ -203,6 +204,15 @@ function NavLink({
     >
       <Icon aria-hidden className="size-4 shrink-0" />
       <span className="flex-1">{item.label}</span>
+      {item.beta ? (
+        // Inline sizes so the tag stays small even before the style sheet has rebuilt.
+        <span
+          className="rounded-full font-semibold uppercase"
+          style={{ fontSize: 9, lineHeight: "14px", letterSpacing: "0.06em", padding: "0 6px", color: "#f59e0b", background: "rgb(245 158 11 / 0.16)" }}
+        >
+          Beta
+        </span>
+      ) : null}
       <AttentionCount count={waiting} label={`${waiting} waiting for you`} />
     </Link>
   );
