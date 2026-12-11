@@ -102,8 +102,8 @@ export function QuotationDialog({
                   <button type="button" className={cn(CARD, confirming === format.id ? "pr-44" : "pr-24")} onClick={() => choose(format)}>
                     <FileSpreadsheet className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                     <span className="grid min-w-0 gap-0.5">
-                      <span className="truncate font-medium">{format.name}</span>
-                      <span className="truncate text-sm text-muted-foreground">{format.fileName}</span>
+                      <span className="font-medium break-words">{format.name}</span>
+                      <span className="text-sm break-all text-muted-foreground">{format.fileName}</span>
                     </span>
                   </button>
                   <div className="absolute inset-y-0 right-3 flex items-center gap-1">

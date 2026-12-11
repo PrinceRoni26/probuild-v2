@@ -1771,7 +1771,7 @@ Asked by the owner.
 
 - Owner, 2026-12-10: the estimators (both accounts, and any added later) get ready recipes in the notepad's Steps tab,
   following the method of Fajardo's *Simplified Construction Estimate* (measure → area or volume → × factor → +
-  allowance). "Start from a ready recipe" lists 25 recipes, those matching the material's name first; picking one fills
+  allowance). "Start from a ready formula" (called "recipe" in the code) lists 25 formulas, those matching the material's name first; picking one fills
   the steps (asks before replacing existing steps), and every step can be changed.
 - Recipes: concrete volume, cement / sand / gravel for concrete; CHB pieces (12.5 per sqm, less openings, + breakage),
   cement and sand for CHB mortar, cell filler; cement and sand for plastering; rebar for slabs or walls, main bars of
@@ -1803,6 +1803,14 @@ Asked by the owner.
   are only printed on the Prodisenyo format.
 - Migration `20261211000001_client_boq_import.sql`: table `client_formats`, RPCs `save_client_format`,
   `delete_client_format` (also removes what earlier versions of that file created).
+
+### D-151 — "Add material" opens on category boxes
+
+- Owner, 2026-12-11: after the type (All · A. Material · B. Labor · C. Equipment), the picker shows **category boxes**
+  (icon, name, number of items): Used in this estimate, Suggested for the BOQ item, then the catalog's work types
+  (Flooring works, Ceiling works, Finishing works…). Clicking a box lists its items, with "‹ All categories" to go
+  back. Typing searches inside the open category, or everywhere when none is open. Each item shows a coloured icon
+  for its type (material, labor, equipment).
 
 ## Pending proposals (Claude → owner)
 

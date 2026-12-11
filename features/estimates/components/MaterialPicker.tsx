@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { formatPeso, toCents } from "@/lib/money";
 import { DEFAULT_LOCATIONS, searchCatalog, WORK_TYPES, workTypeFitsScope } from "@/features/catalog/utils/catalogSearch";
 import { PickerEntryBar, type EntryValues } from "@/features/estimates/components/PickerEntryBar";
+import { groupIcon, TYPE_LOOK } from "@/features/estimates/components/pickerIcons";
 import type { DraftBoqItem, DraftLine } from "@/features/estimates/utils/estimateLines";
 import type { NoteBook } from "@/features/estimates/hooks/useNoteBook";
 import type { CatalogItemRow } from "@/types/app";
@@ -57,6 +58,8 @@ export function MaterialPicker({
   // Which section the next line goes under: A. Material, B. Labor, C. Equipment (D-063).
   const [type, setType] = useState<TypeFilter>("all");
   const [active, setActive] = useState(0);
+  // The category box picked (a work type, "Used in this estimate"…); null shows the boxes (D-151).
+  const [category, setCategory] = useState<string | null>(null);
   const [entry, setEntry] = useState<EntryValues | null>(null);
   const [busy, setBusy] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -71,16 +74,22 @@ export function MaterialPicker({
   const typeCount = (value: TypeFilter) => matches.filter(({ item }) => value === "all" || item.category === value).length;
   const shown = matches.filter(({ item }) => type === "all" || item.category === type);
   const used = new Set(usedIds);
+  // Categories (D-151): used in this estimate, suggested for this BOQ item, then the catalog's work types.
+  // An item may sit in "Used" or "Suggested" and also in its own work type, so every category is complete.
+  const categories: { title: string; rows: typeof shown }[] = [
+    { title: "Used in this estimate", rows: shown.filter(({ item }) => used.has(item.id)) },
+    { title: `Suggested for ${scope || "this BOQ item"}`, rows: shown.filter(({ fits }) => fits) },
+    ...[...new Set(shown.map(({ item }) => item.work_type))].sort().map((workType) => ({
+      title: workType,
+      rows: shown.filter(({ item }) => item.work_type === workType),
+    })),
+  ].filter((group) => group.rows.length > 0);
+  const inCategory = category ? categories.find((group) => group.title === category)?.rows ?? [] : null;
+  // Searching looks inside the open category, else everywhere. With no search and no category: the boxes.
   const groups: { title: string; rows: typeof shown }[] = query.trim()
-    ? [{ title: `${shown.length} ${shown.length === 1 ? "match" : "matches"}`, rows: shown }]
-    : [
-        { title: "Used in this estimate", rows: shown.filter(({ item }) => used.has(item.id)) },
-        { title: `Suggested for ${scope || "this BOQ item"}`, rows: shown.filter(({ item, fits }) => fits && !used.has(item.id)) },
-        ...[...new Set(shown.map(({ item }) => item.work_type))].map((workType) => ({
-          title: workType,
-          rows: shown.filter(({ item, fits }) => item.work_type === workType && !fits && !used.has(item.id)),
-        })),
-      ].filter((group) => group.rows.length > 0);
+    ? [{ title: `${shown.length} ${shown.length === 1 ? "match" : "matches"}${category ? ` in ${category}` : ""}`, rows: inCategory ? shown.filter((row) => inCategory.includes(row)) : shown }]
+    : category ? [{ title: category, rows: inCategory ?? [] }] : [];
+  const showBoxes = !query.trim() && !category;
   const results = groups.flatMap((group) => group.rows);
   const rowCount = results.length + (query.trim() ? 1 : 0); // last row: add as a new item
 
@@ -197,14 +206,15 @@ export function MaterialPicker({
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Type">
               {TYPE_TABS.map((tab) => (
                 <button key={tab.value} type="button" aria-pressed={type === tab.value}
-                  onClick={() => { setType(tab.value); setActive(0); searchRef.current?.focus(); }}
+                  onClick={() => { setType(tab.value); setCategory(null); setActive(0); searchRef.current?.focus(); }}
                   className={cn("rounded-full border px-3 py-1 text-sm transition-colors hover:border-primary",
                     type === tab.value && "border-primary bg-brand-soft font-medium")}>
+                  {(() => { const look = TYPE_LOOK[tab.value]; return look ? <look.Icon className="mr-1 inline size-3.5 align-[-2px]" aria-hidden /> : null; })()}
                   {tab.label} <span className="text-xs text-muted-foreground tabular-nums">{typeCount(tab.value)}</span>
                 </button>
               ))}
             </div>
-            <Step n={2} className="mt-1">Search or pick an item below</Step>
+            <Step n={2} className="mt-1">Pick a category, or search</Step>
             <div className="flex h-11 items-center gap-2 rounded-lg border bg-background px-3 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
               <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <input ref={searchRef} autoFocus className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
@@ -213,10 +223,39 @@ export function MaterialPicker({
             </div>
           </div>
 
+          {showBoxes ? (
+            <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto border-t px-5 py-4 sm:grid-cols-3">
+              {categories.map((group) => {
+                const Icon = groupIcon(group.title);
+                return (
+                  <button key={group.title} type="button" onClick={() => { setCategory(group.title); setActive(0); searchRef.current?.focus(); }}
+                    className="flex items-center gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand-soft text-primary"><Icon className="size-5" /></span>
+                    <span className="grid min-w-0">
+                      <span className="text-sm font-medium break-words">{group.title}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{group.rows.length} {group.rows.length === 1 ? "item" : "items"}</span>
+                    </span>
+                  </button>
+                );
+              })}
+              {categories.length === 0 ? (
+                <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No {TYPE_NAME[type]?.toLowerCase() ?? ""} items in the catalog yet. Type a name to add one.</p>
+              ) : null}
+            </div>
+          ) : (
           <ul role="listbox" aria-label="Catalog items" className="min-h-0 flex-1 overflow-y-auto border-t">
+            {category ? (
+              <li role="presentation" className="border-b px-5 py-2">
+                <button type="button" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  onClick={() => { setCategory(null); setQuery(""); setActive(0); searchRef.current?.focus(); }}>
+                  <ChevronLeft className="size-4" aria-hidden /> All categories
+                </button>
+              </li>
+            ) : null}
             {groups.map((group) => (
               <li key={group.title} role="presentation">
-                <p className="sticky top-0 z-10 border-b bg-muted/80 px-5 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase backdrop-blur">
+                <p className="sticky top-0 z-10 flex items-center gap-1.5 border-b bg-muted/80 px-5 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase backdrop-blur">
+                  {(() => { const Icon = groupIcon(group.title); return <Icon className="size-3.5" aria-hidden />; })()}
                   {group.title}
                 </p>
                 <ul role="presentation">
@@ -243,9 +282,7 @@ export function MaterialPicker({
                 </ul>
               </li>
             ))}
-            {results.length === 0 && !query.trim() ? (
-              <li className="px-5 py-6 text-center text-sm text-muted-foreground">No {TYPE_NAME[type]?.toLowerCase() ?? ""} items in the catalog yet. Type a name to add one.</li>
-            ) : null}
+
             {query.trim() ? (
               <li role="option" aria-selected={active === results.length}>
                 <button type="button" onClick={pickNew} onMouseEnter={() => setActive(results.length)}
@@ -257,6 +294,7 @@ export function MaterialPicker({
               </li>
             ) : null}
           </ul>
+          )}
 
         </>
         )}
